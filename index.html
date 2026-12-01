@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agência Publique · Apps de agendamento</title><meta name="description" content="Aplicativos de agendamento para clínicas de estética, dentistas, barbearias e todo negócio que vive de agenda. Planos a partir de R$ 49,90/mês."><meta name="theme-color" content="#05070d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%231e6bff%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%23f0d77a%22 font-family=%22Arial%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}a{text-decoration:none;color:inherit}a.btn{cursor:pointer;transition:transform .15s,filter .15s}a.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.menu a:hover{color:var(--gold2)}
+:root{--bg:#05070d;--bg2:#0a1020;--card:#0e1628;--line:#1c2a48;--blue:#1e6bff;--blue2:#4d8dff;--gold:#d4af37;--gold2:#f0d77a;--txt:#e9eefb;--mut:#8b97b3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:100%;overflow-x:hidden;background:var(--bg);color:var(--txt);font-family:Inter,Poppins,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:28px 0}
+.logo{display:flex;align-items:center;gap:12px;font-family:Montserrat;font-weight:800;font-size:22px;letter-spacing:.5px}
+.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#0a2a7a);display:grid;place-items:center;border:1.5px solid var(--gold);font-size:22px;color:var(--gold2)}
+.logo span{color:var(--gold)}
+.menu{display:flex;gap:36px;color:#c9d3ea;font-size:17px}
+.btn{padding:16px 28px;border-radius:14px;font-weight:700;font-size:17px;display:inline-block}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-ghost{border:1px solid var(--line);color:var(--txt)}
+.hero{position:relative;padding:60px 0 90px;overflow:hidden}
+.hero:before{content:"";position:absolute;width:900px;height:900px;right:-300px;top:-350px;background:radial-gradient(circle,rgba(30,107,255,.35),transparent 60%)}
+.hgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;position:relative}
+.tag{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(212,175,55,.45);color:var(--gold2);padding:8px 16px;border-radius:99px;font-size:13px;letter-spacing:.4px}
+h1{font-family:Montserrat;font-size:66px;line-height:1.08;font-weight:800;margin:22px 0}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--blue2),#9cc0ff);-webkit-background-clip:text;color:transparent}
+h1 b{color:var(--gold)}
+.lead{color:#b4bfd8;font-size:21px;line-height:1.6;max-width:540px}
+.cta{display:flex;gap:14px;margin-top:34px}
+.stats{display:flex;gap:40px;margin-top:44px}
+.stats div b{display:block;font-family:Montserrat;font-size:28px;color:var(--gold2)}
+.stats div{color:var(--mut);font-size:15px}
+/* phone mock */
+.phones{position:relative;height:560px}
+.phone{position:absolute;width:270px;height:540px;border-radius:40px;background:#0b0f1a;border:2px solid #26324f;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.phone.p1{left:-10px;top:10px;transform:rotate(-6deg)}
+.phone.p2{left:285px;top:20px;border-color:var(--gold);transform:rotate(5deg)}
+.scr{background:var(--bg2);height:100%;border-radius:28px;padding:20px 16px;overflow:hidden}
+.scr h4{font-size:15px;margin-bottom:4px}.scr small{color:var(--mut);font-size:11px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}
+.cal i{font-style:normal;font-size:10px;text-align:center;padding:7px 0;border-radius:8px;background:#121c33;color:var(--mut)}
+.cal i.on{background:var(--blue);color:#fff}.cal i.g{background:var(--gold);color:#111}
+.slot{display:flex;justify-content:space-between;align-items:center;background:#111a2f;border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:12px}
+.slot span{color:var(--mut);font-size:11px}
+.slot.sel{border-color:var(--gold)}
+.pbtn{margin-top:12px;text-align:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;border-radius:12px;padding:12px;font-weight:700;font-size:13px}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#091d52);border:2px solid var(--gold);margin-bottom:10px}
+.svc{display:flex;gap:10px;align-items:center;background:#111a2f;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px}
+.svc .ic{width:34px;height:34px;border-radius:10px;background:#16244a;display:grid;place-items:center;font-size:16px}
+.svc b{margin-left:auto;color:var(--gold2)}
+section{padding:90px 0}
+.sh{text-align:center;margin-bottom:50px}
+.sh .tag{margin-bottom:16px}
+h2{font-family:Montserrat;font-size:46px;font-weight:800}
+h2 span{color:var(--gold)}
+.sh p{color:#b4bfd8;font-size:19px;margin-top:12px}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center}
+.sc .e{font-size:30px;margin-bottom:10px}
+.sc b{font-size:16px;display:block;margin-bottom:4px}.sc small{color:var(--mut);font-size:14px}
+.alt{background:linear-gradient(180deg,var(--bg),var(--bg2) 40%,var(--bg))}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:32px 26px;position:relative;display:flex;flex-direction:column}
+.pl h3{font-family:Montserrat;font-size:23px}.pl .d{color:var(--mut);font-size:15px;margin:6px 0 20px;min-height:36px}
+.price{font-family:Montserrat;font-weight:800;font-size:44px}.price sup{font-size:18px;vertical-align:top;margin-right:4px;color:var(--mut)}.price small{font-size:15px;color:var(--mut);font-weight:500}
+.pl ul{list-style:none;margin:24px 0;flex:1}
+.pl li{font-size:16px;padding:8px 0;border-bottom:1px dashed #1a2642;color:#c9d3ea}
+.pl li:before{content:"✓";color:var(--blue2);font-weight:700;margin-right:10px}
+.pl .btn{text-align:center}
+.pl.hot{background:linear-gradient(180deg,#0f2150,#0b1430);border:2px solid var(--gold);transform:translateY(-14px);box-shadow:0 30px 60px rgba(212,175,55,.15)}
+.pl.hot li:before{color:var(--gold)}
+.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-size:12px;font-weight:700;padding:6px 16px;border-radius:99px}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
+.fc .ic{width:48px;height:48px;border-radius:14px;background:rgba(30,107,255,.15);border:1px solid rgba(30,107,255,.4);display:grid;place-items:center;font-size:22px;margin-bottom:16px}
+.fc b{font-size:19px}.fc p{color:var(--mut);font-size:16px;line-height:1.55;margin-top:8px}
+.final{margin:0 auto 70px;max-width:1152px;border-radius:28px;padding:60px;background:linear-gradient(120deg,#0d2a7a,#081022 70%);border:1px solid var(--gold);display:flex;justify-content:space-between;align-items:center}
+.final h2{font-size:36px;max-width:640px}.final p{color:#b8c4e0;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between}
+
+.promo{background:linear-gradient(90deg,#0a1a44,#05070d 50%,#2a2108);border-bottom:1px solid rgba(212,175,55,.35);text-align:center;padding:12px 16px;font-size:16px;font-weight:600}
+.promo span{color:var(--gold2)}
+.wa{position:fixed;right:22px;bottom:22px;width:64px;height:64px;border-radius:50%;background:#25d366;display:grid;place-items:center;font-size:30px;box-shadow:0 10px 30px rgba(37,211,102,.4);z-index:9}
+.navbtn-s{display:none;white-space:nowrap}
+.hgrid>*{min-width:0}
+@media(max-width:700px){
+ .wrap{padding:0 20px}
+ nav{padding:20px 0}
+ .menu,.navbtn-l{display:none}.navbtn-s{display:inline-block;padding:12px 18px;font-size:15px}
+ .logo{font-size:19px;gap:9px}.mark{width:36px;height:36px}
+ .hero{padding:24px 0 30px}
+ .hgrid{grid-template-columns:minmax(0,1fr);text-align:center;gap:10px}
+ .tag{font-size:15px}
+ h1{font-size:44px;line-height:1.08;margin:20px 0}
+ .lead{font-size:20px;margin:0 auto;line-height:1.55}
+ .cta{flex-direction:column;margin-top:28px}.cta .btn{font-size:19px;padding:20px;text-align:center}
+ .stats{justify-content:space-between;gap:10px;margin-top:34px}
+ .stats div{font-size:13px;flex:1}.stats div b{font-size:28px}
+ .phones{width:555px;height:560px;transform:scale(.62);transform-origin:top left;margin:20px 0 -210px calc((100% - 344px)/2)}
+ section{padding:60px 0}
+ h2{font-size:36px;line-height:1.15}.sh p{font-size:18px}.sh .tag{font-size:14px}
+ .seg{grid-template-columns:1fr 1fr;gap:12px}
+ .sc{padding:20px 12px}.sc .e{font-size:34px}.sc b{font-size:17px}.sc small{font-size:14px}
+ .plans{grid-template-columns:1fr;gap:28px}
+ .pl{padding:30px 24px}.pl.hot{transform:none}
+ .pl h3{font-size:26px}.pl .d{font-size:17px;min-height:0}
+ .price{font-size:52px}
+ .pl li{font-size:18px;padding:11px 0}
+ .pl .btn{font-size:19px;padding:19px}
+ .feat{grid-template-columns:1fr}.fc b{font-size:21px}.fc p{font-size:17px}
+ .final{flex-direction:column;text-align:center;gap:24px;padding:40px 24px;margin:0 20px 50px}
+ .final h2{font-size:32px}.final p{font-size:18px}.final .btn{width:100%}
+ footer .wrap{flex-direction:column;gap:10px;text-align:center;font-size:14px}
+ .promo{font-size:15px}
+}
+</style></head><body>
+<a class="promo" style="display:block" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vi%20a%20oferta%20de%20lan%C3%A7amento%20de%2050%25%20OFF%20na%201%C2%AA%20mensalidade%20e%20quero%20saber%20mais.">🔥 <span>Oferta de lançamento:</span> 50% OFF na 1ª mensalidade · Garanta já →</a>
+<div class="wrap"><nav>
+<div class="logo"><div class="mark">P</div>Agência <span>Publique</span></div>
+<div class="menu"><a href="#inicio">Início</a><a href="#segmentos">Segmentos</a><a href="#planos">Planos</a><a href="#recursos">Recursos</a><a href="#contato">Contato</a></div>
+<a class="btn btn-gold navbtn-l" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20um%20app%20de%20agendamento%20para%20o%20meu%20neg%C3%B3cio.">Quero meu app</a><a class="btn btn-gold navbtn-s" href="#planos">Ver planos</a></nav></div>
+
+<div class="hero" id="inicio"><div class="wrap hgrid">
+<div>
+<div class="tag">★ Apps de agendamento sob medida</div>
+<h1>Sua agenda <em>cheia</em>,<br>seu negócio no <b>bolso</b> do cliente.</h1>
+<p class="lead">Criamos o aplicativo da sua clínica, consultório ou barbearia com agendamento online 24h, lembretes no WhatsApp e a sua marca. Sem taxa de adesão, mensalidade fixa.</p>
+<div class="cta"><a class="btn btn-gold" href="#planos">Ver planos a partir de R$ 49,90</a><a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20ver%20uma%20demonstra%C3%A7%C3%A3o%20do%20app%20de%20agendamento.">▶ Pedir demonstração</a></div>
+<div class="stats"><div><b>24h</b>agendamento online</div><div><b>WhatsApp</b>lembretes automáticos</div><div><b>7 dias</b>para seu app no ar</div></div>
+</div>
+<div class="phones">
+<div class="phone p1"><div class="scr">
+<div class="avatar"></div><h4>Barbearia Imperial</h4><small>Escolha o serviço</small>
+<div style="height:14px"></div>
+<div class="svc"><div class="ic">✂️</div>Corte<b>R$ 45</b></div>
+<div class="svc"><div class="ic">🧔</div>Barba<b>R$ 35</b></div>
+<div class="svc"><div class="ic">💈</div>Combo<b>R$ 70</b></div>
+<div class="svc"><div class="ic">🎨</div>Pigmentação<b>R$ 50</b></div>
+<div class="pbtn">Continuar</div>
+</div></div>
+<div class="phone p2"><div class="scr">
+<h4>Clínica Bella Pele</h4><small>Dezembro · escolha o dia</small>
+<div class="cal"><i>S</i><i>T</i><i>Q</i><i>Q</i><i>S</i><i>S</i><i>D</i>
+<i>1</i><i>2</i><i class="on">3</i><i>4</i><i class="g">5</i><i>6</i><i>7</i>
+<i>8</i><i>9</i><i>10</i><i class="on">11</i><i>12</i><i>13</i><i>14</i></div>
+<div class="slot">09:00<span>Limpeza de pele</span></div>
+<div class="slot sel">10:30<span>Disponível ✦</span></div>
+<div class="slot">14:00<span>Disponível</span></div>
+<div class="slot">16:30<span>Disponível</span></div>
+<div class="pbtn">Confirmar horário</div>
+</div></div>
+</div></div></div>
+
+<section id="segmentos"><div class="wrap">
+<div class="sh"><div class="tag">Segmentos</div><h2>Para todo negócio que <span>vive de agenda</span></h2><p>Um app pronto para o seu segmento, com a sua cara.</p></div>
+<div class="seg">
+<div class="sc"><div class="e">💆‍♀️</div><b>Clínicas de estética</b><small>procedimentos e pacotes</small></div>
+<div class="sc"><div class="e">🦷</div><b>Dentistas</b><small>consultas e retornos</small></div>
+<div class="sc"><div class="e">💈</div><b>Barbearias</b><small>corte, barba e combos</small></div>
+<div class="sc"><div class="e">💅</div><b>Salões e manicure</b><small>unhas, cabelo, make</small></div>
+<div class="sc"><div class="e">👁️</div><b>Cílios e sobrancelha</b><small>design e lash</small></div>
+<div class="sc"><div class="e">🐶</div><b>Pet shops</b><small>banho, tosa e vet</small></div>
+<div class="sc"><div class="e">🧘</div><b>Pilates e yoga</b><small>aulas e turmas</small></div>
+<div class="sc"><div class="e">🩺</div><b>Fisio e clínicas</b><small>sessões recorrentes</small></div>
+<div class="sc"><div class="e">🧠</div><b>Psicólogos</b><small>atendimento e online</small></div>
+<div class="sc"><div class="e">🥗</div><b>Nutricionistas</b><small>consulta e retorno</small></div>
+<div class="sc"><div class="e">🖋️</div><b>Tatuadores</b><small>sessões e orçamentos</small></div>
+<div class="sc"><div class="e">🚗</div><b>Estética automotiva</b><small>lavagem e polimento</small></div>
+</div></div></section>
+
+<section class="alt" id="planos"><div class="wrap">
+<div class="sh"><div class="tag">Planos mensais</div><h2>Escolha o plano <span>ideal</span></h2><p>Sem fidelidade. Cancele quando quiser.</p></div>
+<div class="plans">
+<div class="pl"><h3>Start</h3><div class="d">Para quem está começando a organizar a agenda</div>
+<div class="price"><sup>R$</sup>49,90<small>/mês</small></div>
+<ul><li>Agendamento online 24h</li><li>1 profissional</li><li>Link próprio de agendamento</li><li>Até 150 agendamentos/mês</li><li>Suporte por e-mail</li></ul>
+<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Start%20%28R%24%2049%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Começar</a></div>
+<div class="pl"><h3>Essencial</h3><div class="d">Para negócios em crescimento</div>
+<div class="price"><sup>R$</sup>69,90<small>/mês</small></div>
+<ul><li>Tudo do Start</li><li>Até 3 profissionais</li><li>Lembretes automáticos WhatsApp</li><li>Agendamentos ilimitados</li><li>Cadastro de clientes</li></ul>
+<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Essencial%20%28R%24%2069%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Assinar</a></div>
+<div class="pl hot"><div class="badge">★ MAIS VENDIDO</div><h3>Profissional</h3><div class="d">App com a sua marca nas lojas</div>
+<div class="price"><sup>R$</sup>99,90<small>/mês</small></div>
+<ul><li>Tudo do Essencial</li><li>Até 8 profissionais</li><li>App personalizado (logo e cores)</li><li>Pagamento via Pix no app</li><li>Relatórios financeiros</li><li>Suporte WhatsApp</li></ul>
+<a class="btn btn-gold" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Profissional%20%28R%24%2099%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Quero este</a></div>
+<div class="pl"><h3>Premium</h3><div class="d">Completo para clínicas e redes</div>
+<div class="price"><sup>R$</sup>119,90<small>/mês</small></div>
+<ul><li>Tudo do Profissional</li><li>Profissionais ilimitados</li><li>Várias unidades</li><li>Pacotes, planos e fidelidade</li><li>Site + app integrados</li><li>Gerente de conta dedicado</li></ul>
+<a class="btn btn-blue" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Premium%20%28R%24%20119%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Falar com consultor</a></div>
+</div></div></section>
+
+<section id="recursos"><div class="wrap">
+<div class="sh"><div class="tag">Recursos</div><h2>Tudo que sua agenda <span>precisa</span></h2></div>
+<div class="feat">
+<div class="fc"><div class="ic">📅</div><b>Agenda inteligente</b><p>Horários livres em tempo real, bloqueios e intervalos por profissional.</p></div>
+<div class="fc"><div class="ic">💬</div><b>Lembretes no WhatsApp</b><p>Confirmação automática que reduz faltas e remarcações.</p></div>
+<div class="fc"><div class="ic">💳</div><b>Pagamento antecipado</b><p>Receba sinal via Pix e garanta o compromisso do cliente.</p></div>
+<div class="fc"><div class="ic">📊</div><b>Painel de gestão</b><p>Faturamento, serviços mais vendidos e clientes recorrentes.</p></div>
+</div></div></section>
+
+<div class="final" id="contato"><div><h2>Pronto para lotar sua agenda?</h2><p>Fale com a Agência Publique e tenha seu app no ar em até 7 dias.</p></div>
+<a class="btn btn-gold" style="font-size:17px;padding:18px 34px" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20lotar%20minha%20agenda%20com%20um%20app%20da%20Ag%C3%AAncia%20Publique.">Chamar no WhatsApp</a></div>
+
+<footer><div class="wrap"><span>© 2026 Agência Publique · Todos os direitos reservados</span><span>WhatsApp: (64) 98428-3032</span></div></footer>
+<a class="wa" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Ag%C3%AAncia%20Publique." aria-label="Falar no WhatsApp"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></a>
+</body></html>
