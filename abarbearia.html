@@ -199,6 +199,43 @@ h2.big{font-size:30px;line-height:1.1}
   .homeside-only{display:none}
 }
 @media(max-width:959px){.deskonly{display:none}}
+/* v2: equipe, fidelidade, espera, chat */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.team .card{padding:14px;text-align:center}
+.team .ph{width:72px;height:72px;border-radius:50%;margin:0 auto 8px;border:2px solid var(--gold3);background:#24160d center 20%/cover no-repeat;display:grid;place-items:center;font-family:var(--hd);font-size:26px;color:var(--gold2)}
+.team b{font-family:var(--hd);font-size:17px;font-weight:600;display:block}
+.team small{color:var(--mut);font-size:13px}
+.pros{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px;scrollbar-width:none}
+.pros::-webkit-scrollbar{display:none}
+.pros button{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;min-height:52px;border-radius:99px;background:var(--card);border:1.5px solid var(--line2);color:var(--ink);font-weight:600;font-size:15px}
+.pros button.sel{border-color:var(--gold);background:rgba(217,173,91,.16)}
+.pros .av{width:38px;height:38px;border-radius:50%;background:#24160d center 20%/cover no-repeat;display:grid;place-items:center;color:var(--gold2);font-weight:700;border:1px solid var(--gold3)}
+.fid{padding:16px}
+.fid .selos{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
+.fid .selos i{width:30px;height:30px;border-radius:50%;border:2px dashed var(--gold3);display:grid;place-items:center;font-style:normal;font-size:15px}
+.fid .selos i.on{border:2px solid var(--gold);background:linear-gradient(135deg,var(--gold2),var(--gold3))}
+.fid small{color:var(--mut);font-size:14px}
+.espbtn{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;border:1px dashed var(--gold3);color:var(--gold2);font-weight:600;font-size:15px;background:rgba(0,0,0,.2)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:#160f0a;border:1px solid var(--line2);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:24px}}
+.sheet .hd2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sheet .hd2 b{font-family:var(--hd);font-size:21px;font-weight:600}
+.sheet .hd2 button{width:44px;height:44px;border-radius:12px;font-size:22px;color:var(--ink)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.opts button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line2);color:var(--ink);font-weight:600}
+.opts button.sel{border-color:var(--gold);background:rgba(217,173,91,.16)}
+.chatl{display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:52vh;overflow-y:auto;padding:4px 2px 10px}
+.chatl .b{max-width:86%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.chatl .b.u{align-self:flex-end;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1208;border-bottom-right-radius:4px}
+.chatl .b.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line2);border-bottom-left-radius:4px}
+.chatf{display:flex;gap:8px}
+.chatf input{flex:1;min-height:50px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);padding:0 14px;font-size:16px;outline:none}
+.chatf button{min-width:54px;border-radius:14px;background:var(--gold);color:#1b1208;font-weight:800;font-size:18px}
+.sugs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sugs button{padding:8px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--gold2);font-size:13px;font-weight:600}
+.askai{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 18px;border-radius:99px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));color:#1b1208;font-weight:800;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+body.flow .askai{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -209,6 +246,8 @@ h2.big{font-size:30px;line-height:1.1}
   <div class="main"><main id="app" aria-live="polite"></main><div class="bar" id="bar" hidden></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="sheet"></div>
+<button class="askai" id="askai" data-act="chat" hidden>💬 Tire suas dúvidas</button>
 <script>
 {
 /* ======== CONFIGURAÇÃO DO NEGÓCIO (depois vem do painel do dono) ======== */
@@ -232,7 +271,8 @@ const CFG={
   ],
   horario:{0:[],1:[[540,1020]],2:[[540,1020]],3:[[540,1020]],4:[[540,1020]],5:[[540,1020]],6:[[480,840]]},
   passo:30,
-  diasAntecedencia:60
+  diasAntecedencia:60,
+  pros:[],fidelidade:null,espera:false,ia:null
 };
 /* ======================================================================= */
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],DS=['dom','seg','ter','qua','qui','sex','sáb'],DW=['D','S','T','Q','Q','S','S'];
@@ -244,7 +284,7 @@ const dur=m=>m>=60?(Math.floor(m/60)+'h'+(m%60?(' '+m%60+'min'):'')):m+' min';
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const KEY='ab_'+CFG.slug+'_';
-let S={step:0,sel:[],day:null,time:null,nome:store.get(KEY+'nome',''),tel:store.get(KEY+'tel',''),obs:'',q:'',cal:false,calM:null};
+let S={step:0,sel:[],day:null,time:null,pro:0,chat:[],nome:store.get(KEY+'nome',''),tel:store.get(KEY+'tel',''),obs:'',q:'',cal:false,calM:null};
 const app=document.getElementById('app'),bar=document.getElementById('bar'),side=document.getElementById('side');
 
 const LOGO=`<svg viewBox="0 0 200 200" role="img" aria-label="Logo ${esc(CFG.nome)}"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d996"/><stop offset=".5" stop-color="#d9ad5b"/><stop offset="1" stop-color="#9b6d25"/></linearGradient><radialGradient id="lgB" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#4a2e1a"/><stop offset="1" stop-color="#1f130b"/></radialGradient></defs>
@@ -278,14 +318,16 @@ function slots(d){
   if(d<today0()||d>lastDay())return[];
   const per=CFG.horario[d.getDay()]||[],need=Math.max(totMin(),CFG.passo),b=busy(d),res=[];
   const now=new Date(),isT=dk(d)===dk(today0()),nowM=now.getHours()*60+now.getMinutes()+30;
-  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=!b.some(o=>m<o.ini+o.min&&o.ini<m+need);if(isT&&m<nowM)free=false;res.push({m,free})}
+  const ids=S.pro?[S.pro]:(CFG.pros.length?CFG.pros.map(p=>p.id):[0]);
+  const livre=(pid,m)=>!b.some(o=>(!pid||!o.pro||o.pro===pid)&&m<o.ini+o.min&&o.ini<m+need);
+  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=ids.some(pid=>livre(pid,m));if(isT&&m<nowM)free=false;res.push({m,free})}
   return res
 }
 const SLUG=location.hostname.endsWith('.seuapp.net')?'':(new URLSearchParams(location.search).get('n')||location.pathname.replace(/^\/|\.html$/g,'')||'abarbearia');
 const apiUrl=p=>SLUG?p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG):p;
 async function apiJ(p,body){const r=await fetch(apiUrl(p),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Não foi possível conectar. Tente de novo.');e.status=r.status;throw e}return d}
-async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&dias='+(CFG.diasAntecedencia+1));OCC={};d.ocupados.forEach(o=>(OCC[o.dia]=OCC[o.dia]||[]).push({ini:o.ini,min:o.min}))}
-async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{logo:n.logo||CFG.logo,nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},servicos:d.servicos});document.title=n.nome+' · Agendar horário'}
+async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&dias='+(CFG.diasAntecedencia+1));OCC={};d.ocupados.forEach(o=>(OCC[o.dia]=OCC[o.dia]||[]).push({ini:o.ini,min:o.min,pro:o.pro||0}))}
+async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{logo:n.logo||CFG.logo,nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},pros:d.pros||[],fidelidade:n.fidelidade,espera:n.espera,ia:n.ia,servicos:d.servicos});if(S.pro&&!CFG.pros.some(p=>p.id===S.pro))S.pro=0;document.getElementById('askai').hidden=!CFG.ia;loadFid();document.title=n.nome+' · Agendar horário'}
 const hasFree=d=>slots(d).some(s=>s.free);
 function openNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return(CFG.horario[d.getDay()]||[]).some(([a,z])=>m>=a&&m<z)}
 function hoursTxt(i){const p=CFG.horario[i]||[];return p.length?p.map(([a,z])=>hm(a)+' às '+hm(z)).join(' · '):'Fechado'}
@@ -352,10 +394,12 @@ function render(){
 function home(){
   setBar('');
   const mine=bookings().filter(b=>pd(b.dia)>=today0()).sort((a,b)=>(a.dia+hm(a.ini)).localeCompare(b.dia+hm(b.ini))),nx=mine[0],td=new Date().getDay(),p=CFG.pro||{};
-  const hasPro=p.nome||p.bio||p.cargo;
+  const hasPro=(p.nome||p.bio||p.cargo)&&CFG.pros.length<=1;
   return `${pwaCard()}
   ${nx?`<div class="mine"><b>Seu próximo horário</b><p>${fmtDay(pd(nx.dia))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:''}
   ${hasPro?`<div class="sec"><h2>Seu barbeiro</h2><div class="card pro">${p.foto?`<div class="ph" style="background-image:url('${esc(p.foto)}')"></div>`:''}<div>${p.nome?`<b>${esc(p.nome)}</b>`:''}${p.cargo?`<small>${esc(p.cargo)}</small>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}</div></div></div>`:''}
+  ${CFG.pros.length>1?`<div class="sec"><h2>Nossa equipe</h2><div class="team">${CFG.pros.map(x=>`<button class="card" data-act="startpro" data-id="${x.id}"><div class="ph" style="${x.foto?`background-image:url('${esc(x.foto)}')`:''}">${x.foto?'':esc(x.nome[0])}</div><b>${esc(x.nome)}</b>${x.cargo?`<small>${esc(x.cargo)}</small>`:''}</button>`).join('')}</div></div>`:''}
+  ${fidHTML()}
   <div class="sec"><h2>Serviços</h2><div class="card hours">${CFG.servicos.slice(0,6).map(s=>`<div><span>${esc(s.nome)} <span style="color:var(--mut);font-size:13px">· ${dur(s.min)}</span></span><span style="color:var(--gold2);font-weight:700">${brl(s.preco)}</span></div>`).join('')}</div></div>
   ${CFG.avaliarGoogle?`<div class="sec"><a class="banner" href="${esc(CFG.avaliarGoogle)}" target="_blank" rel="noopener" style="background-image:url(/ab-cadeira.webp)"><div class="in"><div><div class="st">★★★★★</div><b>Gostou? Avalie no Google</b><span>Leva menos de 1 minuto</span></div><span class="go">›</span></div></a></div>`:''}
   <div class="sec"><h2>Horário de funcionamento</h2><div class="card hours">${[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'today':''}"><span>${cap(DIAS[i])}</span><span>${hoursTxt(i)}</span></div>`).join('')}</div></div>
@@ -385,11 +429,13 @@ function when(){
   const inStrip=days.some(d=>dk(d)===S.day);
   const grp=[['☀️ Manhã',0,720],['🌤️ Tarde',720,1080],['🌙 Noite',1080,1440]].map(([n,a,z])=>{const g=sl.filter(s=>s.m>=a&&s.m<z);if(!g.length)return'';const c=g.filter(s=>s.free).length;return `<div class="grp"><h3><span>${n}</span><span>${c} ${c===1?'livre':'livres'}</span></h3><div class="slots">${g.map(s=>`<button class="s ${S.time===s.m?'sel':''}" data-act="time" data-m="${s.m}" ${s.free?'':'disabled aria-label="'+hm(s.m)+' ocupado"'}>${hm(s.m)}</button>`).join('')}</div></div>`}).join('');
   setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`);
-  return `${top('Data e horário',dur(totMin())+(CFG.pro&&CFG.pro.nome?' com '+esc(CFG.pro.nome.split(' ')[0]):''))}${steps(2)}
+  return `${top('Data e horário',dur(totMin())+(proSel()?' com '+esc(proSel().nome.split(' ')[0]):''))}${steps(2)}
+  ${CFG.pros.length>1?`<div class="pros" role="radiogroup" aria-label="Profissional"><button class="${!S.pro?'sel':''}" data-act="pro" data-id="0"><span class="av">★</span>Sem preferência</button>${CFG.pros.map(x=>`<button class="${S.pro===x.id?'sel':''}" data-act="pro" data-id="${x.id}"><span class="av" style="${x.foto?`background-image:url('${esc(x.foto)}')`:''}">${x.foto?'':esc(x.nome[0])}</span>${esc(x.nome.split(' ')[0])}</button>`).join('')}</div>`:''}
   <h2 class="big">Quando fica bom?</h2><p class="lead">${fmtDay(cur)}</p>
   ${S.cal?calHTML():`<div class="dates" role="listbox" aria-label="Dias">${days.map((d,i)=>{const k=dk(d),fr=hasFree(d);return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div>${inStrip?'':`<p class="note">Data escolhida no calendário: <b style="color:var(--gold2)">${fmtDay(cur)}</b></p>`}`}
   <button class="calbtn" data-act="cal">${IC.cal} ${S.cal?'Ver próximos dias':'Ver calendário completo'}</button>
-  ${grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>'}`;
+  ${grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>'}
+  ${CFG.espera&&grp?`<button class="espbtn" data-act="espera">⏳ Não achou um horário bom? Entre na lista de espera de ${fmtDay(cur).split(',')[0].toLowerCase()}</button>`:''}`;
 }
 function form(){
   setBar(`<div class="tot"><small>Quase lá</small><b>${brl(total())}</b></div><button class="cta" data-act="next">Revisar →</button>`);
@@ -403,7 +449,7 @@ function form(){
 }
 const maskTel=v=>{const d=v.replace(/\D/g,'').slice(0,11);if(d.length<=2)return d;if(d.length<=7)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`};
 function confirmV(){
-  const d=pd(S.day),p=CFG.pro||{};
+  const d=pd(S.day),p=proSel()||(CFG.pros.length>1?{nome:'Primeiro profissional livre'}:CFG.pro||{});
   setBar(`<button class="cta" data-act="book">Confirmar agendamento ✓</button>`);
   return `${top('Confirmar','Confira se está tudo certo')}${steps(4)}
   <h2 class="big">Tudo certo, ${esc(S.nome.split(' ')[0])}?</h2><p class="lead">É só confirmar.</p>
@@ -420,24 +466,71 @@ function done(){
   setBar('');const b=S.last,d=pd(b.dia);
   return `<div class="okimg" aria-hidden="true"></div><div class="ok">
     <div class="badge"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>
-    <h2>Horário marcado!</h2><p>${fmtDay(d)} às <b style="color:var(--gold2)">${hm(b.ini)}</b><br>${esc(b.svcs)}${CFG.pro&&CFG.pro.nome?' com '+esc(CFG.pro.nome):''}</p></div>
+    <h2>Horário marcado!</h2><p>${fmtDay(d)} às <b style="color:var(--gold2)">${hm(b.ini)}</b><br>${esc(b.svcs)}${b.pro?' com '+esc(b.pro):''}</p></div>
   <div class="stack">
     ${CFG.whatsapp?`<a class="cta wa" href="${waLink(b)}" target="_blank" rel="noopener">${IC.wa.replace('#25d366','#04210f')} Avisar a barbearia no WhatsApp</a>`:''}
     <button class="cta ghost" data-act="ics" data-id="${b.id}">📅 Adicionar à minha agenda</button>
     ${pushOk()&&Notification.permission==='default'&&(!isIOS()||isStd())?'<button class="cta ghost" data-act="notif">🔔 Ativar avisos deste horário</button>':''}
     <button class="cta ghost" data-act="home">Voltar ao início</button></div>`;
 }
-function waLink(b){const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(pd(b.dia))} às ${hm(b.ini)}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
+function waLink(b){const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(pd(b.dia))} às ${hm(b.ini)}${b.pro?'\n💈 com '+b.pro:''}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
 function ics(b){
   const p=n=>String(n).padStart(2,'0'),dt=(k,m)=>k.replace(/-/g,'')+'T'+p(Math.floor(m/60))+p(m%60)+'00';
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clube Digital//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco.replace(/\n/g,', '),'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='meu-horario.ics';document.body.appendChild(a);a.click();a.remove();toast('Abrindo sua agenda…')}catch(e){toast('Não foi possível abrir a agenda')}
 }
+const proSel=()=>S.pro?CFG.pros.find(p=>p.id===S.pro):null;
+let FID=null;
+async function loadFid(){const tel=store.get(KEY+'tel','').replace(/\D/g,'');if(!CFG.fidelidade||tel.length<10){FID=null;return}try{FID=await apiJ('/api/fidelidade?tel='+tel);if(S.step===0)render()}catch(e){}}
+function fidHTML(){
+  const F=CFG.fidelidade;if(!F)return'';
+  const pts=FID&&FID.ativo?Math.min(FID.pontos,F.meta):0,ok=FID&&FID.pontos>=F.meta;
+  return `<div class="sec"><h2>Cartão fidelidade</h2><div class="card fid"><b style="font-family:var(--hd);font-size:19px;font-weight:600">${ok?'🎉 Você ganhou '+esc(F.premio)+'!':'A cada '+F.meta+' visitas, ganhe '+esc(F.premio)}</b>
+   <div class="selos">${[...Array(F.meta)].map((_,i)=>`<i class="${i<pts?'on':''}">${i<pts?'✂️':''}</i>`).join('')}</div>
+   <small>${FID?(ok?'Mostre esta tela no atendimento para resgatar.':`Você tem ${pts} de ${F.meta}. Faltam ${F.meta-pts}.`):'Seus selos aparecem aqui depois do seu primeiro agendamento.'}</small></div></div>`;
+}
+function sheet(t,html){document.getElementById('sheet').innerHTML=`<div class="sheet" data-act="xsheet"><div class="box" role="dialog" aria-label="${esc(t)}"><div class="hd2"><b>${esc(t)}</b><button data-act="xsheet" aria-label="Fechar">✕</button></div>${html}</div></div>`}
+function fecharSheet(){document.getElementById('sheet').innerHTML=''}
+function esperaSheet(){
+  const d=pd(S.day);S.per='qualquer';
+  sheet('Lista de espera',`<p class="note" style="margin:-4px 0 14px">Se abrir um horário em <b style="color:var(--gold2)">${fmtDay(d)}</b>, a gente te avisa${pushOk()?' por notificação':''}.</p>
+   <label class="card fld"><span>NOME</span><input id="enome" value="${esc(S.nome)}" autocomplete="name"></label>
+   <label class="card fld"><span>WHATSAPP</span><input id="tel" inputmode="tel" value="${esc(S.tel)}" placeholder="(64) 90000-0000"></label>
+   <p class="note" style="margin:0 0 8px">Melhor período</p><div class="opts">${[['qualquer','Qualquer'],['manha','Manhã'],['tarde','Tarde'],['noite','Noite']].map(([v,n],i)=>`<button class="${i?'':'sel'}" data-act="per" data-v="${v}">${n}</button>`).join('')}</div>
+   <div id="eerr"></div><button class="cta" id="esend">Entrar na lista</button>`);
+  document.getElementById('esend').onclick=async e=>{const nome=document.getElementById('enome').value.trim(),tel=document.getElementById('tel').value.trim();
+    if(nome.length<2||tel.replace(/\D/g,'').length<10){document.getElementById('eerr').innerHTML='<p class="err">Digite nome e WhatsApp com DDD.</p>';return}
+    e.target.disabled=true;store.set(KEY+'nome',nome);store.set(KEY+'tel',tel);S.nome=nome;S.tel=tel;
+    try{await apiJ('/api/espera',{nome,tel,dia:S.day,periodo:S.per,servico:selSvcs().map(s=>s.nome).join(' + '),push:PUSH});fecharSheet();toast('Pronto! Você está na lista de espera ⏳')}catch(err){e.target.disabled=false;toast(err.message)}};
+}
+function chatSheet(){
+  const nm=(CFG.ia&&CFG.ia.nome)||'Assistente';
+  sheet(nm+' · '+CFG.nome,`<div class="chatl" id="chatl">${S.chat.length?'':`<div class="b a">Oi! Sou ${esc(nm)}, da ${esc(CFG.nome)}. Posso te ajudar com preços, horários e endereço. 😉</div>`}${S.chat.map(m=>`<div class="b ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}</div>
+   ${S.chat.length?'':`<div class="sugs">${['Quanto custa?','Que horas abre?','Onde fica?'].map(q=>`<button data-act="sug">${q}</button>`).join('')}</div>`}
+   <form class="chatf" id="chatf"><input id="chati" placeholder="Escreva sua dúvida…" autocomplete="off" aria-label="Mensagem"><button aria-label="Enviar">➤</button></form>
+   <button class="cta ghost" style="margin-top:12px;min-height:50px;font-size:16px" data-act="start" onclick="document.getElementById('sheet').innerHTML=''">Agendar horário →</button>`);
+  const l=document.getElementById('chatl');l.scrollTop=l.scrollHeight;
+  document.getElementById('chatf').onsubmit=e=>{e.preventDefault();enviarChat(document.getElementById('chati').value)};
+}
+async function enviarChat(q){
+  q=String(q||'').trim();if(!q||S.chatBusy)return;S.chatBusy=true;
+  const l=document.getElementById('chatl'),sg=document.querySelector('.sugs');if(sg)sg.remove();
+  S.chat.push({role:'user',content:q});l.insertAdjacentHTML('beforeend',`<div class="b u">${esc(q)}</div><div class="b a" id="typ">digitando…</div>`);l.scrollTop=l.scrollHeight;document.getElementById('chati').value='';
+  try{const r=await apiJ('/api/ia',{msgs:S.chat});S.chat.push({role:'assistant',content:r.resposta});document.getElementById('typ').outerHTML=`<div class="b a">${esc(r.resposta)}</div>`}
+  catch(e){S.chat.pop();document.getElementById('typ').outerHTML=`<div class="b a">Não consegui responder agora. Chame no WhatsApp 🙂</div>`}
+  S.chatBusy=false;l.scrollTop=l.scrollHeight;
+}
 function go(n){S.step=n;render();window.scrollTo({top:0})}
 function keep(fn){const y=window.scrollY;fn();render();window.scrollTo({top:y})}
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
-  if(a==='start'){S.sel=[];S.time=null;S.day=null;S.cal=false;S.calM=null;go(1)}
+  if(a==='start'||a==='startpro'){S.sel=[];S.time=null;S.day=null;S.cal=false;S.calM=null;S.pro=a==='startpro'?+t.dataset.id:0;go(1)}
+  else if(a==='pro')keep(()=>{S.pro=+t.dataset.id;S.time=null;if(!hasFree(pd(S.day))){const f=[...Array(21)].map((_,i)=>{const d=today0();d.setDate(d.getDate()+i);return d}).find(hasFree);if(f)S.day=dk(f)}});
+  else if(a==='espera')esperaSheet();
+  else if(a==='chat')chatSheet();
+  else if(a==='xsheet'){if(e.target===t||t.tagName==='BUTTON')fecharSheet()}
+  else if(a==='per'){document.querySelectorAll('[data-act=per]').forEach(x=>x.classList.toggle('sel',x===t));S.per=t.dataset.v}
+  else if(a==='sug')enviarChat(t.textContent);
   else if(a==='back')go(Math.max(0,S.step-1));
   else if(a==='home')go(0);
   else if(a==='svc'){const id=isNaN(+t.dataset.id)?t.dataset.id:+t.dataset.id;keep(()=>{S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null})}
@@ -450,7 +543,7 @@ document.addEventListener('click',e=>{
       S.nome=document.getElementById('nome').value.trim();S.tel=document.getElementById('tel').value.trim();S.obs=document.getElementById('obs').value.trim();
       const err=[];if(S.nome.length<2)err.push('Digite seu nome.');if(S.tel.replace(/\D/g,'').length<10)err.push('Digite seu WhatsApp com DDD.');
       if(err.length){document.getElementById('err').innerHTML=err.map(x=>`<p class="err">${x}</p>`).join('');return}
-      store.set(KEY+'nome',S.nome);store.set(KEY+'tel',S.tel);
+      store.set(KEY+'nome',S.nome);store.set(KEY+'tel',S.tel);loadFid();
     }
     go(S.step+1)
   }
@@ -459,7 +552,7 @@ document.addEventListener('click',e=>{
   else if(a==='notif'){ativarNotif()}
   else if(a==='nonot'){store.set(KEY+'nonot',true);render()}
   else if(a==='book'){if(S.busy)return;S.busy=true;t.disabled=true;t.textContent='Confirmando…';
-    apiJ('/api/agendar',{dia:S.day,ini:S.time,servicos:S.sel,nome:S.nome,tel:S.tel,obs:S.obs,push:PUSH}).then(r=>{const b={id:String(r.id),dia:r.dia,ini:r.ini,min:r.min,svcs:r.svcs,total:r.total,nome:S.nome,tel:S.tel};store.set(KEY+'ags',[...bookings(),b]);(OCC[b.dia]=OCC[b.dia]||[]).push({ini:b.ini,min:b.min});S.last=b;go(5)})
+    apiJ('/api/agendar',{dia:S.day,ini:S.time,servicos:S.sel,nome:S.nome,tel:S.tel,obs:S.obs,push:PUSH,profissional:S.pro}).then(r=>{const b={id:String(r.id),dia:r.dia,ini:r.ini,min:r.min,svcs:r.svcs,total:r.total,nome:S.nome,tel:S.tel,pro:CFG.pros.length>1?r.profissional:''};store.set(KEY+'ags',[...bookings(),b]);(OCC[b.dia]=OCC[b.dia]||[]).push({ini:b.ini,min:b.min,pro:(CFG.pros.find(p=>p.nome===r.profissional)||{}).id||0});S.last=b;go(5)})
     .catch(async e=>{toast(e.message);if(e.status===409){try{await loadOcc()}catch(x){}S.time=null;go(2)}else{t.disabled=false;t.textContent='Confirmar agendamento ✓'}}).finally(()=>{S.busy=false})}
   else if(a==='ics'){const b=bookings().find(x=>x.id===t.dataset.id)||S.last;b&&ics(b)}
   else if(a==='cancel'){const b=bookings().find(x=>x.id===t.dataset.id);if(!b)return;apiJ('/api/cancelar',{id:+b.id,tel:b.tel}).catch(()=>{}).finally(()=>{store.set(KEY+'ags',bookings().filter(x=>x.id!==b.id));const l=OCC[b.dia]||[];OCC[b.dia]=l.filter(o=>!(o.ini===b.ini&&o.min===b.min));toast('Agendamento cancelado');render()})}
