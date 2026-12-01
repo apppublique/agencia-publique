@@ -7,8 +7,8 @@
 <meta name="description" content="Agende seu horário na A Barbearia em poucos toques.">
 <meta name="theme-color" content="#0b0706">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/abarbearia-192.png">
-<link rel="icon" type="image/png" href="/abarbearia-192.png">
+<link rel="apple-touch-icon" href="/abarbearia-192.png?v=2">
+<link rel="icon" type="image/png" href="/abarbearia-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="A Barbearia">
@@ -37,7 +37,7 @@ body.flow .side{display:none}
 .cover{height:230px}
 .info h1,.info .tag{text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .logo{width:104px;height:104px;border-radius:50%;margin:-62px auto 0;position:relative;z-index:2;box-shadow:0 14px 34px rgba(0,0,0,.6);background:#24160d}
-.logo svg{width:100%;height:100%;display:block}
+.logo svg,.logo img{width:100%;height:100%;display:block;border-radius:50%}
 .info{text-align:center;padding:12px 20px 6px}
 .info h1{font-size:34px;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
 .info .tag{color:var(--gold2);font-family:var(--hd);letter-spacing:.18em;font-size:13px;margin-top:6px}
@@ -285,7 +285,7 @@ const SLUG=location.hostname.endsWith('.seuapp.net')?'':(new URLSearchParams(loc
 const apiUrl=p=>SLUG?p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG):p;
 async function apiJ(p,body){const r=await fetch(apiUrl(p),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Não foi possível conectar. Tente de novo.');e.status=r.status;throw e}return d}
 async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&dias='+(CFG.diasAntecedencia+1));OCC={};d.ocupados.forEach(o=>(OCC[o.dia]=OCC[o.dia]||[]).push({ini:o.ini,min:o.min}))}
-async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},servicos:d.servicos});document.title=n.nome+' · Agendar horário'}
+async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{logo:n.logo||CFG.logo,nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},servicos:d.servicos});document.title=n.nome+' · Agendar horário'}
 const hasFree=d=>slots(d).some(s=>s.free);
 function openNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return(CFG.horario[d.getDay()]||[]).some(([a,z])=>m>=a&&m<z)}
 function hoursTxt(i){const p=CFG.horario[i]||[];return p.length?p.map(([a,z])=>hm(a)+' às '+hm(z)).join(' · '):'Fechado'}
@@ -312,7 +312,7 @@ function pwaCard(){
   const perm='Notification' in window?Notification.permission:'x';
   const showN=pushOk()&&perm==='default'&&!store.get(KEY+'nonot',false)&&(!isIOS()||isStd());
   if(!showI&&!showN)return'';
-  return `<div class="pwa">${showI?`<div class="r"><div class="ico"><img src="/abarbearia-192.png" alt=""></div><div class="tx"><b>Instale o app da ${esc(CFG.nome)}</b><span>${S.iosHelp?'Toque em <b style="display:inline;color:var(--gold2)">Compartilhar ⬆️</b> e depois em <b style="display:inline;color:var(--gold2)">Adicionar à Tela de Início</b>.':'Agende mais rápido, direto da tela inicial.'}</span></div>${S.iosHelp?'':'<button class="go" data-act="inst">Instalar</button>'}<button class="xx" data-act="noinst" aria-label="Fechar">✕</button></div>`:''}
+  return `<div class="pwa">${showI?`<div class="r"><div class="ico"><img src="/abarbearia-192.png?v=2" alt=""></div><div class="tx"><b>Instale o app da ${esc(CFG.nome)}</b><span>${S.iosHelp?'Toque em <b style="display:inline;color:var(--gold2)">Compartilhar ⬆️</b> e depois em <b style="display:inline;color:var(--gold2)">Adicionar à Tela de Início</b>.':'Agende mais rápido, direto da tela inicial.'}</span></div>${S.iosHelp?'':'<button class="go" data-act="inst">Instalar</button>'}<button class="xx" data-act="noinst" aria-label="Fechar">✕</button></div>`:''}
   ${showN?`<div class="r"><div class="ico">🔔</div><div class="tx"><b>Ativar notificações</b><span>Receba a confirmação e os avisos do seu horário.</span></div><button class="go" data-act="notif">Ativar</button><button class="xx" data-act="nonot" aria-label="Fechar">✕</button></div>`:''}</div>`;
 }
 async function ativarNotif(){
@@ -335,7 +335,7 @@ function sideHTML(){
   if(CFG.endereco)q.push(`<a class="q" href="${mapUrl()}" target="_blank" rel="noopener">${IC.map}Como chegar</a>`);
   return `<section class="hero" style="--capa:url('${esc(CFG.capa)}')">
     <div class="cover" role="img" aria-label="Foto da ${esc(CFG.nome)}"></div>
-    <div class="logo">${LOGO}</div>
+    <div class="logo"><img src="${esc(CFG.logo||'/ab-logo.webp')}" alt="Logo ${esc(CFG.nome)}" width="400" height="400"></div>
     <div class="info"><h1>${esc(CFG.nome)}</h1>${CFG.slogan?`<div class="tag">${esc(CFG.slogan).toUpperCase()}</div>`:''}<span class="open ${op?'':'off'}">${op?'Aberto agora':'Fechado agora'}</span></div>
     ${CFG.endereco?`<div class="addr">${IC.map}<div><b>Endereço</b><p>${esc(CFG.endereco)}</p><a href="${mapUrl()}" target="_blank" rel="noopener">Abrir no mapa ›</a></div></div>`:''}
     <div class="pad"><button class="cta" data-act="start">Agendar horário <span aria-hidden="true">→</span></button>${q.length?`<div class="quick">${q.join('')}</div>`:''}</div>
