@@ -68,7 +68,7 @@ h2 span{color:var(--gold)}
 .pl .btn{text-align:center}
 .pl.hot{background:linear-gradient(180deg,#0f2150,#0b1430);border:2px solid var(--gold);transform:translateY(-14px);box-shadow:0 30px 60px rgba(20,195,180,.15)}
 .pl.hot li:before{color:var(--gold)}
-.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-size:12px;font-weight:700;padding:6px 16px;border-radius:99px}
+.badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#111;font-size:12px;font-weight:700;padding:6px 16px;border-radius:99px;white-space:nowrap}
 .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .fc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px}
 .fc .ic{width:48px;height:48px;border-radius:14px;background:rgba(30,107,255,.15);border:1px solid rgba(30,107,255,.4);display:grid;place-items:center;font-size:22px;margin-bottom:16px}
@@ -173,31 +173,35 @@ footer .wrap{display:flex;justify-content:space-between}
 <section class="alt" id="planos"><div class="wrap">
 <div class="sh"><div class="tag">Planos mensais</div><h2>Escolha o plano <span>ideal</span></h2><p>Sem fidelidade. Cancele quando quiser.</p></div>
 <div class="plans">
-<div class="pl"><h3>Start</h3><div class="d">Para quem está começando a organizar a agenda</div>
+<div class="pl"><h3>Start</h3><div class="d">Para o profissional que atende sozinho</div>
 <div class="price"><sup>R$</sup>49,90<small>/mês</small></div>
-<ul><li>Agendamento online 24h</li><li>1 profissional</li><li>Link próprio de agendamento</li><li>Até 150 agendamentos/mês</li><li>Suporte por e-mail</li></ul>
+<ul><li>Página de agendamento com sua foto e um resumo sobre você</li><li>Link para o cliente marcar sem baixar app e sem senha</li><li>Agenda online 24h</li><li>1 profissional</li><li>Cadastro de clientes com histórico</li></ul>
 <a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Start%20%28R%24%2049%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Começar</a></div>
 <div class="pl"><h3>Essencial</h3><div class="d">Para negócios em crescimento</div>
 <div class="price"><sup>R$</sup>69,90<small>/mês</small></div>
-<ul><li>Tudo do Start</li><li>Até 3 profissionais</li><li>Lembretes automáticos WhatsApp</li><li>Agendamentos ilimitados</li><li>Cadastro de clientes</li></ul>
+<ul><li>Tudo do Start</li><li>Confirmação e lembrete automáticos no WhatsApp</li><li>Agendamento recorrente (cliente fixo marcado sozinho)</li><li>Até 3 profissionais, cada um com foto e perfil</li><li>Relatórios de atendimentos e faturamento</li></ul>
 <a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Essencial%20%28R%24%2069%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Assinar</a></div>
-<div class="pl hot"><div class="badge">★ MAIS VENDIDO</div><h3>Profissional</h3><div class="d">App com a sua marca nas lojas</div>
+<div class="pl hot"><div class="badge">★ MAIS VENDIDO</div><h3>Profissional</h3><div class="d">App com a sua marca no celular do cliente</div>
 <div class="price"><sup>R$</sup>99,90<small>/mês</small></div>
-<ul><li>Tudo do Essencial</li><li>Até 8 profissionais</li><li>App personalizado (logo e cores)</li><li>Pagamento via Pix no app</li><li>Relatórios financeiros</li><li>Suporte WhatsApp</li></ul>
+<ul><li>Tudo do Essencial</li><li>App com sua logo e cores, instalável no celular</li><li>Comissões por profissional e controle de vales</li><li>Caixa (PDV) e estoque com baixa automática</li><li>Reativação de clientes sumidos pelo WhatsApp</li><li>Até 8 profissionais</li></ul>
 <a class="btn btn-gold" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Profissional%20%28R%24%2099%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Quero este</a></div>
 <div class="pl"><h3>Premium</h3><div class="d">Completo para clínicas e redes</div>
 <div class="price"><sup>R$</sup>119,90<small>/mês</small></div>
-<ul><li>Tudo do Profissional</li><li>Profissionais ilimitados</li><li>Várias unidades</li><li>Pacotes, planos e fidelidade</li><li>Site + app integrados</li><li>Gerente de conta dedicado</li></ul>
+<ul><li>Tudo do Profissional</li><li>Planos de assinatura para seus clientes</li><li>Contas a pagar e lucro real do mês</li><li>Várias unidades e profissionais ilimitados</li><li>Migração grátis da sua base de clientes</li><li>Suporte prioritário no WhatsApp</li></ul>
 <a class="btn btn-blue" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Premium%20%28R%24%20119%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Falar com consultor</a></div>
 </div></div></section>
 
 <section id="recursos"><div class="wrap">
 <div class="sh"><div class="tag">Recursos</div><h2>Tudo que sua agenda <span>precisa</span></h2></div>
 <div class="feat">
-<div class="fc"><div class="ic">📅</div><b>Agenda inteligente</b><p>Horários livres em tempo real, bloqueios e intervalos por profissional.</p></div>
-<div class="fc"><div class="ic">💬</div><b>Lembretes no WhatsApp</b><p>Confirmação automática que reduz faltas e remarcações.</p></div>
-<div class="fc"><div class="ic">💳</div><b>Pagamento antecipado</b><p>Receba sinal via Pix e garanta o compromisso do cliente.</p></div>
-<div class="fc"><div class="ic">📊</div><b>Painel de gestão</b><p>Faturamento, serviços mais vendidos e clientes recorrentes.</p></div>
+<div class="fc"><div class="ic">📅</div><b>Agenda inteligente</b><p>Arraste para remarcar, bloqueie horários e encaixe clientes sem confusão.</p></div>
+<div class="fc"><div class="ic">💬</div><b>WhatsApp automático</b><p>Confirmação na hora do agendamento e lembrete antes do horário. Menos faltas.</p></div>
+<div class="fc"><div class="ic">🔗</div><b>Agendamento sem cadastro</b><p>Seu cliente marca pelo link, sem baixar app e sem criar senha.</p></div>
+<div class="fc"><div class="ic">🔁</div><b>Clientes recorrentes</b><p>Quem volta toda semana ou quinzena já fica com o horário garantido.</p></div>
+<div class="fc"><div class="ic">👤</div><b>Perfil do profissional</b><p>Foto e um pequeno resumo de cada profissional na página de agendamento.</p></div>
+<div class="fc"><div class="ic">💰</div><b>Comissões e caixa</b><p>Comissão de cada profissional, vales, caixa e estoque no mesmo lugar.</p></div>
+<div class="fc"><div class="ic">📈</div><b>Relatórios em tempo real</b><p>Faturamento, serviços mais vendidos e lucro real do mês.</p></div>
+<div class="fc"><div class="ic">⭐</div><b>Assinaturas</b><p>Crie planos mensais para seus clientes e tenha receita fixa todo mês.</p></div>
 </div></div></section>
 
 <div class="final" id="contato"><div><h2>Pronto para lotar sua agenda?</h2><p>Fale com a Agência Publique e tenha seu app no ar em até 7 dias.</p></div>
