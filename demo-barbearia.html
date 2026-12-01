@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Navalha de Ouro · Agendar horário</title>
+<meta name="description" content="Agende seu horário na Navalha de Ouro Barbearia em poucos toques.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--card:#141416;--card2:#1b1b1e;--line:#26262b;--ink:#f4f1ea;--mut:#9b978e;--gold:#d9ad5b;--gold2:#f3d48f;--gold3:#a87a2c;--green:#1d5a43;--green2:#2f8a64;--red:#e5674f}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 50% -120px,rgba(217,173,91,.16),transparent 70%),radial-gradient(500px 500px at 110% 110%,rgba(29,90,67,.25),transparent 60%);pointer-events:none;z-index:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.01em}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 18px calc(120px + env(safe-area-inset-bottom))}
+.demo{position:relative;z-index:2;background:linear-gradient(90deg,var(--green),#12382a);color:#d7f3e6;font-size:13px;text-align:center;padding:8px 12px}
+.demo b{color:var(--gold2)}
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:16px 0}
+.top .back{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.top .ttl{font-family:Sora,Inter,system-ui,sans-serif;font-weight:700;font-size:17px}
+.top .sub{font-size:13px;color:var(--mut)}
+.steps{display:flex;gap:6px;margin:4px 0 22px}
+.steps i{flex:1;height:5px;border-radius:9px;background:var(--line);overflow:hidden;position:relative}
+.steps i.on{background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+/* home */
+.hero{margin:16px 0 0;border-radius:28px;overflow:hidden;background:linear-gradient(160deg,#1c1a16,#0f0f10);border:1px solid #2c2820;position:relative}
+.cover{height:180px;position:relative;overflow:hidden;background:#0f2a21}
+.cover .scene{position:absolute;inset:0;width:100%;height:100%}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#16150f)}
+.logo{width:92px;height:92px;border-radius:50%;margin:-56px auto 0;position:relative;z-index:2;background:#0f0f10;border:3px solid var(--gold);display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.hero .info{text-align:center;padding:12px 20px 22px}
+.hero h1{font-size:26px;line-height:1.15}
+.hero .loc{color:var(--mut);font-size:14px;margin-top:6px}
+.open{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(47,138,100,.15);color:#7fe0b2;border:1px solid rgba(47,138,100,.4)}
+.open.off{background:rgba(229,103,79,.12);color:#ff9f8c;border-color:rgba(229,103,79,.35)}
+.open:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px;min-height:44px}
+.q svg{width:24px;height:24px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border-radius:18px;font-weight:700;font-size:18px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));color:#17130a;box-shadow:0 12px 30px rgba(217,173,91,.25);transition:transform .15s,filter .15s}
+.cta svg{width:24px;height:24px;flex:none}
+.cta:active{transform:scale(.98)}
+.cta[disabled]{filter:grayscale(1) brightness(.6);box-shadow:none;cursor:not-allowed}
+.cta.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:16px;min-height:54px}
+.cta.wa{background:#25d366;color:#04210f;box-shadow:0 12px 30px rgba(37,211,102,.2)}
+.sec{margin-top:26px}
+.sec h2{font-size:19px;margin-bottom:12px}
+.pro{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.pro .ph{width:84px;height:84px;border-radius:24px;overflow:hidden;flex:none;border:2px solid var(--gold3);background:#1d1a14}
+.pro b{font-family:Sora,Inter,system-ui,sans-serif;font-size:18px;display:block}
+.pro small{color:var(--gold2);font-size:13px;font-weight:600}
+.pro p{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.45}
+.rev{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#191712,#121213);border:1px solid #3a321f;border-radius:22px;padding:16px}
+.rev .st{font-size:22px;letter-spacing:2px;color:var(--gold2)}
+.rev b{display:block;font-size:16px}
+.rev span{color:var(--mut);font-size:14px}
+.rev .go{margin-left:auto;font-size:22px;color:var(--gold)}
+.hours{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 16px}
+.hours div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.hours div:last-child{border:0}
+.hours .today{color:var(--gold2);font-weight:700}
+.hours span:last-child{white-space:nowrap}
+.mine{background:linear-gradient(135deg,rgba(29,90,67,.35),rgba(20,20,22,.9));border:1px solid rgba(47,138,100,.45);border-radius:22px;padding:16px;margin-top:18px}
+.mine b{font-family:Sora,Inter,system-ui,sans-serif}
+.mine p{color:#cfe9dc;font-size:14px;margin-top:4px}
+.mine .row{display:flex;gap:10px;margin-top:12px}
+.mine .row button{flex:1;min-height:44px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
+.foot{text-align:center;color:#5d5a54;font-size:12px;margin-top:30px}
+.foot a{color:var(--gold3)}
+/* services */
+h2.big{font-size:26px;line-height:1.15}
+.lead{color:var(--mut);margin:6px 0 18px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:14px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;min-height:50px;outline:none}
+.svc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px;transition:border-color .15s,background .15s}
+.svc .ic{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;background:#1f1c16;border:1px solid #33291a}
+.svc .ic svg{width:26px;height:26px}
+.svc b{display:block;font-size:17px}
+.svc small{color:var(--mut);font-size:14px}
+.svc .pr{margin-left:auto;text-align:right;white-space:nowrap}
+.svc .pr strong{display:block;color:var(--gold2);font-size:17px}
+.chk{width:26px;height:26px;border-radius:9px;border:2px solid #3a3a40;display:inline-grid;place-items:center;margin-top:6px;font-size:15px;color:#17130a}
+.svc.sel{border-color:var(--gold);background:linear-gradient(135deg,#1f1b12,#151517)}
+.svc.sel .chk{background:var(--gold);border-color:var(--gold)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(10,10,11,.92) 30%)}
+.bar .in{max-width:444px;margin:0 auto;display:flex;align-items:center;gap:14px;background:#17171a;border:1px solid #2f2c25;border-radius:22px;padding:10px 10px 10px 18px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.bar .tot small{color:var(--mut);font-size:13px;display:block}
+.bar .tot b{font-family:Sora,Inter,system-ui,sans-serif;font-size:20px;color:var(--gold2);white-space:nowrap}
+.bar .cta{width:auto;flex:1;min-height:54px;font-size:17px}
+/* dates */
+.dates{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -18px;padding-left:18px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.d{flex:none;scroll-snap-align:start;width:68px;border-radius:18px;padding:10px 0;text-align:center;background:var(--card);border:1.5px solid var(--line)}
+.d small{display:block;font-size:12px;color:var(--mut);text-transform:capitalize}
+.d b{display:block;font-family:Sora,Inter,system-ui,sans-serif;font-size:24px;line-height:1.2}
+.d em{font-style:normal;font-size:11px;color:var(--mut)}
+.d.sel{background:linear-gradient(160deg,var(--gold2),var(--gold));border-color:var(--gold);color:#17130a}
+.d.sel small,.d.sel em{color:#3b2e12}
+.d.off{opacity:.35}
+.grp{margin-top:18px}
+.grp h3{font-size:15px;color:var(--mut);font-family:Inter;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.s{min-height:48px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:16px}
+.s.sel{background:var(--gold);border-color:var(--gold);color:#17130a}
+.s[disabled]{opacity:.28;text-decoration:line-through;cursor:not-allowed}
+.empty{text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:26px 16px;margin-top:16px}
+/* form */
+.fld{display:block;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 16px;margin-bottom:12px}
+.fld:focus-within{border-color:var(--gold)}
+.fld span{display:block;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.3px}
+.fld input,.fld textarea{width:100%;background:none;border:0;outline:none;color:var(--ink);font:inherit;font-size:17px;padding:4px 0}
+.fld textarea{resize:none;font-size:16px}
+.err{color:#ff9f8c;font-size:14px;margin:-4px 0 10px 4px}
+.note{color:var(--mut);font-size:13px;display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+/* summary */
+.sum{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.sum .hd{display:flex;gap:14px;align-items:center;padding:16px;background:linear-gradient(135deg,#1f1b12,#151517);border-bottom:1px solid var(--line)}
+.sum .hd .ph{width:54px;height:54px;border-radius:16px;overflow:hidden;border:2px solid var(--gold3);flex:none}
+.sum .hd b{font-family:Sora,Inter,system-ui,sans-serif;display:block}
+.sum .hd small{color:var(--mut)}
+.sum .ln{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px dashed var(--line);font-size:15px}
+.sum .ln span:first-child{color:var(--mut)}
+.sum .ln span:last-child{text-align:right;font-weight:600}
+.sum .tt{display:flex;justify-content:space-between;padding:16px;font-family:Sora,Inter,system-ui,sans-serif;font-size:20px}
+.sum .tt b{color:var(--gold2)}
+/* success */
+.ok{text-align:center;padding-top:30px}
+.badge{width:110px;height:110px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#4fe0a0,#1d8a5c);box-shadow:0 0 0 10px rgba(47,138,100,.15),0 0 0 22px rgba(47,138,100,.07),0 20px 40px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.ok h2{font-size:28px}
+.ok p{color:var(--mut);margin:8px 0 22px}
+.stack{display:grid;gap:10px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);opacity:0;background:#222;border:1px solid #3a3a3a;padding:12px 18px;border-radius:14px;font-size:14px;transition:.25s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.fade{animation:fd .28s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+@media(min-width:700px){.app{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo">✨ <b>Demonstração</b> · Agência Publique</div>
+<main class="app" id="app" aria-live="polite"></main>
+<div class="bar" id="bar" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ======== CONFIGURAÇÃO DO NEGÓCIO (cada cliente tem a sua) ======== */
+const CFG={
+  nome:'Navalha de Ouro',
+  tipo:'Barbearia',
+  cidade:'Goiatuba · GO',
+  endereco:'Av. Brasil, 1250 · Centro, Goiatuba - GO',
+  whatsapp:'5564984283032',
+  instagram:'https://instagram.com/',
+  avaliarGoogle:'https://www.google.com/maps/search/?api=1&query=barbearia+goiatuba',
+  pro:{nome:'Rafael Souza',cargo:'Barbeiro · 8 anos de navalha',bio:'Especialista em degradê e barba na toalha quente. Atendimento com hora marcada, café passado na hora e aquela conversa boa.'},
+  servicos:[
+    {id:'corte',nome:'Corte',min:30,preco:35,ic:'tes'},
+    {id:'barba',nome:'Barba na toalha quente',min:25,preco:30,ic:'nav'},
+    {id:'combo',nome:'Corte + Barba',min:50,preco:60,ic:'combo',tag:'Mais pedido'},
+    {id:'degrade',nome:'Degradê navalhado',min:40,preco:40,ic:'tes'},
+    {id:'pezinho',nome:'Pezinho',min:15,preco:15,ic:'nav'},
+    {id:'sobrancelha',nome:'Sobrancelha',min:10,preco:10,ic:'nav'},
+    {id:'pigment',nome:'Pigmentação de barba',min:30,preco:35,ic:'pinc'},
+    {id:'hidrat',nome:'Hidratação capilar',min:20,preco:25,ic:'pinc'}
+  ],
+  /* 0=domingo ... 6=sábado ; [inicio,fim] em minutos */
+  horario:{0:[],1:[[540,720],[810,1140]],2:[[540,720],[810,1140]],3:[[540,720],[810,1140]],4:[[540,720],[810,1140]],5:[[540,720],[810,1200]],6:[[480,840]]},
+  passo:30
+};
+/* ================================================================== */
+const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DS=['dom','seg','ter','qua','qui','sex','sáb'];
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dur=m=>m>=60?(Math.floor(m/60)+'h'+(m%60?(' '+m%60+'min'):'')):m+' min';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY='np_demo_';
+let S={step:0,sel:[],day:null,time:null,nome:store.get(KEY+'nome',''),tel:store.get(KEY+'tel',''),obs:'',q:''};
+const app=document.getElementById('app'),bar=document.getElementById('bar');
+
+const AV=`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="avb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5a46"/><stop offset="1" stop-color="#123528"/></linearGradient><linearGradient id="avs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b48a"/><stop offset="1" stop-color="#c48f63"/></linearGradient></defs><rect width="100" height="100" fill="url(#avb)"/><path d="M18 100c2-20 16-30 32-30s30 10 32 30Z" fill="#17130a"/><path d="M40 66h20v10c-3 4-17 4-20 0Z" fill="#c48f63"/><ellipse cx="50" cy="46" rx="19" ry="22" fill="url(#avs)"/><path d="M31 40c0-16 9-22 19-22s19 6 19 22c-3-6-8-9-19-9s-16 3-19 9Z" fill="#1a1410"/><path d="M33 52c2 14 9 20 17 20s15-6 17-20c-3 5-8 7-17 7s-14-2-17-7Z" fill="#2a1f17"/><path d="M42 58c3 2 13 2 16 0" stroke="#c48f63" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="43" cy="45" r="2" fill="#1a1410"/><circle cx="57" cy="45" r="2" fill="#1a1410"/></svg>`;
+const LOGO=`<svg viewBox="0 0 64 64" width="62" height="62"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d48f"/><stop offset="1" stop-color="#a87a2c"/></linearGradient></defs><circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="2"/><g fill="url(#lg)"><path d="M18 44 40 16c2-2 5-1 5 2L24 47Z"/><path d="M46 44 24 16c-2-2-5-1-5 2l21 29Z" opacity=".85"/></g><circle cx="32" cy="32" r="4" fill="#0f0f10" stroke="url(#lg)" stroke-width="2"/></svg>`;
+const IC={
+ tes:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/></svg>`,
+ nav:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 15 5l4 4-9 9H3Z"/><path d="M15 5l2-2 4 4-2 2"/></svg>`,
+ combo:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9L9.5 8Z"/></svg>`,
+ pinc:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8H6v-6Z"/><path d="M4 20l2-2"/></svg>`,
+ wa:`<svg viewBox="0 0 24 24" fill="#25d366"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg>`,
+ ig:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#f3d48f"/></svg>`,
+ map:`<svg viewBox="0 0 24 24" fill="none" stroke="#f3d48f" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>`
+};
+
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2200)}
+const selSvcs=()=>CFG.servicos.filter(s=>S.sel.includes(s.id));
+const total=()=>selSvcs().reduce((a,s)=>a+s.preco,0);
+const totMin=()=>selSvcs().reduce((a,s)=>a+s.min,0);
+const dayKey=d=>d.toISOString().slice(0,10);
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const bookings=()=>store.get(KEY+'ags',[]);
+
+/* horários ocupados de exemplo (para a demo parecer real) */
+function busy(d){const k=dayKey(d);let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const out=new Set();const n=3+h%4;for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;out.add(540+((h>>8)%20)*30)}bookings().filter(b=>b.dia===k).forEach(b=>{for(let m=b.ini;m<b.ini+b.min;m+=CFG.passo)out.add(m)});return out}
+function slots(d){
+  const per=CFG.horario[d.getDay()]||[],need=Math.max(totMin(),CFG.passo),b=busy(d),res=[];
+  const now=new Date(),isToday=dayKey(d)===dayKey(today0()),nowM=now.getHours()*60+now.getMinutes()+30;
+  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=true;for(let x=m;x<m+need;x+=CFG.passo)if(b.has(x)){free=false;break}if(isToday&&m<nowM)free=false;res.push({m,free})}
+  return res
+}
+function openNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return(CFG.horario[d.getDay()]||[]).some(([a,z])=>m>=a&&m<z)}
+function hoursTxt(i){const p=CFG.horario[i];return p.length?p.map(([a,z])=>hm(a)+'–'+hm(z)).join(' · '):'Fechado'}
+
+function steps(n){return '<div class="steps" aria-label="Etapa '+n+' de 4">'+[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')+'</div>'}
+function top(t,sub){return `<div class="top"><button class="back" data-act="back" aria-label="Voltar">‹</button><div><div class="ttl">${t}</div><div class="sub">${sub}</div></div></div>`}
+function setBar(html){if(!html){bar.hidden=true;bar.innerHTML='';return}bar.hidden=false;bar.innerHTML='<div class="in">'+html+'</div>'}
+
+function render(){
+  const v=[home,svcs,when,form,confirmV,done][S.step]();
+  app.innerHTML='<div class="fade">'+v+'</div>';
+  window.scrollTo({top:0});
+  if(S.step===2){const el=app.querySelector('.d.sel');el&&el.scrollIntoView({inline:'center',block:'nearest'})}
+}
+
+function home(){
+  setBar('');
+  const mine=bookings().filter(b=>new Date(b.dia+'T00:00')>=today0()).sort((a,b)=>(a.dia+hm(a.ini)).localeCompare(b.dia+hm(b.ini)));
+  const nx=mine[0],td=new Date().getDay(),op=openNow();
+  return `
+  <section class="hero">
+    <div class="cover"><svg class="scene" viewBox="0 0 480 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a21"/><stop offset="1" stop-color="#173d30"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+<linearGradient id="frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d48f"/><stop offset="1" stop-color="#8f6524"/></linearGradient>
+<linearGradient id="mir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3b39"/><stop offset=".5" stop-color="#3f5552"/><stop offset="1" stop-color="#1f2b2a"/></linearGradient>
+<linearGradient id="chair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2416"/><stop offset="1" stop-color="#1a0f08"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2118"/><stop offset="1" stop-color="#120d09"/></linearGradient>
+<clipPath id="pole"><rect x="436" y="52" width="16" height="70" rx="8"/></clipPath></defs>
+<rect width="480" height="190" fill="url(#wall)"/>
+<g opacity=".25" stroke="#0a1d17" stroke-width="2"><path d="M20 0V150"/><path d="M52 0V150"/><path d="M84 0V150"/><path d="M116 0V150"/><path d="M148 0V150"/><path d="M180 0V150"/><path d="M212 0V150"/><path d="M244 0V150"/><path d="M276 0V150"/><path d="M308 0V150"/><path d="M340 0V150"/><path d="M372 0V150"/><path d="M404 0V150"/><path d="M436 0V150"/><path d="M468 0V150"/></g>
+<rect x="0" y="140" width="480" height="50" fill="url(#floor)"/>
+<g opacity=".18"><rect x="0" y="140" width="24" height="12" fill="#f3d48f"/><rect x="48" y="140" width="24" height="12" fill="#f3d48f"/><rect x="96" y="140" width="24" height="12" fill="#f3d48f"/><rect x="144" y="140" width="24" height="12" fill="#f3d48f"/><rect x="192" y="140" width="24" height="12" fill="#f3d48f"/><rect x="240" y="140" width="24" height="12" fill="#f3d48f"/><rect x="288" y="140" width="24" height="12" fill="#f3d48f"/><rect x="336" y="140" width="24" height="12" fill="#f3d48f"/><rect x="384" y="140" width="24" height="12" fill="#f3d48f"/><rect x="432" y="140" width="24" height="12" fill="#f3d48f"/></g>
+<g><ellipse cx="120" cy="0" rx="120" ry="150" fill="url(#glow)"/><ellipse cx="300" cy="0" rx="120" ry="150" fill="url(#glow)"/>
+<path d="M120 0v26M300 0v26" stroke="#0a0a0a" stroke-width="2"/><path d="M108 26h24l-4 10h-16Z M288 26h24l-4 10h-16Z" fill="url(#frame)"/><circle cx="120" cy="38" r="4" fill="#fff3c8"/><circle cx="300" cy="38" r="4" fill="#fff3c8"/></g>
+<rect x="62" y="44" width="116" height="86" rx="40" fill="url(#frame)"/><rect x="68" y="50" width="104" height="74" rx="35" fill="url(#mir)"/><path d="M86 60 104 54 90 112 80 110Z" fill="#fff" opacity=".08"/>
+<rect x="242" y="44" width="116" height="86" rx="40" fill="url(#frame)"/><rect x="248" y="50" width="104" height="74" rx="35" fill="url(#mir)"/><path d="M266 60 284 54 270 112 260 110Z" fill="#fff" opacity=".08"/>
+<rect x="50" y="130" width="140" height="6" rx="3" fill="#6b4a22"/><rect x="230" y="130" width="140" height="6" rx="3" fill="#6b4a22"/>
+<g fill="#d9ad5b" opacity=".8"><rect x="72" y="118" width="7" height="12" rx="2"/><rect x="83" y="114" width="6" height="16" rx="2" fill="#2f8a64"/><rect x="156" y="116" width="8" height="14" rx="2"/><rect x="330" y="118" width="7" height="12" rx="2"/><rect x="342" y="114" width="6" height="16" rx="2" fill="#a83a2c"/></g>
+<g fill="url(#chair)"><path d="M96 108c0-10 8-16 24-16s24 6 24 16v26H96Z"/><rect x="90" y="132" width="60" height="12" rx="6"/><rect x="116" y="144" width="8" height="24"/><ellipse cx="120" cy="172" rx="26" ry="5"/>
+<path d="M276 108c0-10 8-16 24-16s24 6 24 16v26h-48Z"/><rect x="270" y="132" width="60" height="12" rx="6"/><rect x="296" y="144" width="8" height="24"/><ellipse cx="300" cy="172" rx="26" ry="5"/></g>
+<path d="M98 104c4-6 12-9 22-9s18 3 22 9" stroke="#d9ad5b" stroke-width="1.5" fill="none" opacity=".6"/><path d="M278 104c4-6 12-9 22-9s18 3 22 9" stroke="#d9ad5b" stroke-width="1.5" fill="none" opacity=".6"/>
+<rect x="433" y="44" width="22" height="10" rx="5" fill="url(#frame)"/><rect x="433" y="120" width="22" height="10" rx="5" fill="url(#frame)"/>
+<rect x="436" y="52" width="16" height="70" rx="8" fill="#f4efe6"/><g clip-path="url(#pole)"><path d="M430 52L460 36V44L430 60Z" fill="#c0392b"/><path d="M430 66L460 50V58L430 74Z" fill="#1f4fa8"/><path d="M430 80L460 64V72L430 88Z" fill="#c0392b"/><path d="M430 94L460 78V86L430 102Z" fill="#1f4fa8"/><path d="M430 108L460 92V100L430 116Z" fill="#c0392b"/><path d="M430 122L460 106V114L430 130Z" fill="#1f4fa8"/><path d="M430 136L460 120V128L430 144Z" fill="#c0392b"/><path d="M430 150L460 134V142L430 158Z" fill="#1f4fa8"/></g>
+<circle cx="444" cy="40" r="5" fill="url(#frame)"/>
+</svg></div>
+    <div class="logo">${LOGO}</div>
+    <div class="info">
+      <h1>${esc(CFG.nome)}</h1>
+      <div class="loc">${esc(CFG.tipo)} · ${esc(CFG.cidade)}</div>
+      <span class="open ${op?'':'off'}">${op?'Aberto agora':'Fechado agora'}</span>
+    </div>
+  </section>
+  ${nx?`<div class="mine"><b>Seu próximo horário</b><p>${fmtDay(new Date(nx.dia+'T00:00'))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:''}
+  <div style="margin-top:18px"><button class="cta" data-act="start">Agendar horário <span aria-hidden="true">→</span></button></div>
+  <div class="quick">
+    <a class="q" href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>
+    <a class="q" href="${esc(CFG.instagram)}" target="_blank" rel="noopener">${IC.ig}Instagram</a>
+    <a class="q" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CFG.endereco)}" target="_blank" rel="noopener">${IC.map}Como chegar</a>
+  </div>
+  <div class="sec"><h2>Seu barbeiro</h2>
+    <div class="pro"><div class="ph">${AV}</div><div><b>${esc(CFG.pro.nome)}</b><small>${esc(CFG.pro.cargo)}</small><p>${esc(CFG.pro.bio)}</p></div></div>
+  </div>
+  <div class="sec"><h2>Gostou do atendimento?</h2>
+    <a class="rev" href="${esc(CFG.avaliarGoogle)}" target="_blank" rel="noopener"><div class="st">★★★★★</div><div><b>Avalie no Google</b><span>Leva menos de 1 minuto</span></div><span class="go">›</span></a>
+  </div>
+  <div class="sec"><h2>Horário de funcionamento</h2>
+    <div class="hours">${[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'today':''}"><span>${DIAS[i][0].toUpperCase()+DIAS[i].slice(1)}</span><span>${hoursTxt(i)}</span></div>`).join('')}</div>
+    <p class="note" style="margin-top:10px">📍 ${esc(CFG.endereco)}</p>
+  </div>
+  <p class="foot">Agendamento online por <a href="https://agencia-publique.pages.dev" target="_blank" rel="noopener">Agência Publique</a></p>`;
+}
+
+function svcs(){
+  const q=S.q.trim().toLowerCase(),list=CFG.servicos.filter(s=>!q||s.nome.toLowerCase().includes(q));
+  const n=S.sel.length;
+  setBar(`<div class="tot"><small>${n?n+(n>1?' serviços':' serviço')+' · '+dur(totMin()):'Nenhum serviço'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${n?'':'disabled'}>Continuar →</button>`);
+  return `${top('Serviços',esc(CFG.nome))}${steps(1)}
+  <h2 class="big">O que vamos fazer hoje?</h2><p class="lead">Pode escolher mais de um.</p>
+  <label class="search">🔍<input id="q" type="search" placeholder="Buscar serviço" value="${esc(S.q)}" aria-label="Buscar serviço"></label>
+  <div id="list">${list.map(s=>`<button class="svc ${S.sel.includes(s.id)?'sel':''}" data-act="svc" data-id="${s.id}" aria-pressed="${S.sel.includes(s.id)}">
+    <span class="ic">${IC[s.ic]}</span><span><b>${esc(s.nome)}</b><small>⏱ ${dur(s.min)}${s.tag?' · <span style="color:var(--gold2)">'+s.tag+'</span>':''}</small></span>
+    <span class="pr"><strong>${brl(s.preco)}</strong><span class="chk">${S.sel.includes(s.id)?'✓':''}</span></span></button>`).join('')||'<div class="empty">Nenhum serviço encontrado.</div>'}</div>`;
+}
+
+function fmtDay(d){return DIAS[d.getDay()][0].toUpperCase()+DIAS[d.getDay()].slice(1)+', '+d.getDate()+' de '+MES[d.getMonth()]}
+function when(){
+  const t0=today0(),days=[];for(let i=0;i<21;i++){const d=new Date(t0);d.setDate(d.getDate()+i);days.push(d)}
+  if(!S.day){const f=days.find(d=>slots(d).some(s=>s.free));S.day=dayKey(f||days[0])}
+  const cur=new Date(S.day+'T00:00'),sl=slots(cur);
+  const grp=[['☀️ Manhã',0,720],['🌤️ Tarde',720,1080],['🌙 Noite',1080,1440]].map(([n,a,z])=>{const g=sl.filter(s=>s.m>=a&&s.m<z);if(!g.length)return'';return `<div class="grp"><h3><span>${n}</span><span>${(c=>c+(c===1?' livre':' livres'))(g.filter(s=>s.free).length)}</span></h3><div class="slots">${g.map(s=>`<button class="s ${S.time===s.m?'sel':''}" data-act="time" data-m="${s.m}" ${s.free?'':'disabled aria-label="'+hm(s.m)+' ocupado"'}>${hm(s.m)}</button>`).join('')}</div></div>`}).join('');
+  setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`);
+  return `${top('Data e horário',dur(totMin())+' com '+esc(CFG.pro.nome.split(' ')[0]))}${steps(2)}
+  <h2 class="big">Quando fica bom?</h2><p class="lead">${fmtDay(cur)}</p>
+  <div class="dates" role="listbox" aria-label="Dias">${days.map((d,i)=>{const k=dayKey(d),fr=slots(d).filter(s=>s.free).length;return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div>
+  ${grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>'}`;
+}
+
+function form(){
+  setBar(`<div class="tot"><small>Quase lá</small><b>${brl(total())}</b></div><button class="cta" data-act="next">Revisar →</button>`);
+  return `${top('Seus dados','Para confirmarmos seu horário')}${steps(3)}
+  <h2 class="big">Como podemos te chamar?</h2><p class="lead">Sem cadastro e sem senha. Guardamos neste celular para a próxima vez.</p>
+  <label class="fld"><span>NOME</span><input id="nome" autocomplete="name" value="${esc(S.nome)}" placeholder="Seu nome"></label>
+  <label class="fld"><span>WHATSAPP</span><input id="tel" inputmode="tel" autocomplete="tel" value="${esc(S.tel)}" placeholder="(64) 90000-0000"></label>
+  <div id="err"></div>
+  <label class="fld"><span>OBSERVAÇÃO (OPCIONAL)</span><textarea id="obs" rows="2" placeholder="Ex.: quero manter o comprimento em cima">${esc(S.obs)}</textarea></label>
+  <p class="note">🔒 Seus dados são usados só para o seu agendamento.</p>`;
+}
+function maskTel(v){const d=v.replace(/\D/g,'').slice(0,11);if(d.length<=2)return d;if(d.length<=7)return `(${d.slice(0,2)}) ${d.slice(2)}`;return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`}
+
+function confirmV(){
+  const d=new Date(S.day+'T00:00');
+  setBar(`<button class="cta" data-act="book">Confirmar agendamento ✓</button>`);
+  return `${top('Confirmar','Confira se está tudo certo')}${steps(4)}
+  <h2 class="big">Tudo certo, ${esc(S.nome.split(' ')[0])}?</h2><p class="lead">É só confirmar.</p>
+  <div class="sum">
+    <div class="hd"><div class="ph">${AV}</div><div><b>${esc(CFG.pro.nome)}</b><small>${esc(CFG.nome)}</small></div></div>
+    <div class="ln"><span>Data</span><span>${fmtDay(d)}</span></div>
+    <div class="ln"><span>Horário</span><span>${hm(S.time)} – ${hm(S.time+totMin())}</span></div>
+    ${selSvcs().map(s=>`<div class="ln"><span>${esc(s.nome)}</span><span>${brl(s.preco)}</span></div>`).join('')}
+    <div class="ln"><span>Cliente</span><span>${esc(S.nome)} · ${esc(S.tel)}</span></div>
+    ${S.obs?`<div class="ln"><span>Obs.</span><span>${esc(S.obs)}</span></div>`:''}
+    <div class="tt"><span>Total</span><b>${brl(total())}</b></div>
+  </div>
+  <p class="note" style="margin-top:12px">💈 Pagamento no local. Chegue 5 minutos antes.</p>`;
+}
+
+function done(){
+  setBar('');
+  const b=S.last,d=new Date(b.dia+'T00:00');
+  return `<div class="ok">
+    <div class="badge"><svg viewBox="0 0 24 24" width="54" height="54" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>
+    <h2>Horário marcado!</h2>
+    <p>${fmtDay(d)} às <b style="color:var(--gold2)">${hm(b.ini)}</b><br>${esc(b.svcs)} com ${esc(CFG.pro.nome)}</p>
+  </div>
+  <div class="stack">
+    <a class="cta wa" href="${waLink(b)}" target="_blank" rel="noopener">${IC.wa.replace('#25d366','#04210f')} Avisar a barbearia no WhatsApp</a>
+    <button class="cta ghost" data-act="ics" data-id="${b.id}">📅 Adicionar à minha agenda</button>
+    <button class="cta ghost" data-act="home">Voltar ao início</button>
+  </div>`;
+}
+function waLink(b){const d=new Date(b.dia+'T00:00');const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(d)} às ${hm(b.ini)}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
+function ics(b){
+  const p=n=>String(n).padStart(2,'0'),dt=(k,m)=>k.replace(/-/g,'')+'T'+p(Math.floor(m/60))+p(m%60)+'00';
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agencia Publique//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco,'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='meu-horario.ics';document.body.appendChild(a);a.click();a.remove();toast('Abrindo sua agenda…')}catch(e){toast('Não foi possível abrir a agenda')}
+}
+
+function go(n){S.step=n;render()}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='start'){S.sel=[];S.time=null;S.day=null;go(1)}
+  else if(a==='back'){go(Math.max(0,S.step-1))}
+  else if(a==='home'){go(0)}
+  else if(a==='svc'){const id=t.dataset.id;S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null;const y=window.scrollY;render();window.scrollTo({top:y})}
+  else if(a==='day'){S.day=t.dataset.k;S.time=null;const y=window.scrollY;render();window.scrollTo({top:y});app.querySelector('.d.sel')?.scrollIntoView({inline:'center',block:'nearest'})}
+  else if(a==='time'){S.time=+t.dataset.m;const y=window.scrollY;render();window.scrollTo({top:y})}
+  else if(a==='next'){
+    if(S.step===3){
+      S.nome=document.getElementById('nome').value.trim();S.tel=document.getElementById('tel').value.trim();S.obs=document.getElementById('obs').value.trim();
+      const err=[];if(S.nome.length<2)err.push('Digite seu nome.');if(S.tel.replace(/\D/g,'').length<10)err.push('Digite seu WhatsApp com DDD.');
+      if(err.length){document.getElementById('err').innerHTML=err.map(x=>`<p class="err">${x}</p>`).join('');return}
+      store.set(KEY+'nome',S.nome);store.set(KEY+'tel',S.tel);
+    }
+    go(S.step+1)
+  }
+  else if(a==='book'){
+    const b={id:Date.now().toString(36),dia:S.day,ini:S.time,min:totMin(),svcs:selSvcs().map(s=>s.nome).join(' + '),total:total(),nome:S.nome,tel:S.tel,obs:S.obs};
+    store.set(KEY+'ags',[...bookings(),b]);S.last=b;go(5)
+  }
+  else if(a==='ics'){const b=bookings().find(x=>x.id===t.dataset.id)||S.last;b&&ics(b)}
+  else if(a==='cancel'){store.set(KEY+'ags',bookings().filter(x=>x.id!==t.dataset.id));toast('Agendamento cancelado');render()}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos)}
+  if(e.target.id==='tel'){e.target.value=maskTel(e.target.value)}
+});
+render();
+}
+</script>
+</body>
+</html>
