@@ -145,6 +145,17 @@ h2.big{font-size:30px;line-height:1.1}
 .bar .cta{width:auto;flex:1;min-height:54px;font-size:17px}
 .dates{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 18px 10px;margin:0 -18px;scrollbar-width:none}
 .dates::-webkit-scrollbar{display:none}
+.dwrap{position:relative}
+.darr{position:absolute;top:50%;z-index:3;width:40px;height:40px;margin-top:-25px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:700;line-height:1;color:#1b1208;background:linear-gradient(160deg,var(--gold2),var(--gold));box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 0 4px rgba(5,3,2,.75);transition:opacity .25s,transform .2s}
+.darr.l{left:-10px}.darr.r{right:-10px}
+.darr.r:not(.hid){animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(4px)}90%{transform:translateX(-1px)}}
+.darr.hid{opacity:0;pointer-events:none;transform:scale(.7)}
+.dwrap:before,.dwrap:after{content:"";position:absolute;top:0;bottom:10px;width:34px;z-index:2;pointer-events:none;transition:opacity .25s}
+.dwrap:before{left:-18px;background:linear-gradient(90deg,#060403,transparent)}
+.dwrap:after{right:-18px;background:linear-gradient(-90deg,#060403,transparent)}
+.dwrap.st:before,.dwrap.en:after{opacity:0}
+.dhint{text-align:center;font-size:12px;color:var(--mut);letter-spacing:.05em;margin:-2px 0 2px}
 .d{flex:none;scroll-snap-align:start;width:68px;border-radius:18px;padding:10px 0;text-align:center;background:var(--card);border:1.5px solid var(--line2);transition:transform .18s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s}
 .d small{display:block;font-size:12px;color:var(--mut)}
 .d b{display:block;font-family:var(--hd);font-size:26px;line-height:1.2;font-weight:600}
@@ -425,7 +436,7 @@ function render(anim,back){
   const ds=app.querySelector('.dates'),dx=ds?ds.scrollLeft:0;
   const v=[home,svcs,when,form,confirmV,done][S.step]();
   app.innerHTML='<div class="'+(anim?'fade'+(back?' bk':''):'still')+'">'+v+'</div>';
-  if(S.step===2){calInit();const d2=app.querySelector('.dates');if(d2){if(anim){const el=d2.querySelector('.d.sel');if(el)d2.scrollLeft=Math.max(0,el.offsetLeft-d2.clientWidth/2+el.clientWidth/2)}else d2.scrollLeft=dx}}
+  if(S.step===2){calInit();dragScroll(document.getElementById('months'));const d2=app.querySelector('.dates');if(d2){if(anim){const el=d2.querySelector('.d.sel');if(el)d2.scrollLeft=Math.max(0,el.offsetLeft-d2.clientWidth/2+el.clientWidth/2)}else d2.scrollLeft=dx;dInit()}}
 }
 function home(){
   setBar('');
@@ -458,6 +469,17 @@ function calHTML(){
     return `<div class="mo" data-lbl="${MESF[m.getMonth()]} ${m.getFullYear()}"><div class="g">${DW.map(w=>`<span class="w">${w}</span>`).join('')}${cells}</div></div>`};
   return `<div class="card cal"><div class="hd"><button data-act="calm" data-d="-1" aria-label="Mês anterior">‹</button><b id="calLbl">${MESF[ms[0].getMonth()]} ${ms[0].getFullYear()}</b><button data-act="calm" data-d="1" aria-label="Próximo mês">›</button></div><div class="months" id="months">${ms.map(mo).join('')}</div></div>`;
 }
+function dSync(){const c=app.querySelector('.dates');if(!c)return;const w=c.parentElement,st=c.scrollLeft<8,en=c.scrollLeft+c.clientWidth>=c.scrollWidth-8;w.classList.toggle('st',st);w.classList.toggle('en',en);w.querySelector('.darr.l').classList.toggle('hid',st);w.querySelector('.darr.r').classList.toggle('hid',en)}
+function dInit(){const c=app.querySelector('.dates');if(!c||c._ok)return;c._ok=1;let tm;c.addEventListener('scroll',()=>{cancelAnimationFrame(tm);tm=requestAnimationFrame(dSync)},{passive:true});dragScroll(c);dSync()}
+/* arrastar com o mouse (no PC) e rolar com a rodinha */
+function dragScroll(c){if(!c||c._drag)return;c._drag=1;let x0=0,s0=0,down=false,moved=false;
+  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=c.scrollLeft});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;c.style.scrollSnapType='none';c.style.scrollBehavior='auto';c.style.cursor='grabbing'}if(moved)c.scrollLeft=s0-dx});
+  window.addEventListener('pointerup',()=>{if(!down)return;down=false;c.style.cursor='';if(moved){c.style.scrollSnapType='';c.style.scrollBehavior='';c._sup=1;setTimeout(()=>c._sup=0,60)}});
+  c.addEventListener('click',ev=>{if(c._sup){ev.stopPropagation();ev.preventDefault()}},true);
+  c.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&c.scrollWidth>c.clientWidth){e.preventDefault();c.scrollBy({left:e.deltaY*1.2,behavior:'auto'})}},{passive:false});
+  c.style.cursor='grab';
+}
 function calSync(){const c=document.getElementById('months');if(!c)return;const w=c.clientWidth||1,i=Math.round(c.scrollLeft/w),mos=c.querySelectorAll('.mo'),n=mos.length;const l=document.getElementById('calLbl');if(l&&mos[i])l.textContent=mos[i].dataset.lbl;const b=c.parentElement.querySelectorAll('[data-act=calm]');b[0].disabled=i<=0;b[1].disabled=i>=n-1}
 function calInit(){const c=document.getElementById('months');if(!c)return;const d=pd(S.day),lbl=MESF[d.getMonth()]+' '+d.getFullYear(),mos=[...c.querySelectorAll('.mo')],i=Math.max(0,mos.findIndex(x=>x.dataset.lbl===lbl));c.style.scrollBehavior='auto';c.scrollLeft=i*c.clientWidth;c.style.scrollBehavior='';calSync();let tm;c.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(calSync,60)},{passive:true})}
 function slotsHTML(cur){
@@ -482,7 +504,7 @@ function when(){
   return `${top('Data e horário',dur(totMin())+(proSel()?' com '+esc(proSel().nome.split(' ')[0]):''))}${steps(2)}
   ${CFG.pros.length>1?`<div class="pros" role="radiogroup" aria-label="Profissional"><button class="${!S.pro?'sel':''}" data-act="pro" data-id="0"><span class="av">★</span>Sem preferência</button>${CFG.pros.map(x=>`<button class="${S.pro===x.id?'sel':''}" data-act="pro" data-id="${x.id}"><span class="av" style="${x.foto?`background-image:url('${esc(x.foto)}')`:''}">${x.foto?'':esc(x.nome[0])}</span>${esc(x.nome.split(' ')[0])}</button>`).join('')}</div>`:''}
   <h2 class="big">Quando fica bom?</h2><p class="lead" id="wlead">${fmtDay(cur)}</p>
-  ${S.cal?calHTML():`<div class="dates" role="listbox" aria-label="Dias · arraste para ver mais">${days.map((d,i)=>{const k=dk(d),fr=hasFree(d);return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div>`}
+  ${S.cal?calHTML():`<div class="dwrap st"><button class="darr l hid" data-act="dscroll" data-d="-1" aria-label="Dias anteriores">‹</button><div class="dates" role="listbox" aria-label="Dias · arraste para ver mais">${days.map((d,i)=>{const k=dk(d),fr=hasFree(d);return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div><button class="darr r" data-act="dscroll" data-d="1" aria-label="Próximos dias">›</button></div><p class="dhint">‹ arraste para ver mais dias ›</p>`}
   <button class="calbtn" data-act="cal">${IC.cal} ${S.cal?'Ver dias em sequência':'Ver calendário do mês'}</button>
   <div id="wslots">${slotsHTML(cur)}</div>`;
 }
@@ -585,6 +607,7 @@ document.addEventListener('click',e=>{
   else if(a==='svc'){const id=isNaN(+t.dataset.id)?t.dataset.id:+t.dataset.id;keep(()=>{S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null})}
   else if(a==='day'){if(S.day===t.dataset.k)return;S.day=t.dataset.k;S.time=null;updDay();if(S.cal){const g=document.getElementById('wslots');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}}
   else if(a==='cal'){keep(()=>{S.cal=!S.cal;const d=pd(S.day);S.calM=new Date(d.getFullYear(),d.getMonth(),1)})}
+  else if(a==='dscroll'){const c=app.querySelector('.dates');if(c)c.scrollBy({left:(+t.dataset.d)*c.clientWidth*.8,behavior:'smooth'})}
   else if(a==='calm'){const c=document.getElementById('months');if(c)c.scrollBy({left:(+t.dataset.d)*c.clientWidth,behavior:'smooth'})}
   else if(a==='time'){S.time=+t.dataset.m;updTime()}
   else if(a==='next'){

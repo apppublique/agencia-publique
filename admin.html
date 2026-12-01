@@ -226,6 +226,25 @@ h2{font-size:18px;font-weight:700}
 .info.warn{background:#2a2110;border-color:#5a4520}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
 @media(max-width:640px){.g3{grid-template-columns:minmax(0,1fr)}}
+.week{align-items:center}
+.week .dwrap{flex:1;position:relative;min-width:0}
+.week .dwrap:before,.week .dwrap:after{content:"";position:absolute;top:0;bottom:0;width:22px;z-index:2;pointer-events:none}
+.week .dwrap:before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.week .dwrap:after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.week .days{display:flex!important;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 4px;scroll-behavior:smooth}
+.week .days::-webkit-scrollbar{display:none}
+.week .day{flex:0 0 calc((100% - 36px)/7);min-width:54px;scroll-snap-align:start;transition:background .2s,border-color .2s,transform .15s}
+.week .day:active{transform:scale(.96)}
+.week .day em{display:block;font-style:normal;font-size:10px;color:var(--mut);text-transform:uppercase;font-weight:700;line-height:1}
+.week .day.on em{color:#dbe7ff}
+.week .day.m1{box-shadow:inset 2px 0 0 var(--amber)}
+.swipehint{text-align:center;font-size:12px;color:var(--mut);margin:-6px 0 12px;letter-spacing:.04em}
+.week .nav2{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(47,123,255,.35);transition:transform .15s}
+.week .nav2:active{transform:scale(.92)}
+.week .nav2[data-wk="1"]{animation:nud 2.6s ease-in-out infinite}
+@keyframes nud{0%,70%,100%{transform:none}80%{transform:translateX(3px)}}
+.swap{animation:swp .28s ease}
+@keyframes swp{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 .ag .pg{font-size:12px;font-weight:700;color:#5fe3b1}
 @media print{.side,.topbar,.chips,.btn,.fab,.ntf,.sec-t{display:none!important}.main{margin:0}body{background:#fff;color:#000}.card{border-color:#ccc;background:#fff}}
 </style>
@@ -404,22 +423,47 @@ async function getCli(){if(!S.cli)S.cli=(await api('/api/admin/clientes')).clien
 async function salvarExtras(parcial){await api('/api/admin/negocio',{method:'PUT',body:{extras:{...S.neg.extras,...parcial}}});Object.assign(S.neg.extras,parcial)}
 const appLink=()=>location.hostname.endsWith('.'+ROOT)?'https://'+location.hostname:location.origin+'/'+SLUG;
 /* ------------------ AGENDA ------------------ */
-async function loadAg(){const de=weekStart(S.day),ate=addD(de,6);const d=await api(`/api/admin/agenda?de=${de}&ate=${ate}`);S.ag=d.agendamentos;S.bl=d.bloqueios;S.agRange=de}
-VIEWS.agenda=async el=>{el.innerHTML=loading('Agenda',fmtDia(S.day));await loadAg();drawAgenda(el)};
-function drawAgenda(el){
-  const ws=weekStart(S.day),days=[...Array(7)].map((_,i)=>addD(ws,i)),pf=S.proF;
-  const filt=a=>!pf||a.profissional_id==pf;
-  const doDia=S.ag.filter(a=>a.dia===S.day&&filt(a)),ativos=doDia.filter(a=>a.status!=='cancelado');
+/* arrastar com o mouse (no PC) e rolar com a rodinha */
+function dragScroll(c){if(!c||c._drag)return;c._drag=1;let x0=0,s0=0,down=false,moved=false;
+  c.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=c.scrollLeft});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(!moved&&Math.abs(dx)>5){moved=true;c.style.scrollSnapType='none';c.style.scrollBehavior='auto';c.style.cursor='grabbing'}if(moved)c.scrollLeft=s0-dx});
+  window.addEventListener('pointerup',()=>{if(!down)return;down=false;c.style.cursor='';if(moved){c.style.scrollSnapType='';c.style.scrollBehavior='';c._sup=1;setTimeout(()=>c._sup=0,60)}});
+  c.addEventListener('click',ev=>{if(c._sup){ev.stopPropagation();ev.preventDefault()}},true);
+  c.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&c.scrollWidth>c.clientWidth){e.preventDefault();c.scrollBy({left:e.deltaY*1.2,behavior:'auto'})}},{passive:false});
+  c.style.cursor='grab';
+}
+const inRange=k=>S.agDe&&k>=S.agDe&&k<=S.agAte;
+async function loadAg(){const de=addD(S.day,-21),ate=addD(S.day,70);const d=await api(`/api/admin/agenda?de=${de}&ate=${ate}`);S.ag=d.agendamentos;S.bl=d.bloqueios;S.agDe=de;S.agAte=ate}
+VIEWS.agenda=async el=>{el.innerHTML=loading('Agenda',fmtDia(S.day));if(!inRange(S.day)||!S.agFresh)await loadAg();S.agFresh=false;drawAgenda(el,true)};
+const agFilt=a=>!S.proF||a.profissional_id==S.proF;
+function stripHTML(){
+  const days=[];for(let k=S.agDe;k<=S.agAte;k=addD(k,1))days.push(k);
+  return `<div class="week"><button class="nav2" data-wk="-1" aria-label="Dias anteriores">‹</button><div class="dwrap"><div class="days" id="agdays">${days.map(k=>{const d=pd(k),n=S.ag.filter(a=>a.dia===k&&a.status!=='cancelado'&&agFilt(a)).length;return `<button class="day ${k===S.day?'on':''} ${k===hoje()?'td':''} ${d.getDate()===1?'m1':''}" data-day="${k}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em><i class="${n?'':'z'}"></i></button>`}).join('')}</div></div><button class="nav2" data-wk="1" aria-label="Próximos dias">›</button></div>
+  <p class="swipehint">‹ arraste para os lados ou use as setas para ver outros dias ›</p>`;
+}
+function agBodyHTML(){
+  const doDia=S.ag.filter(a=>a.dia===S.day&&agFilt(a)),ativos=doDia.filter(a=>a.status!=='cancelado'),pf=S.proF;
   const prev=ativos.reduce((s,a)=>s+a.total,0),feito=doDia.filter(a=>a.status==='atendido').reduce((s,a)=>s+a.total,0);
   const bls=S.bl.filter(b=>b.dia===S.day&&(!pf||!b.profissional_id||b.profissional_id==pf));
   const items=[...doDia.map(a=>({t:a.inicio,k:'a',a})),...bls.map(b=>({t:b.inicio,k:'b',b}))].sort((x,y)=>x.t-y.t);
   const multi=prosAtivos().length>1;
-  el.innerHTML=head('Agenda',fmtDia(S.day),`<div class="chips"><button class="chip" data-act="hoje">Hoje</button><button class="btn sec" data-act="bloq">Bloquear horário</button><button class="btn" data-act="novo">+ Agendar</button></div>`)+
+  return `<div class="stats"><div class="card stat"><small>Agendamentos</small><b>${ativos.length}</b></div><div class="card stat g"><small>Previsto</small><b>${brl(prev)}</b></div><div class="card stat a"><small>Atendido</small><b>${brl(feito)}</b></div><div class="card stat r"><small>Faltas</small><b>${doDia.filter(a=>a.status==='faltou').length}</b></div></div>
+  ${items.length?items.map(x=>x.k==='a'?agCard(x.a,multi):`<div class="blk"><div><b>🚫 ${hm(x.b.inicio)} – ${hm(x.b.fim)}</b><div class="mut" style="font-size:14px">${esc(x.b.motivo||'Horário bloqueado')}${x.b.profissional_id?' · '+esc(proNome(x.b.profissional_id)):''}</div></div><button class="btn sm dan" data-unbl="${x.b.id}">Liberar</button></div>`).join(''):`<div class="card empty">Nenhum agendamento neste dia.<br><br><button class="btn" data-act="novo">+ Agendar cliente</button></div>`}`;
+}
+function centerDay(smooth){const c=$('#agdays');if(!c)return;const el=c.querySelector('.day.on');if(!el)return;c.scrollTo({left:Math.max(0,el.offsetLeft-c.clientWidth/2+el.clientWidth/2),behavior:smooth?'smooth':'auto'})}
+function drawAgenda(el,center){
+  el=el||$('#page');const old=$('#agdays'),sx=old?old.scrollLeft:0,pf=S.proF,multi=prosAtivos().length>1;
+  el.innerHTML=head('Agenda',`<span id="agsub">${fmtDia(S.day)}</span>`,`<div class="chips"><button class="chip" data-act="hoje">Hoje</button><button class="btn sec" data-act="bloq">Bloquear horário</button><button class="btn" data-act="novo">+ Agendar</button></div>`)+
   ntfCard()+(multi?`<div class="chips" style="margin-bottom:12px"><button class="chip ${!pf?'on':''}" data-pf="0">Todos</button>${prosAtivos().map(p=>`<button class="chip ${pf==p.id?'on':''}" data-pf="${p.id}">${esc(p.nome.split(' ')[0])}</button>`).join('')}</div>`:'')+
-  `<div class="week"><button class="nav2" data-wk="-7" aria-label="Semana anterior">‹</button><div class="days">${days.map(k=>{const d=pd(k),n=S.ag.filter(a=>a.dia===k&&a.status!=='cancelado'&&filt(a)).length;return `<button class="day ${k===S.day?'on':''} ${k===hoje()?'td':''}" data-day="${k}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><i class="${n?'':'z'}"></i></button>`}).join('')}</div><button class="nav2" data-wk="7" aria-label="Próxima semana">›</button></div>
-  <div class="stats"><div class="card stat"><small>Agendamentos</small><b>${ativos.length}</b></div><div class="card stat g"><small>Previsto</small><b>${brl(prev)}</b></div><div class="card stat a"><small>Atendido</small><b>${brl(feito)}</b></div><div class="card stat r"><small>Faltas</small><b>${doDia.filter(a=>a.status==='faltou').length}</b></div></div>
-  ${items.length?items.map(x=>x.k==='a'?agCard(x.a,multi):`<div class="blk"><div><b>🚫 ${hm(x.b.inicio)} – ${hm(x.b.fim)}</b><div class="mut" style="font-size:14px">${esc(x.b.motivo||'Horário bloqueado')}${x.b.profissional_id?' · '+esc(proNome(x.b.profissional_id)):''}</div></div><button class="btn sm dan" data-unbl="${x.b.id}">Liberar</button></div>`).join(''):`<div class="card empty">Nenhum agendamento neste dia.<br><br><button class="btn" data-act="novo">+ Agendar cliente</button></div>`}
-  <button class="fab" data-act="novo">+ Agendar</button>`;
+  stripHTML()+`<div id="agbody">${agBodyHTML()}</div><button class="fab" data-act="novo">+ Agendar</button>`;
+  const c=$('#agdays');dragScroll(c);if(center||!old)centerDay(false);else c.scrollLeft=sx;
+}
+/* troca de dia sem redesenhar a fileira */
+function selDay(k){
+  if(!inRange(k)){S.day=k;return page()}
+  S.day=k;document.querySelectorAll('#agdays .day').forEach(b=>b.classList.toggle('on',b.dataset.day===k));
+  const s=$('#agsub');if(s)s.textContent=fmtDia(k);
+  const b=$('#agbody');if(b){b.innerHTML=agBodyHTML();b.classList.remove('swap');void b.offsetWidth;b.classList.add('swap')}
 }
 function agCard(a,multi){
   const w=waNum(a.telefone),msg=encodeURIComponent(fillTpl(getTpls()[0].txt,a));
@@ -439,7 +483,7 @@ function freeSlots(dia,min,proId){
 }
 async function novoAg(pre={}){
   const sv=(await getSv()).filter(s=>s.ativo);let sel=[],dia=pre.dia||S.day,ini=null,pro=S.proF||'';
-  if(weekStart(dia)!==S.agRange){S.day=dia;await loadAg()}
+  if(!inRange(dia)){S.day=dia;await loadAg()}
   const multi=prosAtivos().length>1;
   const draw=()=>{const min=sv.filter(s=>sel.includes(s.id)).reduce((a,s)=>a+s.min,0)||(S.neg.passo||30),fs=freeSlots(dia,min,pro),tot=sv.filter(s=>sel.includes(s.id)).reduce((a,s)=>a+s.preco,0);
     const keep=id=>esc($('#'+id)?.value??pre[id]??'');
@@ -451,7 +495,7 @@ async function novoAg(pre={}){
     <label class="fld"><span>Observação</span><input id="no" value="${keep('no')}"></label>
     <button class="btn" style="width:100%;min-height:52px">Agendar · ${brl(tot)}</button></form>`);
     $('#nn').onchange=()=>{const c=(S.cli||[]).find(x=>x.nome===$('#nn').value);if(c&&!$('#nt').value&&waNum(c.telefone))$('#nt').value=telFmt(c.telefone)};
-    $('#nf').onchange=async e=>{if(e.target.dataset.sv){const id=+e.target.dataset.sv;sel=e.target.checked?[...sel,id]:sel.filter(x=>x!==id);draw()}else if(e.target.id==='nd'){dia=e.target.value;ini=null;if(weekStart(dia)!==S.agRange){S.day=dia;await loadAg()}draw()}else if(e.target.id==='np'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='nh'){ini=toMin(e.target.value);draw()}};
+    $('#nf').onchange=async e=>{if(e.target.dataset.sv){const id=+e.target.dataset.sv;sel=e.target.checked?[...sel,id]:sel.filter(x=>x!==id);draw()}else if(e.target.id==='nd'){dia=e.target.value;ini=null;if(!inRange(dia)){S.day=dia;await loadAg()}draw()}else if(e.target.id==='np'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='nh'){ini=toMin(e.target.value);draw()}};
     $('#nf').onclick=e=>{const b=e.target.closest('[data-ini]');if(b){ini=+b.dataset.ini;draw()}};
     $('#nf').onsubmit=async e=>{e.preventDefault();if(!sel.length)return toast('Escolha um serviço',1);if(ini==null)return toast('Escolha o horário',1);
       const body={nome:$('#nn').value,tel:$('#nt').value,servicos:sel,dia,ini,obs:$('#no').value,profissional:+pro||0};
@@ -706,7 +750,7 @@ VIEWS.caixa=async el=>{
   const ok=vd.vendas.filter(v=>v.status==='ok'),tot=ok.reduce((s,v)=>s+v.total,0),tx=ok.reduce((s,v)=>s+v.taxa,0),desc=ok.reduce((s,v)=>s+v.desconto,0);
   const porF={};ok.forEach(v=>{porF[v.forma||'—']=(porF[v.forma||'—']||0)+v.total});
   const pend=ag.agendamentos.filter(a=>a.status!=='cancelado'&&a.status!=='faltou'&&!a.venda_id);
-  S.ag=ag.agendamentos;S.agRange=null;
+  S.ag=ag.agendamentos;S.agDe=null;
   el.innerHTML=head('Caixa (PDV)',fmtDia(S.cxDia),`<div class="chips"><button class="chip ${S.cxDia===hoje()?'on':''}" data-cx="${hoje()}">Hoje</button><button class="chip" data-cx="${addD(S.cxDia,-1)}">‹ Dia anterior</button><input type="date" class="chip" id="cxd" value="${S.cxDia}"><button class="btn" data-act="novavenda">+ Nova venda</button></div>`)+
   `<div class="stats"><div class="card stat g"><small>Recebido</small><b>${brl(tot)}</b></div><div class="card stat"><small>Vendas</small><b>${ok.length}</b></div><div class="card stat a"><small>Taxas</small><b>${brl(tx)}</b></div><div class="card stat"><small>Líquido</small><b>${brl(tot-tx)}</b></div></div>
   ${pend.length?`<div class="sec-t">Atendimentos do dia sem pagamento (${pend.length})</div><div class="card list" style="margin-bottom:14px">${pend.map(a=>`<div class="row"><div class="grow"><b>${hm(a.inicio)} · ${esc(a.cliente)}</b><small>${esc(a.servicos)}${a.profissional?' · '+esc(a.profissional):''} · <span class="st ${a.status}">${a.status}</span></small></div><span class="price">${brl(a.total)}</span><button class="btn sm ok" data-fechar="${a.id}">Cobrar</button></div>`).join('')}</div>`:''}
@@ -1059,8 +1103,8 @@ document.addEventListener('click',async e=>{
   const D=k=>t.closest('[data-'+k+']'),dv=(el,k)=>el.dataset[k];
   let x;
   const err=e2=>toast(e2.message,1);
-  if(x=D('day')){const k=x.dataset.day;S.day=k;if(weekStart(k)!==S.agRange)return page();return drawAgenda($('#page'))}
-  if(x=D('wk')){S.day=addD(S.day,+x.dataset.wk);return page()}
+  if(x=D('day')){return selDay(x.dataset.day)}
+  if(x=D('wk')){const c=$('#agdays');if(c)c.scrollBy({left:(+x.dataset.wk)*c.clientWidth*.85,behavior:'smooth'});return}
   if(x=D('pf')){S.proF=+x.dataset.pf;return drawAgenda($('#page'))}
   if(x=D('fechar'))return fecharAtendimento(+x.dataset.fechar).catch(err);
   if(x=D('st')){try{await api('/api/admin/agenda/'+x.dataset.id,{method:'PATCH',body:{status:x.dataset.st}});const a=S.ag.find(y=>y.id==x.dataset.id);if(a)a.status=x.dataset.st;S.view==='agenda'?drawAgenda($('#page')):page();toast(x.dataset.st==='cancelado'?'Agendamento cancelado':'Atualizado')}catch(e2){err(e2)}return}
@@ -1095,7 +1139,7 @@ document.addEventListener('click',async e=>{
   if(x=D('espdel')){try{await api('/api/admin/espera/'+x.dataset.espdel,{method:'DELETE'});page()}catch(e2){err(e2)}return}
   const a=t.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   try{
-  if(act==='hoje'){S.day=hoje();page()}
+  if(act==='hoje'){if(inRange(hoje())){selDay(hoje());centerDay(true)}else{S.day=hoje();page()}}
   else if(act==='reload')page();
   else if(act==='ntf')ativarNtf();
   else if(act==='ntftest'){const r=await api('/api/admin/push/teste',{method:'POST'});toast(r.aparelhos?`Teste enviado para ${r.aparelhos} ${r.aparelhos>1?'aparelhos':'aparelho'}`:'Nenhum aparelho com notificação ativada. Toque em Ativar primeiro.',!r.aparelhos)}
