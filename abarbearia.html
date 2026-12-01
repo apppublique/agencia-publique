@@ -256,14 +256,20 @@ const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const lastDay=()=>{const d=today0();d.setDate(d.getDate()+CFG.diasAntecedencia);return d};
 const bookings=()=>store.get(KEY+'ags',[]);
-function busy(d){const k=dk(d);let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const out=new Set();const n=2+h%4;for(let i=0;i<n;i++){h=(h*1103515245+12345)>>>0;out.add(540+((h>>8)%16)*30)}bookings().filter(b=>b.dia===k).forEach(b=>{for(let m=b.ini;m<b.ini+b.min;m+=CFG.passo)out.add(m)});return out}
+let OCC={};
+function busy(d){return OCC[dk(d)]||[]}
 function slots(d){
   if(d<today0()||d>lastDay())return[];
   const per=CFG.horario[d.getDay()]||[],need=Math.max(totMin(),CFG.passo),b=busy(d),res=[];
   const now=new Date(),isT=dk(d)===dk(today0()),nowM=now.getHours()*60+now.getMinutes()+30;
-  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=true;for(let x=m;x<m+need;x+=CFG.passo)if(b.has(x)){free=false;break}if(isT&&m<nowM)free=false;res.push({m,free})}
+  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=!b.some(o=>m<o.ini+o.min&&o.ini<m+need);if(isT&&m<nowM)free=false;res.push({m,free})}
   return res
 }
+const SLUG=location.hostname.endsWith('.seuapp.net')?'':(new URLSearchParams(location.search).get('n')||location.pathname.replace(/^\/|\.html$/g,'')||'abarbearia');
+const apiUrl=p=>SLUG?p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG):p;
+async function apiJ(p,body){const r=await fetch(apiUrl(p),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Não foi possível conectar. Tente de novo.');e.status=r.status;throw e}return d}
+async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&dias='+(CFG.diasAntecedencia+1));OCC={};d.ocupados.forEach(o=>(OCC[o.dia]=OCC[o.dia]||[]).push({ini:o.ini,min:o.min}))}
+async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},servicos:d.servicos});document.title=n.nome+' · Agendar horário'}
 const hasFree=d=>slots(d).some(s=>s.free);
 function openNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return(CFG.horario[d.getDay()]||[]).some(([a,z])=>m>=a&&m<z)}
 function hoursTxt(i){const p=CFG.horario[i]||[];return p.length?p.map(([a,z])=>hm(a)+' às '+hm(z)).join(' · '):'Fechado'}
@@ -384,7 +390,7 @@ document.addEventListener('click',e=>{
   if(a==='start'){S.sel=[];S.time=null;S.day=null;S.cal=false;S.calM=null;go(1)}
   else if(a==='back')go(Math.max(0,S.step-1));
   else if(a==='home')go(0);
-  else if(a==='svc'){const id=t.dataset.id;keep(()=>{S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null})}
+  else if(a==='svc'){const id=isNaN(+t.dataset.id)?t.dataset.id:+t.dataset.id;keep(()=>{S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null})}
   else if(a==='day'){keep(()=>{S.day=t.dataset.k;S.time=null});const g=app.querySelector('.grp');if(S.cal&&g)g.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='cal'){keep(()=>{S.cal=!S.cal;const d=pd(S.day);S.calM=new Date(d.getFullYear(),d.getMonth(),1)})}
   else if(a==='calm'){keep(()=>{const m=S.calM;S.calM=new Date(m.getFullYear(),m.getMonth()+(+t.dataset.d),1)})}
@@ -398,15 +404,18 @@ document.addEventListener('click',e=>{
     }
     go(S.step+1)
   }
-  else if(a==='book'){const b={id:Date.now().toString(36),dia:S.day,ini:S.time,min:totMin(),svcs:selSvcs().map(s=>s.nome).join(' + '),total:total(),nome:S.nome,tel:S.tel,obs:S.obs};store.set(KEY+'ags',[...bookings(),b]);S.last=b;go(5)}
+  else if(a==='book'){if(S.busy)return;S.busy=true;t.disabled=true;t.textContent='Confirmando…';
+    apiJ('/api/agendar',{dia:S.day,ini:S.time,servicos:S.sel,nome:S.nome,tel:S.tel,obs:S.obs}).then(r=>{const b={id:String(r.id),dia:r.dia,ini:r.ini,min:r.min,svcs:r.svcs,total:r.total,nome:S.nome,tel:S.tel};store.set(KEY+'ags',[...bookings(),b]);(OCC[b.dia]=OCC[b.dia]||[]).push({ini:b.ini,min:b.min});S.last=b;go(5)})
+    .catch(async e=>{toast(e.message);if(e.status===409){try{await loadOcc()}catch(x){}S.time=null;go(2)}else{t.disabled=false;t.textContent='Confirmar agendamento ✓'}}).finally(()=>{S.busy=false})}
   else if(a==='ics'){const b=bookings().find(x=>x.id===t.dataset.id)||S.last;b&&ics(b)}
-  else if(a==='cancel'){store.set(KEY+'ags',bookings().filter(x=>x.id!==t.dataset.id));toast('Agendamento cancelado');render()}
+  else if(a==='cancel'){const b=bookings().find(x=>x.id===t.dataset.id);if(!b)return;apiJ('/api/cancelar',{id:+b.id,tel:b.tel}).catch(()=>{}).finally(()=>{store.set(KEY+'ags',bookings().filter(x=>x.id!==b.id));const l=OCC[b.dia]||[];OCC[b.dia]=l.filter(o=>!(o.ini===b.ini&&o.min===b.min));toast('Agendamento cancelado');render()})}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(pos,pos)}
   if(e.target.id==='tel')e.target.value=maskTel(e.target.value);
 });
 renderSide();render();
+Promise.all([loadCfg().catch(()=>{}),loadOcc().catch(()=>{})]).then(()=>{loadOcc().catch(()=>{}).finally(()=>{renderSide();if(S.step===0)render()})});
 }
 </script>
 </body>
