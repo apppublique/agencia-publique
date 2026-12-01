@@ -158,6 +158,10 @@ h2.big{font-size:30px;line-height:1.1}
 .cal .hd b{font-family:var(--hd);font-size:19px;font-weight:600;text-transform:capitalize}
 .cal .hd button{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line2);font-size:20px}
 .cal .hd button[disabled]{opacity:.3}
+.cal .months{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;scroll-behavior:smooth}
+.cal .months::-webkit-scrollbar{display:none}
+.cal .mo{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.cal .hd b{transition:opacity .2s}
 .cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .cal .w{font-size:12px;color:var(--mut);padding:4px 0}
 .cal .c{aspect-ratio:1;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:15px;display:grid;place-items:center;min-height:40px}
@@ -209,6 +213,7 @@ h2.big{font-size:30px;line-height:1.1}
 .fade>*:nth-child(2){animation-delay:.04s}.fade>*:nth-child(3){animation-delay:.08s}.fade>*:nth-child(4){animation-delay:.12s}.fade>*:nth-child(5){animation-delay:.16s}.fade>*:nth-child(n+6){animation-delay:.2s}
 .fade .svc:nth-child(1){animation-delay:.05s}.fade .svc:nth-child(2){animation-delay:.09s}.fade .svc:nth-child(3){animation-delay:.13s}.fade .svc:nth-child(4){animation-delay:.17s}.fade .svc:nth-child(n+5){animation-delay:.21s}
 .still,.still *{animation:none!important}
+.still .swap{animation:fd .32s cubic-bezier(.2,.8,.2,1)!important}
 .still .s.sel{animation:pick .3s cubic-bezier(.2,1.5,.4,1)!important}
 :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* desktop */
@@ -420,7 +425,7 @@ function render(anim,back){
   const ds=app.querySelector('.dates'),dx=ds?ds.scrollLeft:0;
   const v=[home,svcs,when,form,confirmV,done][S.step]();
   app.innerHTML='<div class="'+(anim?'fade'+(back?' bk':''):'still')+'">'+v+'</div>';
-  if(S.step===2){const d2=app.querySelector('.dates');if(d2){if(anim){const el=d2.querySelector('.d.sel');if(el)d2.scrollLeft=Math.max(0,el.offsetLeft-d2.clientWidth/2+el.clientWidth/2)}else d2.scrollLeft=dx}}
+  if(S.step===2){calInit();const d2=app.querySelector('.dates');if(d2){if(anim){const el=d2.querySelector('.d.sel');if(el)d2.scrollLeft=Math.max(0,el.offsetLeft-d2.clientWidth/2+el.clientWidth/2)}else d2.scrollLeft=dx}}
 }
 function home(){
   setBar('');
@@ -446,27 +451,40 @@ function svcs(){
   <div>${list.map(s=>`<button class="card svc ${S.sel.includes(s.id)?'sel':''}" data-act="svc" data-id="${s.id}" aria-pressed="${S.sel.includes(s.id)}"><span class="ic">${IC[s.ic]||IC.tes}</span><span><b>${esc(s.nome)}</b><small>⏱ ${dur(s.min)}${s.tag?' · <span style="color:var(--gold2)">'+esc(s.tag)+'</span>':''}</small></span><span class="pr"><strong>${brl(s.preco)}</strong><span class="chk">${S.sel.includes(s.id)?'✓':''}</span></span></button>`).join('')||'<div class="empty">Nenhum serviço encontrado.</div>'}</div>`;
 }
 function calHTML(){
-  const t0=today0(),ld=lastDay(),m=S.calM||new Date(t0.getFullYear(),t0.getMonth(),1);
-  const first=new Date(m.getFullYear(),m.getMonth(),1),startW=first.getDay(),nDays=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
-  const prevOk=first>new Date(t0.getFullYear(),t0.getMonth(),1),nextOk=new Date(m.getFullYear(),m.getMonth()+1,1)<=ld;
-  let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
-  for(let d=1;d<=nDays;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),k=dk(dt),av=hasFree(dt);cells+=`<button class="c ${av?'av':''} ${k===S.day?'sel':''} ${k===dk(t0)?'td':''}" data-act="day" data-k="${k}" ${av?'':'disabled'} aria-label="${fmtDay(dt)}${av?'':' indisponível'}">${d}</button>`}
-  return `<div class="card cal"><div class="hd"><button data-act="calm" data-d="-1" ${prevOk?'':'disabled'} aria-label="Mês anterior">‹</button><b>${MESF[m.getMonth()]} ${m.getFullYear()}</b><button data-act="calm" data-d="1" ${nextOk?'':'disabled'} aria-label="Próximo mês">›</button></div><div class="g">${DW.map(w=>`<span class="w">${w}</span>`).join('')}${cells}</div></div>`;
+  const t0=today0(),ld=lastDay(),ms=[];
+  for(let m=new Date(t0.getFullYear(),t0.getMonth(),1);m<=ld;m=new Date(m.getFullYear(),m.getMonth()+1,1))ms.push(m);
+  const mo=m=>{const startW=m.getDay(),nDays=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let cells='';for(let i=0;i<startW;i++)cells+='<span></span>';
+    for(let d=1;d<=nDays;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),k=dk(dt),av=hasFree(dt);cells+=`<button class="c ${av?'av':''} ${k===S.day?'sel':''} ${k===dk(t0)?'td':''}" data-act="day" data-k="${k}" ${av?'':'disabled'} aria-label="${fmtDay(dt)}${av?'':' indisponível'}">${d}</button>`}
+    return `<div class="mo" data-lbl="${MESF[m.getMonth()]} ${m.getFullYear()}"><div class="g">${DW.map(w=>`<span class="w">${w}</span>`).join('')}${cells}</div></div>`};
+  return `<div class="card cal"><div class="hd"><button data-act="calm" data-d="-1" aria-label="Mês anterior">‹</button><b id="calLbl">${MESF[ms[0].getMonth()]} ${ms[0].getFullYear()}</b><button data-act="calm" data-d="1" aria-label="Próximo mês">›</button></div><div class="months" id="months">${ms.map(mo).join('')}</div></div>`;
 }
-function when(){
-  const t0=today0(),days=[];for(let i=0;i<21;i++){const d=new Date(t0);d.setDate(d.getDate()+i);days.push(d)}
-  if(!S.day){const f=days.find(hasFree);S.day=dk(f||days[0])}
-  const cur=pd(S.day),sl=slots(cur);
-  const inStrip=days.some(d=>dk(d)===S.day);
+function calSync(){const c=document.getElementById('months');if(!c)return;const w=c.clientWidth||1,i=Math.round(c.scrollLeft/w),mos=c.querySelectorAll('.mo'),n=mos.length;const l=document.getElementById('calLbl');if(l&&mos[i])l.textContent=mos[i].dataset.lbl;const b=c.parentElement.querySelectorAll('[data-act=calm]');b[0].disabled=i<=0;b[1].disabled=i>=n-1}
+function calInit(){const c=document.getElementById('months');if(!c)return;const d=pd(S.day),lbl=MESF[d.getMonth()]+' '+d.getFullYear(),mos=[...c.querySelectorAll('.mo')],i=Math.max(0,mos.findIndex(x=>x.dataset.lbl===lbl));c.style.scrollBehavior='auto';c.scrollLeft=i*c.clientWidth;c.style.scrollBehavior='';calSync();let tm;c.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(calSync,60)},{passive:true})}
+function slotsHTML(cur){
+  const sl=slots(cur);
   const grp=[['☀️ Manhã',0,720],['🌤️ Tarde',720,1080],['🌙 Noite',1080,1440]].map(([n,a,z])=>{const g=sl.filter(s=>s.m>=a&&s.m<z);if(!g.length)return'';const c=g.filter(s=>s.free).length;return `<div class="grp"><h3><span>${n}</span><span>${c} ${c===1?'livre':'livres'}</span></h3><div class="slots">${g.map(s=>`<button class="s ${S.time===s.m?'sel':''}" data-act="time" data-m="${s.m}" ${s.free?'':'disabled aria-label="'+hm(s.m)+' ocupado"'}>${hm(s.m)}</button>`).join('')}</div></div>`}).join('');
-  setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`);
+  return (grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>')+(CFG.espera&&grp?`<button class="espbtn" data-act="espera">⏳ Não achou um horário bom? Entre na lista de espera de ${fmtDay(cur).split(',')[0].toLowerCase()}</button>`:'');
+}
+function barWhen(){const cur=pd(S.day);setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`)}
+/* troca de dia/horário sem redesenhar a tela */
+function updDay(){
+  app.querySelectorAll('[data-act=day]').forEach(b=>{const on=b.dataset.k===S.day;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on)});
+  const l=document.getElementById('wlead');if(l)l.textContent=fmtDay(pd(S.day));
+  const w=document.getElementById('wslots');if(w){const n=document.createElement('div');n.id='wslots';n.className='swap';n.innerHTML=slotsHTML(pd(S.day));w.replaceWith(n)}
+  barWhen();
+}
+function updTime(){app.querySelectorAll('[data-act=time]').forEach(b=>b.classList.toggle('sel',+b.dataset.m===S.time));barWhen()}
+function when(){
+  const t0=today0(),n=Math.min(CFG.diasAntecedencia+1,120),days=[];for(let i=0;i<n;i++){const d=new Date(t0);d.setDate(d.getDate()+i);days.push(d)}
+  if(!S.day){const f=days.slice(0,30).find(hasFree);S.day=dk(f||days[0])}
+  const cur=pd(S.day);
+  barWhen();
   return `${top('Data e horário',dur(totMin())+(proSel()?' com '+esc(proSel().nome.split(' ')[0]):''))}${steps(2)}
   ${CFG.pros.length>1?`<div class="pros" role="radiogroup" aria-label="Profissional"><button class="${!S.pro?'sel':''}" data-act="pro" data-id="0"><span class="av">★</span>Sem preferência</button>${CFG.pros.map(x=>`<button class="${S.pro===x.id?'sel':''}" data-act="pro" data-id="${x.id}"><span class="av" style="${x.foto?`background-image:url('${esc(x.foto)}')`:''}">${x.foto?'':esc(x.nome[0])}</span>${esc(x.nome.split(' ')[0])}</button>`).join('')}</div>`:''}
-  <h2 class="big">Quando fica bom?</h2><p class="lead">${fmtDay(cur)}</p>
-  ${S.cal?calHTML():`<div class="dates" role="listbox" aria-label="Dias">${days.map((d,i)=>{const k=dk(d),fr=hasFree(d);return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div>${inStrip?'':`<p class="note">Data escolhida no calendário: <b style="color:var(--gold2)">${fmtDay(cur)}</b></p>`}`}
-  <button class="calbtn" data-act="cal">${IC.cal} ${S.cal?'Ver próximos dias':'Ver calendário completo'}</button>
-  ${grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>'}
-  ${CFG.espera&&grp?`<button class="espbtn" data-act="espera">⏳ Não achou um horário bom? Entre na lista de espera de ${fmtDay(cur).split(',')[0].toLowerCase()}</button>`:''}`;
+  <h2 class="big">Quando fica bom?</h2><p class="lead" id="wlead">${fmtDay(cur)}</p>
+  ${S.cal?calHTML():`<div class="dates" role="listbox" aria-label="Dias · arraste para ver mais">${days.map((d,i)=>{const k=dk(d),fr=hasFree(d);return `<button class="d ${k===S.day?'sel':''} ${fr?'':'off'}" data-act="day" data-k="${k}" ${fr?'':'disabled'} role="option" aria-selected="${k===S.day}"><small>${i===0?'hoje':i===1?'amanhã':DS[d.getDay()]}</small><b>${d.getDate()}</b><em>${MES[d.getMonth()]}</em></button>`}).join('')}</div>`}
+  <button class="calbtn" data-act="cal">${IC.cal} ${S.cal?'Ver dias em sequência':'Ver calendário do mês'}</button>
+  <div id="wslots">${slotsHTML(cur)}</div>`;
 }
 function form(){
   setBar(`<div class="tot"><small>Quase lá</small><b>${brl(total())}</b></div><button class="cta" data-act="next">Revisar →</button>`);
@@ -565,10 +583,10 @@ document.addEventListener('click',e=>{
   else if(a==='back')go(Math.max(0,S.step-1));
   else if(a==='home')go(0);
   else if(a==='svc'){const id=isNaN(+t.dataset.id)?t.dataset.id:+t.dataset.id;keep(()=>{S.sel=S.sel.includes(id)?S.sel.filter(x=>x!==id):[...S.sel,id];S.time=null})}
-  else if(a==='day'){keep(()=>{S.day=t.dataset.k;S.time=null});const g=app.querySelector('.grp');if(S.cal&&g)g.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='day'){if(S.day===t.dataset.k)return;S.day=t.dataset.k;S.time=null;updDay();if(S.cal){const g=document.getElementById('wslots');g&&g.scrollIntoView({behavior:'smooth',block:'start'})}}
   else if(a==='cal'){keep(()=>{S.cal=!S.cal;const d=pd(S.day);S.calM=new Date(d.getFullYear(),d.getMonth(),1)})}
-  else if(a==='calm'){keep(()=>{const m=S.calM;S.calM=new Date(m.getFullYear(),m.getMonth()+(+t.dataset.d),1)})}
-  else if(a==='time')keep(()=>{S.time=+t.dataset.m});
+  else if(a==='calm'){const c=document.getElementById('months');if(c)c.scrollBy({left:(+t.dataset.d)*c.clientWidth,behavior:'smooth'})}
+  else if(a==='time'){S.time=+t.dataset.m;updTime()}
   else if(a==='next'){
     if(S.step===3){
       S.nome=document.getElementById('nome').value.trim();S.tel=document.getElementById('tel').value.trim();S.obs=document.getElementById('obs').value.trim();
