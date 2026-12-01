@@ -300,7 +300,7 @@ function home(){
   <div class="sec"><h2>Serviços</h2><div class="card hours">${CFG.servicos.slice(0,6).map(s=>`<div><span>${esc(s.nome)} <span style="color:var(--mut);font-size:13px">· ${dur(s.min)}</span></span><span style="color:var(--gold2);font-weight:700">${brl(s.preco)}</span></div>`).join('')}</div></div>
   ${CFG.avaliarGoogle?`<div class="sec"><a class="banner" href="${esc(CFG.avaliarGoogle)}" target="_blank" rel="noopener" style="background-image:url(/ab-cadeira.webp)"><div class="in"><div><div class="st">★★★★★</div><b>Gostou? Avalie no Google</b><span>Leva menos de 1 minuto</span></div><span class="go">›</span></div></a></div>`:''}
   <div class="sec"><h2>Horário de funcionamento</h2><div class="card hours">${[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'today':''}"><span>${cap(DIAS[i])}</span><span>${hoursTxt(i)}</span></div>`).join('')}</div></div>
-  <p class="foot">Agendamento online por <a href="https://agencia-publique.pages.dev" target="_blank" rel="noopener">Agência Publique</a></p>`;
+  <p class="foot">Agendamento online por <a href="https://seuapp.net" target="_blank" rel="noopener">Clube Digital</a></p>`;
 }
 function svcs(){
   const q=S.q.trim().toLowerCase(),list=CFG.servicos.filter(s=>!q||s.nome.toLowerCase().includes(q)),n=S.sel.length;
@@ -370,7 +370,7 @@ function done(){
 function waLink(b){const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(pd(b.dia))} às ${hm(b.ini)}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
 function ics(b){
   const p=n=>String(n).padStart(2,'0'),dt=(k,m)=>k.replace(/-/g,'')+'T'+p(Math.floor(m/60))+p(m%60)+'00';
-  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agencia Publique//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco.replace(/\n/g,', '),'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clube Digital//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco.replace(/\n/g,', '),'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='meu-horario.ics';document.body.appendChild(a);a.click();a.remove();toast('Abrindo sua agenda…')}catch(e){toast('Não foi possível abrir a agenda')}
 }
 function go(n){S.step=n;render();window.scrollTo({top:0})}

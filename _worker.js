@@ -1,8 +1,8 @@
-// Roteador da Agência Publique
+// Roteador da Clube Digital
 // seuapp.net / www / agenciapublique  -> site da agência
 // <cliente>.seuapp.net                -> página /<cliente> (ex.: abarbearia.seuapp.net -> /abarbearia)
 const ROOT = 'seuapp.net';
-const AGENCIA = ['www', 'agenciapublique'];
+const AGENCIA = ['www', 'agenciapublique', 'clubedigital'];
 
 export default {
   async fetch(request, env) {

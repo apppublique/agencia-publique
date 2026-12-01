@@ -146,7 +146,7 @@ h2.big{font-size:26px;line-height:1.15}
 </style>
 </head>
 <body>
-<div class="demo">✨ <b>Demonstração</b> · Agência Publique</div>
+<div class="demo">✨ <b>Demonstração</b> · Clube Digital</div>
 <main class="app" id="app" aria-live="polite"></main>
 <div class="bar" id="bar" hidden></div>
 <div class="toast" id="toast" role="status"></div>
@@ -286,7 +286,7 @@ function home(){
     <div class="hours">${[1,2,3,4,5,6,0].map(i=>`<div class="${i===td?'today':''}"><span>${DIAS[i][0].toUpperCase()+DIAS[i].slice(1)}</span><span>${hoursTxt(i)}</span></div>`).join('')}</div>
     <p class="note" style="margin-top:10px">📍 ${esc(CFG.endereco)}</p>
   </div>
-  <p class="foot">Agendamento online por <a href="https://agencia-publique.pages.dev" target="_blank" rel="noopener">Agência Publique</a></p>`;
+  <p class="foot">Agendamento online por <a href="https://seuapp.net" target="_blank" rel="noopener">Clube Digital</a></p>`;
 }
 
 function svcs(){
@@ -360,7 +360,7 @@ function done(){
 function waLink(b){const d=new Date(b.dia+'T00:00');const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(d)} às ${hm(b.ini)}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
 function ics(b){
   const p=n=>String(n).padStart(2,'0'),dt=(k,m)=>k.replace(/-/g,'')+'T'+p(Math.floor(m/60))+p(m%60)+'00';
-  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agencia Publique//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco,'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clube Digital//PT','BEGIN:VEVENT','UID:'+b.id+'@publique','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+dt(b.dia,b.ini),'DTEND:'+dt(b.dia,b.ini+b.min),'SUMMARY:'+b.svcs+' · '+CFG.nome,'LOCATION:'+CFG.endereco,'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Seu horário é daqui a 1 hora','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='meu-horario.ics';document.body.appendChild(a);a.click();a.remove();toast('Abrindo sua agenda…')}catch(e){toast('Não foi possível abrir a agenda')}
 }
 

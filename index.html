@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agência Publique · Apps de agendamento</title><meta name="description" content="Aplicativos de agendamento para clínicas de estética, dentistas, barbearias e todo negócio que vive de agenda. Planos a partir de R$ 49,90/mês."><meta name="theme-color" content="#05070d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%231e6bff%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%235ee8dc%22 font-family=%22Arial%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clube Digital · Agência de publicidade e apps de agendamento</title><meta name="description" content="Aplicativos de agendamento para clínicas de estética, dentistas, barbearias e todo negócio que vive de agenda. Planos a partir de R$ 49,90/mês."><meta name="theme-color" content="#05070d"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230b1430%22/%3E%3Cpath d=%22M36 26c0-4 4-6 8-4l34 22c3 2 3 7 0 9L44 75c-4 2-8 0-8-4Z%22 fill=%22%231a9bff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <style>
 html{scroll-behavior:smooth}a{text-decoration:none;color:inherit}a.btn{cursor:pointer;transition:transform .15s,filter .15s}a.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.menu a:hover{color:var(--gold2)}
@@ -8,6 +8,7 @@ html{scroll-behavior:smooth}a{text-decoration:none;color:inherit}a.btn{cursor:po
 body{width:100%;overflow-x:hidden;background:var(--bg);color:var(--txt);font-family:Inter,Poppins,sans-serif}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 nav{display:flex;align-items:center;justify-content:space-between;padding:28px 0}
+.logo img{height:52px;width:auto;display:block}
 .logo{display:flex;align-items:center;gap:12px;font-family:Montserrat;font-weight:800;font-size:22px;letter-spacing:.5px}
 .mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#0a2a7a);display:grid;place-items:center;border:1.5px solid var(--gold);font-size:22px;color:var(--gold2)}
 .logo span{color:var(--gold)}
@@ -91,12 +92,16 @@ footer .wrap{display:flex;justify-content:space-between}
 .cap{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;background:rgba(5,7,13,.85);border:1px solid rgba(20,195,180,.5);color:var(--gold2);font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;backdrop-filter:blur(6px)}
 .feito{position:absolute;right:0;top:-6px;font-size:12px;color:var(--mut);letter-spacing:.3px}
 .feito b{color:var(--gold2)}
+.mascote{position:absolute;z-index:4;left:-120px;bottom:-40px;height:500px;width:auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(30,107,255,.25));animation:flt 5s ease-in-out infinite;pointer-events:none}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@media(prefers-reduced-motion:reduce){.mascote{animation:none}}
 @media(max-width:700px){
  .wrap{padding:0 20px}
  nav{padding:20px 0}
  .menu,.navbtn-l{display:none}.navbtn-s{display:inline-block;padding:12px 18px;font-size:15px}
- .logo{font-size:19px;gap:9px}.mark{width:36px;height:36px}
+ .logo img{height:38px}.mark{width:36px;height:36px}
  .hero{padding:24px 0 30px}
+ .mascote{left:-40px;bottom:-60px;height:560px}
  .feito{right:auto;left:50%;transform:translateX(-50%);top:-30px;font-size:19px;white-space:nowrap}
  .cap{font-size:18px;bottom:-26px}
  .hgrid{grid-template-columns:minmax(0,1fr);text-align:center;gap:10px}
@@ -128,7 +133,7 @@ footer .wrap{display:flex;justify-content:space-between}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-teal" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8ff5ea"/><stop offset="1" stop-color="#12a99b"/></linearGradient><linearGradient id="g-blue" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#9cc2ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient><linearGradient id="g-pink" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffc0d6"/><stop offset="1" stop-color="#ff5a93"/></linearGradient><linearGradient id="g-amber" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset="1" stop-color="#ffa928"/></linearGradient><linearGradient id="g-white" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdaee"/></linearGradient><linearGradient id="g-violet" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#d6c2ff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient><linearGradient id="g-red" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffaa9c"/><stop offset="1" stop-color="#ff4848"/></linearGradient><linearGradient id="g-green" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#c2f5ac"/><stop offset="1" stop-color="#3fc066"/></linearGradient><linearGradient id="g-dark" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#6b768c"/><stop offset="1" stop-color="#283044"/></linearGradient><filter id="sb" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="cp-pole"><rect x="24" y="13" width="16" height="38" rx="3"/></clipPath></defs></svg>
 <a class="promo" style="display:block" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vi%20a%20oferta%20de%20lan%C3%A7amento%20de%2050%25%20OFF%20na%201%C2%AA%20mensalidade%20e%20quero%20saber%20mais.">🔥 <span>Oferta de lançamento:</span> 50% OFF na 1ª mensalidade · Garanta já →</a>
 <div class="wrap"><nav>
-<div class="logo"><div class="mark">P</div>Agência <span>Publique</span></div>
+<a class="logo" href="/" aria-label="Clube Digital"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital · Agência de publicidade" width="720" height="173"></a>
 <div class="menu"><a href="#inicio">Início</a><a href="#segmentos">Segmentos</a><a href="#planos">Planos</a><a href="#recursos">Recursos</a><a href="#contato">Contato</a></div>
 <a class="btn btn-gold navbtn-l" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20um%20app%20de%20agendamento%20para%20o%20meu%20neg%C3%B3cio.">Quero meu app</a><a class="btn btn-gold navbtn-s" href="#planos">Ver planos</a></nav></div>
 
@@ -141,9 +146,9 @@ footer .wrap{display:flex;justify-content:space-between}
 <div class="cta"><a class="btn btn-gold" href="#planos">Ver planos a partir de R$ 49,90</a><a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20ver%20uma%20demonstra%C3%A7%C3%A3o%20do%20app%20de%20agendamento.">▶ Pedir demonstração</a></div>
 <div class="stats"><div><b>24h</b>agendamento online</div><div><b>WhatsApp</b>lembretes automáticos</div><div><b>7 dias</b>para seu app no ar</div></div>
 </div>
-<div class="phones"><span class="feito">Projetos reais feitos pela <b>Agência Publique</b></span>
-<div class="phone p1"><div class="scr img"><img class="shot" src="/rangobrabo.webp" width="392" height="742" alt="Tela inicial do app Rango Brabo, feito pela Agência Publique" loading="eager"></div><span class="cap">Rango Brabo · delivery</span></div>
-<div class="phone p2"><div class="scr img"><img class="shot" src="/yorrane.webp" width="429" height="813" alt="Tela inicial do app da Yorrane Bueno Makeup, feito pela Agência Publique" loading="eager"></div><span class="cap">Yorrane Bueno · makeup</span></div>
+<div class="phones"><img class="mascote" src="/mascote.webp" alt="Mascote do Clube Digital apresentando um aplicativo" width="654" height="1000" fetchpriority="high"><span class="feito">Projetos reais feitos pelo <b>Clube Digital</b></span>
+<div class="phone p1"><div class="scr img"><img class="shot" src="/rangobrabo.webp" width="392" height="742" alt="Tela inicial do app Rango Brabo, feito pelo Clube Digital" loading="eager"></div><span class="cap">Rango Brabo · delivery</span></div>
+<div class="phone p2"><div class="scr img"><img class="shot" src="/yorrane.webp" width="429" height="813" alt="Tela inicial do app da Yorrane Bueno Makeup, feito pelo Clube Digital" loading="eager"></div><span class="cap">Yorrane Bueno · makeup</span></div>
 </div></div></div>
 
 <section id="segmentos"><div class="wrap">
@@ -169,19 +174,19 @@ footer .wrap{display:flex;justify-content:space-between}
 <div class="pl"><h3>Start</h3><div class="d">Para o profissional que atende sozinho</div>
 <div class="price"><sup>R$</sup>49,90<small>/mês</small></div>
 <ul><li>Página de agendamento com sua foto e um resumo sobre você</li><li>Link para o cliente marcar sem baixar app e sem senha</li><li>Agenda online 24h</li><li>Notificação no seu celular a cada novo agendamento</li><li>Central de mensagens: escreva e envie no WhatsApp do cliente com 1 toque</li><li>Modelos prontos de lembrete e confirmação</li><li>Aba "Avalie-nos" que leva o cliente direto ao perfil do seu negócio no Google</li><li>1 profissional</li></ul>
-<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Start%20%28R%24%2049%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Começar</a></div>
+<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Start%20%28R%24%2049%2C90/m%C3%AAs%29%20do%20Clube%20Digital.">Começar</a></div>
 <div class="pl"><h3>Essencial</h3><div class="d">Gestão completa do seu negócio</div>
 <div class="price"><sup>R$</sup>69,90<small>/mês</small></div>
 <ul><li>Tudo do Start</li><li>App com sua logo e cores, instalável no celular</li><li>Caixa (PDV) e estoque com baixa automática</li><li>Reativação de clientes sumidos pelo WhatsApp</li><li>Planos de assinatura para seus clientes</li><li>Contas a pagar e lucro real do mês</li><li>Até 3 profissionais</li><li>Suporte via WhatsApp</li></ul>
-<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Essencial%20%28R%24%2069%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Assinar</a></div>
+<a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Essencial%20%28R%24%2069%2C90/m%C3%AAs%29%20do%20Clube%20Digital.">Assinar</a></div>
 <div class="pl hot"><div class="badge">★ MAIS VENDIDO</div><h3>Profissional</h3><div class="d">Tudo no automático, zero faltas</div>
 <div class="price"><sup>R$</sup>99,90<small>/mês</small></div>
 <ul><li>Tudo do Essencial</li><li>WhatsApp 100% automático: confirmação, lembrete e aniversário</li><li>Sinal via Pix na hora de agendar (fim das faltas)</li><li>Lista de espera automática para horários cancelados</li><li>Cartão fidelidade digital</li><li>Pedido automático de avaliação no Google pelo WhatsApp após o atendimento</li><li>Galeria de trabalhos e ficha digital do cliente</li><li>Até 8 profissionais</li></ul>
-<a class="btn btn-gold" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Profissional%20%28R%24%2099%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Quero este</a></div>
+<a class="btn btn-gold" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Profissional%20%28R%24%2099%2C90/m%C3%AAs%29%20do%20Clube%20Digital.">Quero este</a></div>
 <div class="pl"><h3>Premium</h3><div class="d">Inteligência artificial e crescimento</div>
 <div class="price"><sup>R$</sup>119,90<small>/mês</small></div>
 <ul><li>Tudo do Profissional</li><li>Atendente com IA no WhatsApp que agenda 24h</li><li>Pacotes de sessões com controle de saldo</li><li>Campanhas no WhatsApp por grupo de clientes</li><li>Metas e ranking dos profissionais</li><li>Site próprio do seu negócio com domínio</li><li>Várias unidades e profissionais ilimitados</li><li>Migração grátis e gerente de conta</li></ul>
-<a class="btn btn-blue" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Premium%20%28R%24%20119%2C90/m%C3%AAs%29%20da%20Ag%C3%AAncia%20Publique.">Falar com consultor</a></div>
+<a class="btn btn-blue" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Premium%20%28R%24%20119%2C90/m%C3%AAs%29%20do%20Clube%20Digital.">Falar com consultor</a></div>
 </div></div></section>
 
 <section id="recursos"><div class="wrap">
@@ -197,9 +202,9 @@ footer .wrap{display:flex;justify-content:space-between}
 <div class="fc"><div class="ic">⭐</div><b>Avaliações no Google</b><p>Pedido de avaliação após o atendimento para subir no Google Maps.</p></div>
 </div></div></section>
 
-<div class="final" id="contato"><div><h2>Pronto para lotar sua agenda?</h2><p>Fale com a Agência Publique e tenha seu app no ar em até 7 dias.</p></div>
-<a class="btn btn-gold" style="font-size:17px;padding:18px 34px" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20lotar%20minha%20agenda%20com%20um%20app%20da%20Ag%C3%AAncia%20Publique.">Chamar no WhatsApp</a></div>
+<div class="final" id="contato"><div><h2>Pronto para lotar sua agenda?</h2><p>Fale com a Clube Digital e tenha seu app no ar em até 7 dias.</p></div>
+<a class="btn btn-gold" style="font-size:17px;padding:18px 34px" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20lotar%20minha%20agenda%20com%20um%20app%20do%20Clube%20Digital.">Chamar no WhatsApp</a></div>
 
-<footer><div class="wrap"><span>© 2026 Agência Publique · Todos os direitos reservados</span><span>WhatsApp: (64) 98428-3032</span></div></footer>
-<a class="wa" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Ag%C3%AAncia%20Publique." aria-label="Falar no WhatsApp"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></a>
+<footer><div class="wrap"><span>© 2026 Clube Digital · Todos os direitos reservados</span><span>WhatsApp: (64) 98428-3032</span></div></footer>
+<a class="wa" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vim%20pelo%20site%20do%20Clube%20Digital." aria-label="Falar no WhatsApp"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></a>
 </body></html>
