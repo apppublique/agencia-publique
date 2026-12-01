@@ -18,6 +18,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS bloqueios(id INTEGER PRIMARY KEY, negocio_id INTEGER NOT NULL, dia TEXT NOT NULL, inicio INTEGER NOT NULL, fim INTEGER NOT NULL, motivo TEXT DEFAULT '')`,
   `CREATE TABLE IF NOT EXISTS usuarios(id INTEGER PRIMARY KEY, negocio_id INTEGER NOT NULL, nome TEXT NOT NULL, email TEXT UNIQUE NOT NULL, senha_salt TEXT NOT NULL, senha_hash TEXT NOT NULL, papel TEXT DEFAULT 'dono')`,
   `CREATE TABLE IF NOT EXISTS sessoes(token_hash TEXT PRIMARY KEY, usuario_id INTEGER NOT NULL, expira INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS push_subs(id INTEGER PRIMARY KEY, negocio_id INTEGER NOT NULL, tipo TEXT NOT NULL, endpoint TEXT UNIQUE NOT NULL, p256dh TEXT, auth TEXT, telefone TEXT DEFAULT '', usuario_id INTEGER, titulo TEXT DEFAULT '', corpo TEXT DEFAULT '', url TEXT DEFAULT '/', criado_em TEXT DEFAULT CURRENT_TIMESTAMP)`,
+  `CREATE TABLE IF NOT EXISTS config(k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS arquivos(id INTEGER PRIMARY KEY, negocio_id INTEGER NOT NULL, mime TEXT NOT NULL, dados BLOB NOT NULL, criado_em TEXT DEFAULT CURRENT_TIMESTAMP)`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
@@ -85,6 +87,63 @@ function cabeNoHorario(n, dia, ini, min) {
 }
 const conflita = (lista, ini, min) => lista.some(o => ini < o.ini + o.min && o.ini < ini + min);
 
+
+/* ------------------------------------------------------------------ */
+/* Notificações (Web Push com VAPID, sem conteúdo criptografado:       */
+/* o service worker busca o texto em /api/push/ultimo)                 */
+/* ------------------------------------------------------------------ */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uStr = s => b64u(new TextEncoder().encode(s));
+let _vapid = null;
+// Chaves VAPID geradas pelo próprio sistema e guardadas no banco (nunca no código)
+async function vapid(env) {
+  if (_vapid) return _vapid;
+  let row = await env.DB.prepare(`SELECT v FROM config WHERE k='vapid'`).first();
+  if (!row) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    const pub = b64u(await crypto.subtle.exportKey('raw', kp.publicKey));
+    await env.DB.prepare(`INSERT OR IGNORE INTO config(k,v) VALUES('vapid',?)`).bind(JSON.stringify({ jwk, pub })).run();
+    row = await env.DB.prepare(`SELECT v FROM config WHERE k='vapid'`).first();
+  }
+  const { jwk, pub } = JSON.parse(row.v);
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  _vapid = { key, pub };
+  return _vapid;
+}
+async function enviarPush(env, sub, titulo, corpo, url) {
+  try {
+    await env.DB.prepare('UPDATE push_subs SET titulo=?, corpo=?, url=? WHERE id=?').bind(titulo, corpo, url || '/', sub.id).run();
+    const { key, pub } = await vapid(env);
+    const aud = new URL(sub.endpoint).origin;
+    const head = b64uStr(JSON.stringify({ typ: 'JWT', alg: 'ES256' }));
+    const body = b64uStr(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:app.publique@gmail.com' }));
+    const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(head + '.' + body));
+    const jwt = head + '.' + body + '.' + b64u(sig);
+    const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${jwt}, k=${pub}`, TTL: '86400', Urgency: 'high', 'Content-Length': '0' } });
+    if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE id=?').bind(sub.id).run();
+  } catch (e) { }
+}
+async function avisarDonos(env, negId, titulo, corpo) {
+  const subs = (await env.DB.prepare(`SELECT * FROM push_subs WHERE negocio_id=? AND tipo='dono'`).bind(negId).all()).results;
+  await Promise.all(subs.map(s => enviarPush(env, s, titulo, corpo, '/admin')));
+}
+async function avisarCliente(env, negId, tel, titulo, corpo) {
+  if (!tel) return;
+  const subs = (await env.DB.prepare(`SELECT * FROM push_subs WHERE negocio_id=? AND tipo='cliente' AND telefone=?`).bind(negId, tel).all()).results;
+  await Promise.all(subs.map(s => enviarPush(env, s, titulo, corpo, '/')));
+}
+async function salvarSub(env, negId, tipo, sub, extra = {}) {
+  if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000) return false;
+  await env.DB.prepare(`INSERT INTO push_subs(negocio_id,tipo,endpoint,p256dh,auth,telefone,usuario_id) VALUES(?,?,?,?,?,?,?)
+    ON CONFLICT(endpoint) DO UPDATE SET negocio_id=excluded.negocio_id, tipo=excluded.tipo, telefone=CASE WHEN excluded.telefone!='' THEN excluded.telefone ELSE push_subs.telefone END, usuario_id=COALESCE(excluded.usuario_id, push_subs.usuario_id)`)
+    .bind(negId, tipo, sub.endpoint, str(sub.keys?.p256dh, 200), str(sub.keys?.auth, 100), extra.tel || '', extra.uid || null).run();
+  return true;
+}
+const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const hmS = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const diaCurto = dia => { const [y, m, d] = dia.split('-'); return DSEM[diaSemana(dia)] + ' ' + d + '/' + m; };
+
 /* ------------------------------------------------------------------ */
 /* Sessão do dono                                                      */
 /* ------------------------------------------------------------------ */
@@ -100,7 +159,7 @@ function cookieSess(tok, maxAge) { return `cd_sess=${tok}; Path=/; HttpOnly; Sec
 /* ------------------------------------------------------------------ */
 /* API                                                                 */
 /* ------------------------------------------------------------------ */
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   await init(env);
   const p = url.pathname, m = req.method;
   const slug = slugDe(url, req);
@@ -117,6 +176,23 @@ async function api(req, env, url) {
   if (!neg) return erro('Negócio não encontrado', 404);
 
   /* ---------- público ---------- */
+  if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') {
+    const adm = p.startsWith('/admin');
+    const icons = [192, 512].map(z => ({ src: `/${neg.slug}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
+    return new Response(JSON.stringify({ name: adm ? 'Painel ' + neg.nome : neg.nome, short_name: adm ? 'Painel' : neg.nome.slice(0, 12), start_url: adm ? '/admin' : '/', scope: adm ? '/admin' : '/', id: adm ? '/admin' : '/', display: 'standalone', background_color: '#0b0706', theme_color: '#0b0706', lang: 'pt-BR', icons }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } });
+  }
+  if (p === '/api/push/chave' && m === 'GET') return json({ chave: (await vapid(env)).pub });
+  if (p === '/api/push/inscrever' && m === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const ok = await salvarSub(env, neg.id, 'cliente', b.sub, { tel: soDig(b.tel).slice(0, 13) });
+    if (ok && b.boasVindas) ctx.waitUntil((async () => { const s = await env.DB.prepare('SELECT * FROM push_subs WHERE endpoint=?').bind(b.sub.endpoint).first(); if (s) await enviarPush(env, s, neg.nome, 'Notificações ativadas! Você vai receber a confirmação e os avisos do seu horário. 💈', '/'); })());
+    return ok ? json({ ok: true }) : erro('Inscrição inválida');
+  }
+  if (p === '/api/push/ultimo' && m === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const s = b.endpoint ? await env.DB.prepare('SELECT titulo, corpo, url FROM push_subs WHERE endpoint=?').bind(String(b.endpoint)).first() : null;
+    return json(s && s.titulo ? { titulo: s.titulo, corpo: s.corpo, url: s.url, icone: `/${neg.slug}-192.png` } : { titulo: neg.nome, corpo: 'Você tem uma nova notificação.', url: '/', icone: `/${neg.slug}-192.png` });
+  }
   if (p === '/api/negocio' && m === 'GET') {
     const pro = await env.DB.prepare('SELECT nome, cargo, bio, foto FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id LIMIT 1').bind(neg.id).first();
     const sv = await env.DB.prepare('SELECT * FROM servicos WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id').bind(neg.id).all();
@@ -149,6 +225,11 @@ async function api(req, env, url) {
     const pro = await env.DB.prepare('SELECT id FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id LIMIT 1').bind(neg.id).first();
     const nomes = sv.map(s => s.nome).join(' + ');
     const r = await env.DB.prepare('INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,total_centavos,obs) VALUES(?,?,?,?,?,?,?,?,?)').bind(neg.id, cli.id, pro ? pro.id : null, dia, ini, min, nomes, total, obs).run();
+    if (b.push) await salvarSub(env, neg.id, 'cliente', b.push, { tel });
+    ctx.waitUntil(Promise.all([
+      avisarDonos(env, neg.id, '📅 Novo agendamento', `${nome} · ${diaCurto(dia)} às ${hmS(ini)} · ${nomes}`),
+      avisarCliente(env, neg.id, tel, '✅ Horário confirmado', `${neg.nome}: ${diaCurto(dia)} às ${hmS(ini)} · ${nomes}`)
+    ]));
     return json({ id: r.meta.last_row_id, dia, ini, min, svcs: nomes, total: total / 100 });
   }
   if (p === '/api/cancelar' && m === 'POST') {
@@ -156,6 +237,8 @@ async function api(req, env, url) {
     const ag = await env.DB.prepare('SELECT a.id FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id WHERE a.id=? AND a.negocio_id=? AND c.telefone=?').bind(+b.id, neg.id, soDig(b.tel)).first();
     if (!ag) return erro('Agendamento não encontrado', 404);
     await env.DB.prepare(`UPDATE agendamentos SET status='cancelado' WHERE id=?`).bind(ag.id).run();
+    const info = await env.DB.prepare('SELECT a.dia, a.inicio, c.nome FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id WHERE a.id=?').bind(ag.id).first();
+    if (info) ctx.waitUntil(avisarDonos(env, neg.id, '❌ Agendamento cancelado', `${info.nome} cancelou ${diaCurto(info.dia)} às ${hmS(info.inicio)}`));
     return json({ ok: true });
   }
 
@@ -185,6 +268,12 @@ async function api(req, env, url) {
   if (p === '/api/admin/me' && m === 'GET') {
     const pros = await env.DB.prepare('SELECT * FROM profissionais WHERE negocio_id=? ORDER BY ordem, id').bind(neg.id).all();
     return json({ usuario: { nome: s.nome, email: s.email, papel: s.papel }, negocio: { ...negocioPublico(neg), modelos: neg.modelos }, profissionais: pros.results });
+  }
+  if (p === '/api/admin/push' && m === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const ok = await salvarSub(env, neg.id, 'dono', b.sub, { uid: s.uid });
+    if (ok) ctx.waitUntil((async () => { const x = await env.DB.prepare('SELECT * FROM push_subs WHERE endpoint=?').bind(b.sub.endpoint).first(); if (x) await enviarPush(env, x, 'Notificações ativadas 🔔', 'Você vai receber um aviso a cada novo agendamento.', '/admin'); })());
+    return ok ? json({ ok: true }) : erro('Inscrição inválida');
   }
   if (p === '/api/admin/negocio' && m === 'PUT') {
     const b = await req.json();
@@ -248,6 +337,10 @@ async function api(req, env, url) {
       if ('lembrete' in b) { sets.push('lembrete=?'); vals.push(b.lembrete ? 1 : 0); }
       if (!sets.length) return erro('Nada para alterar');
       await env.DB.prepare(`UPDATE agendamentos SET ${sets.join(',')} WHERE id=? AND negocio_id=?`).bind(...vals, +ag[1], neg.id).run();
+      if (b.status === 'cancelado') {
+        const info = await env.DB.prepare('SELECT a.dia, a.inicio, c.telefone FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id WHERE a.id=?').bind(+ag[1]).first();
+        if (info) ctx.waitUntil(avisarCliente(env, neg.id, info.telefone, 'Horário cancelado', `${neg.nome} cancelou seu horário de ${diaCurto(info.dia)} às ${hmS(info.inicio)}. Toque para remarcar.`));
+      }
       return json({ ok: true });
     }
   }
@@ -282,11 +375,11 @@ async function api(req, env, url) {
 
 /* ------------------------------------------------------------------ */
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/') || /^\/f\/\d+$/.test(url.pathname)) {
+    if (url.pathname.startsWith('/api/') || /^\/f\/\d+$/.test(url.pathname) || url.pathname === '/manifest.webmanifest' || url.pathname === '/admin.webmanifest') {
       if (!env.DB) return erro('Banco não configurado', 500);
-      try { return await api(request, env, url); }
+      try { return await api(request, env, url, ctx); }
       catch (e) { return erro('Erro interno. Tente de novo.', 500); }
     }
     const host = url.hostname.toLowerCase();

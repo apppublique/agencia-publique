@@ -6,6 +6,9 @@
 <title>Painel · Clube Digital</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="/admin.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230b1430%22/%3E%3Cpath d=%22M36 26c0-4 4-6 8-4l34 22c3 2 3 7 0 9L44 75c-4 2-8 0-8-4Z%22 fill=%22%231a9bff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -165,6 +168,11 @@ h2{font-size:18px;font-weight:700}
 .empty{text-align:center;color:var(--mut);padding:30px 16px}
 .link{display:flex;gap:8px;align-items:center;background:#0d1426;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px}
 .link code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fd0ff}
+.ntf{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:16px;background:linear-gradient(135deg,#132447,#0f1a33);border:1px solid #24406f}
+.ntf .tx{flex:1}.ntf b{display:block}.ntf span{color:var(--mut);font-size:13px}
+.bars .br{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:10px;align-items:center;padding:8px 0}
+.bars .tr{height:10px;border-radius:9px;background:#0d1426;overflow:hidden}.bars .tr i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.wip{border:1px dashed #2c3f66}
 /* login */
 .login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(600px 400px at 50% 0,rgba(47,123,255,.18),transparent 70%)}
 .login .box{width:100%;max-width:400px;padding:26px 22px}
@@ -304,9 +312,9 @@ function head(t,sub,extra=''){return `<div class="head"><div><h1>${t}</h1>${sub?
 async function page(){
   const el=$('#page'),v=S.view;
   if(nivel()<(MIN[v]||1))return lockedView(el,v);
-  const f={agenda,clientes,profissionais,servicos,mensagens,avaliacoes,config,plano:planoView}[v];
+  const f={agenda,clientes,profissionais,servicos,mensagens,avaliacoes,config,plano:planoView,relatorios,reativar}[v];
   if(f)return f(el);
-  el.innerHTML=head(TIT[v]||'')+'<div class="card empty">Em breve.</div>';
+  wipView(el,v);
 }
 function lockedView(el,v){
   const L=LOCK[v]||[TIT[v],'Disponível em um plano superior.',[]],mn=MIN[v];
@@ -330,7 +338,7 @@ function drawAgenda(el){
   const bls=S.bl.filter(b=>b.dia===S.day);
   const items=[...doDia.map(a=>({t:a.inicio,k:'a',a})),...bls.map(b=>({t:b.inicio,k:'b',b}))].sort((x,y)=>x.t-y.t);
   el.innerHTML=head('Agenda',fmtDia(S.day),`<div class="chips"><button class="chip" data-act="hoje">Hoje</button><button class="btn sec" data-act="bloq">Bloquear horário</button><button class="btn" data-act="novo">+ Agendar</button></div>`)+
-  `<div class="week"><button class="nav2" data-wk="-7" aria-label="Semana anterior">‹</button><div class="days">${days.map(k=>{const d=pd(k),n=S.ag.filter(a=>a.dia===k&&a.status!=='cancelado').length;return `<button class="day ${k===S.day?'on':''} ${k===hoje()?'td':''}" data-day="${k}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><i class="${n?'':'z'}"></i></button>`}).join('')}</div><button class="nav2" data-wk="7" aria-label="Próxima semana">›</button></div>
+  ntfCard()+`<div class="week"><button class="nav2" data-wk="-7" aria-label="Semana anterior">‹</button><div class="days">${days.map(k=>{const d=pd(k),n=S.ag.filter(a=>a.dia===k&&a.status!=='cancelado').length;return `<button class="day ${k===S.day?'on':''} ${k===hoje()?'td':''}" data-day="${k}"><small>${DS[d.getDay()]}</small><b>${d.getDate()}</b><i class="${n?'':'z'}"></i></button>`}).join('')}</div><button class="nav2" data-wk="7" aria-label="Próxima semana">›</button></div>
   <div class="stats"><div class="card stat"><small>Agendamentos</small><b>${ativos.length}</b></div><div class="card stat g"><small>Previsto</small><b>${brl(prev)}</b></div><div class="card stat a"><small>Atendido</small><b>${brl(feito)}</b></div><div class="card stat r"><small>Faltas</small><b>${doDia.filter(a=>a.status==='faltou').length}</b></div></div>
   ${items.length?items.map(x=>x.k==='a'?agCard(x.a):`<div class="blk"><div><b>🚫 ${hm(x.b.inicio)} – ${hm(x.b.fim)}</b><div class="mut" style="font-size:14px">${esc(x.b.motivo||'Horário bloqueado')}</div></div><button class="btn sm dan" data-unbl="${x.b.id}">Liberar</button></div>`).join(''):`<div class="card empty">Nenhum agendamento neste dia.<br><br><button class="btn" data-act="novo">+ Agendar cliente</button></div>`}
   <button class="fab" data-act="novo">+ Agendar</button>`;
@@ -472,7 +480,7 @@ function config(el){
   if(t==='agenda')body=`<form id="af"><div class="g2"><label class="fld"><span>Intervalo entre horários</span><select id="ap">${[10,15,20,30,45,60].map(v=>`<option value="${v}" ${n.passo==v?'selected':''}>${v} minutos</option>`).join('')}</select></label><label class="fld"><span>Agendar com até</span><select id="aa">${[7,15,30,60,90].map(v=>`<option value="${v}" ${n.diasAntecedencia==v?'selected':''}>${v} dias de antecedência</option>`).join('')}</select></label></div>
    <button class="btn" style="min-height:50px">Salvar</button></form>
    <div class="fld" style="margin-top:22px"><span>Link do seu app</span><div class="link"><code>${esc(appLink())}</code><button class="btn sm" data-act="copy">Copiar</button></div><small>Coloque na bio do Instagram e no status do WhatsApp.</small></div>`;
-  if(t==='conta')body=`<form id="pwf" style="max-width:460px"><p class="mut" style="margin-bottom:14px">Logado como <b style="color:var(--ink)">${esc(S.user.email)}</b></p><label class="fld"><span>Senha atual</span><input type="password" id="pa" autocomplete="current-password" required></label><label class="fld"><span>Nova senha</span><input type="password" id="pnw" autocomplete="new-password" minlength="8" required><small>Pelo menos 8 caracteres.</small></label><button class="btn" style="min-height:50px">Trocar senha</button></form><button class="btn dan" style="margin-top:22px" data-act="logout">Sair do painel</button>`;
+  if(t==='conta')body=`<form id="pwf" style="max-width:460px"><p class="mut" style="margin-bottom:14px">Logado como <b style="color:var(--ink)">${esc(S.user.email)}</b></p><label class="fld"><span>Senha atual</span><input type="password" id="pa" autocomplete="current-password" required></label><label class="fld"><span>Nova senha</span><input type="password" id="pnw" autocomplete="new-password" minlength="8" required><small>Pelo menos 8 caracteres.</small></label><button class="btn" style="min-height:50px">Trocar senha</button></form><div style="margin-top:22px"><b>Notificações neste aparelho</b><p class="mut" style="font-size:14px;margin:4px 0 10px">${!pushOk()?'Este navegador não aceita notificações. No iPhone, instale o painel na tela inicial (Compartilhar → Adicionar à Tela de Início).':Notification.permission==='granted'?'Ativadas ✓':Notification.permission==='denied'?'Bloqueadas no navegador. Libere nas configurações do site.':'Desativadas'}</p>${pushOk()&&Notification.permission!=='denied'?'<button class="btn sec" data-act="ntf">'+(Notification.permission==='granted'?'Reconectar este aparelho':'Ativar notificações')+'</button>':''}</div><button class="btn dan" style="margin-top:22px" data-act="logout">Sair do painel</button>`;
   el.innerHTML=head('Configurações','O que você muda aqui aparece no app na hora')+`<div class="tabs">${tabs.map(([k,v])=>`<button class="chip ${t===k?'on':''}" data-cfg="${k}">${v}</button>`).join('')}</div><div class="card pad">${body}</div>`;
   const cf=$('#cf');if(cf)cf.onsubmit=async e=>{e.preventDefault();const b={nome:$('#cn').value,slogan:$('#cs').value,tipo:$('#ct').value,cidade:$('#cc').value,endereco:$('#ce').value,whatsapp:$('#cw').value.replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'),instagram:$('#ci').value,avaliar_google:$('#cg').value};
     try{await api('/api/admin/negocio',{method:'PUT',body:b});Object.assign(S.neg,b,{avaliarGoogle:b.avaliar_google});toast('Salvo! Já está no app');shell()}catch(err){toast(err.message,1)}};
@@ -488,6 +496,67 @@ function config(el){
 function planoView(el){
   const nv=nivel(),P=[[1,'Start','49,90',['App de agendamento com foto e resumo','Notificação de novo agendamento','Mensagens em 1 toque','Avaliação Google','1 profissional']],[2,'Essencial','69,90',['App com sua logo e cores','Caixa, estoque e contas','Reativar clientes','Assinaturas e relatórios','Até 3 profissionais']],[3,'Profissional','99,90',['WhatsApp 100% automático','Sinal via Pix','Lista de espera e fidelidade','Avaliação automática','Até 8 profissionais']],[4,'Premium','119,90',['Atendente com IA 24h','Pacotes e campanhas','Metas e ranking','Site com domínio próprio','Profissionais ilimitados']]];
   el.innerHTML=head('Meu plano',`Você está no plano <b>${PNOME[nv]}</b>`)+`<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${P.map(([l,n,p,f])=>`<div class="card pad" style="${l===nv?'border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)':''}"><b style="font-size:18px">${n}</b>${l===nv?' <span class="badge">atual</span>':''}<div style="font-size:26px;font-weight:800;margin:6px 0">R$ ${p}<small class="mut" style="font-size:13px">/mês</small></div><ul style="list-style:none;font-size:14px;color:#cdd6ec">${f.map(x=>`<li style="padding:5px 0">✓ ${x}</li>`).join('')}</ul>${l>nv?`<a class="btn" style="width:100%;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/5564984283032?text=${encodeURIComponent('Olá! Quero mudar o plano da '+S.neg.nome+' para o '+n+'.')}">Quero o ${n}</a>`:''}</div>`).join('')}</div>`;
+}
+
+
+/* ------------------ NOTIFICAÇÕES DO DONO ------------------ */
+
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+async function getVapid(){const r=await fetch((typeof apiUrl==='function'?apiUrl('/api/push/chave'):'/api/push/chave'+(location.hostname.endsWith('.seuapp.net')?'':'?n='+encodeURIComponent(SLUG))));return (await r.json()).chave}
+function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+function ntfCard(){
+  if(!pushOk()||Notification.permission!=='default')return'';
+  try{if(localStorage.getItem('cd_nontf'))return''}catch(e){}
+  return `<div class="ntf"><div style="font-size:24px">🔔</div><div class="tx"><b>Ative as notificações</b><span>Saiba na hora quando alguém agendar ou cancelar.</span></div><button class="btn sm" data-act="ntf">Ativar</button><button class="btn sm sec" data-act="nontf" aria-label="Fechar">✕</button></div>`;
+}
+async function ativarNtf(){
+  try{const reg=await navigator.serviceWorker.ready;const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('Notificações bloqueadas no navegador',1);return page()}
+    const sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await getVapid())});
+    await api('/api/admin/push',{method:'POST',body:{sub:sb.toJSON()}});toast('Notificações ativadas neste aparelho 🔔')}
+  catch(e){toast('Não foi possível ativar. No iPhone, instale o painel na tela inicial primeiro.',1)}
+  page();
+}
+
+/* ------------------ RELATÓRIOS ------------------ */
+async function relatorios(el){
+  S.rp=S.rp||'mes';
+  const t=hoje(),rng={hoje:[t,t],semana:[weekStart(t),addD(weekStart(t),6)],mes:[t.slice(0,8)+'01',t],'30':[addD(t,-29),t]}[S.rp];
+  el.innerHTML=head('Faturamento e lucro','Com base nos agendamentos')+'<div class="card empty">Carregando…</div>';
+  let ag;try{ag=(await api(`/api/admin/agenda?de=${rng[0]}&ate=${rng[1]}`)).agendamentos}catch(e){return}
+  const at=ag.filter(a=>a.status==='atendido'),cf=ag.filter(a=>a.status==='confirmado'),fl=ag.filter(a=>a.status==='faltou'),cc=ag.filter(a=>a.status==='cancelado');
+  const fat=at.reduce((s,a)=>s+a.total,0),prev=cf.reduce((s,a)=>s+a.total,0),perd=fl.reduce((s,a)=>s+a.total,0);
+  const porSv={};[...at,...cf].forEach(a=>a.servicos.split(' + ').forEach(n=>porSv[n]=(porSv[n]||0)+1));
+  const sv=Object.entries(porSv).sort((a,b)=>b[1]-a[1]),mx=sv[0]?.[1]||1;
+  const porDs=[0,0,0,0,0,0,0];[...at,...cf].forEach(a=>porDs[pd(a.dia).getDay()]++);const mxd=Math.max(1,...porDs);
+  el.innerHTML=head('Faturamento e lucro',`${pd(rng[0]).toLocaleDateString('pt-BR')} — ${pd(rng[1]).toLocaleDateString('pt-BR')}`,`<div class="chips">${[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['30','30 dias']].map(([k,v])=>`<button class="chip ${S.rp===k?'on':''}" data-rp="${k}">${v}</button>`).join('')}</div>`)+
+  `<div class="stats"><div class="card stat g"><small>Faturamento (atendidos)</small><b>${brl(fat)}</b></div><div class="card stat"><small>A receber (confirmados)</small><b>${brl(prev)}</b></div><div class="card stat a"><small>Ticket médio</small><b>${brl(at.length?fat/at.length:0)}</b></div><div class="card stat r"><small>Perdido com faltas</small><b>${brl(perd)}</b></div></div>
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="card stat"><small>Atendimentos</small><b>${at.length}</b></div><div class="card stat"><small>Confirmados</small><b>${cf.length}</b></div><div class="card stat a"><small>Faltas</small><b>${fl.length}</b></div><div class="card stat r"><small>Cancelados</small><b>${cc.length}</b></div></div>
+  <div class="g2" style="gap:14px"><div class="card pad"><h2 style="margin-bottom:8px">Serviços mais feitos</h2><div class="bars">${sv.length?sv.map(([n,c])=>`<div class="br"><span>${esc(n)}</span><span class="tr"><i style="width:${c/mx*100}%"></i></span><b>${c}</b></div>`).join(''):'<p class="mut">Sem dados no período.</p>'}</div></div>
+  <div class="card pad"><h2 style="margin-bottom:8px">Movimento por dia da semana</h2><div class="bars">${[1,2,3,4,5,6,0].map(i=>`<div class="br"><span>${DIAS[i]}</span><span class="tr"><i style="width:${porDs[i]/mxd*100}%"></i></span><b>${porDs[i]}</b></div>`).join('')}</div></div></div>
+  <p class="mut" style="font-size:13px;margin-top:14px">💡 Comissões, despesas, lucro operacional e fluxo de caixa entram quando o Caixa e as Contas forem ativados.</p>`;
+}
+
+/* ------------------ REATIVAR ------------------ */
+async function reativar(el){
+  S.rdias=S.rdias||30;
+  el.innerHTML=head('Reativar clientes')+'<div class="card empty">Carregando…</div>';
+  try{S.cli=(await api('/api/admin/clientes')).clientes}catch(e){return}
+  const lim=addD(hoje(),-S.rdias),l=S.cli.filter(c=>c.ultima&&c.ultima<lim);
+  const tpl=(getTpls().find(t=>/falta/i.test(t.n))||TPL0[3]).txt;
+  el.innerHTML=head('Reativar clientes',`Quem não volta há mais de ${S.rdias} dias`,`<div class="chips">${[30,45,60,90].map(d=>`<button class="chip ${S.rdias===d?'on':''}" data-rd="${d}">${d} dias</button>`).join('')}</div>`)+
+  `<div class="card list">${l.length?l.map(c=>{const w=waNum(c.telefone),dd=Math.round((pd(hoje())-pd(c.ultima))/864e5);return `<div class="row"><div class="av">${esc(c.nome[0]||'?')}</div><div class="grow"><b>${esc(c.nome)}</b><small>Última visita há ${dd} dias · ${c.visitas} ${c.visitas==1?'visita':'visitas'} · ${brl(c.gasto)}</small></div>${w?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${encodeURIComponent(fillTpl(tpl,{cliente:c.nome}))}">Chamar</a>`:''}</div>`}).join(''):`<div class="empty">Ninguém sumido há mais de ${S.rdias} dias. 👏</div>`}</div>
+  <p class="mut" style="font-size:13px;margin-top:12px">A mensagem usa o modelo "Sentimos sua falta" de Mensagens. Você pode editar lá.</p>`;
+}
+
+/* ------------------ EM CONSTRUÇÃO (feedback) ------------------ */
+function wipView(el,v){
+  const L=LOCK[v]||[TIT[v],'',[]];
+  el.innerHTML=head(L[0],'Em construção · queremos sua opinião')+`<div class="card pad wip" style="max-width:720px"><p style="font-size:16px">${esc(L[1])}</p>${L[2].length?`<ul style="list-style:none;margin:14px 0">${L[2].map(x=>`<li style="padding:7px 0;border-bottom:1px dashed var(--line)">✓ ${esc(x)}</li>`).join('')}</ul>`:''}
+  <label class="fld" style="margin-top:14px"><span>Como você quer que essa tela funcione?</span><textarea id="fb" rows="4" placeholder="Ex.: quero ver a comissão de cada barbeiro por semana e marcar como paga…"></textarea></label>
+  <a class="btn" id="fbs" target="_blank" rel="noopener" href="#">Enviar sugestão pelo WhatsApp</a></div>`;
+  const upd=()=>{$('#fbs').href='https://wa.me/5564984283032?text='+encodeURIComponent(`Sugestão para "${L[0]}" (${S.neg.nome}):\n${$('#fb').value}`)};$('#fb').oninput=upd;upd();
 }
 
 /* ------------------ MODAL ------------------ */
@@ -507,11 +576,15 @@ document.addEventListener('click',async e=>{
   const ub=t.closest('[data-unbl]');if(ub){try{await api('/api/admin/bloqueios/'+ub.dataset.unbl,{method:'DELETE'});toast('Horário liberado');page()}catch(err){toast(err.message,1)}return}
   const lb=t.closest('[data-lemb]');if(lb){api('/api/admin/agenda/'+lb.dataset.lemb,{method:'PATCH',body:{lembrete:1}}).catch(()=>{});return}
   const es=t.closest('[data-edsv]');if(es)return editSv(S.sv.find(s=>s.id==es.dataset.edsv));
+  const rp=t.closest('[data-rp]');if(rp){S.rp=rp.dataset.rp;return page()}
+  const rd=t.closest('[data-rd]');if(rd){S.rdias=+rd.dataset.rd;return page()}
   const tp=t.closest('[data-tpl]');if(tp){S.tpl=+tp.dataset.tpl;return page()}
   const md=t.closest('[data-mdia]');if(md){S.msgDia=md.dataset.mdia;return page()}
   const cg=t.closest('[data-cfg]');if(cg){S.cfgTab=cg.dataset.cfg;return page()}
   const a=t.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='hoje'){S.day=hoje();page()}
+  else if(act==='ntf')ativarNtf();
+  else if(act==='nontf'){try{localStorage.setItem('cd_nontf','1')}catch(e){}page()}
   else if(act==='novo')novoAg().catch(err=>toast(err.message,1));
   else if(act==='bloq')bloquear();
   else if(act==='novosv')editSv();

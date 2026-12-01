@@ -6,6 +6,13 @@
 <title>A Barbearia · Agendar horário</title>
 <meta name="description" content="Agende seu horário na A Barbearia em poucos toques.">
 <meta name="theme-color" content="#0b0706">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/abarbearia-192.png">
+<link rel="icon" type="image/png" href="/abarbearia-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A Barbearia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +26,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 h1,h2,h3{font-family:var(--hd);letter-spacing:.01em;font-weight:600}
 .shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 18px}
-.side,.main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+.main{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
 .main{max-width:520px;margin:0 auto}
 body.flow .side{display:none}
 /* hero */
@@ -79,6 +86,15 @@ body.flow .side{display:none}
 .mine .row button{flex:1;min-height:44px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
 .foot{text-align:center;color:#6d6153;font-size:12px;margin-top:30px}
 .foot a{color:var(--gold3)}
+.pwa{display:grid;gap:10px;margin-top:16px}
+.pwa .r{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line2);backdrop-filter:blur(6px)}
+.pwa .ico{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:20px;background:#2a1d12;border:1px solid #4a3620;overflow:hidden}
+.pwa .ico img{width:100%;height:100%;display:block}
+.pwa .tx{flex:1}
+.pwa .tx b{display:block;font-size:15px;line-height:1.25}
+.pwa .tx span{color:var(--mut);font-size:13px;line-height:1.35;display:block}
+.pwa .go{min-height:40px;padding:0 14px;border-radius:12px;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1208;white-space:nowrap}
+.pwa .xx{width:32px;height:32px;border-radius:10px;color:var(--mut);font-size:16px;flex:none}
 /* flow */
 .top{display:flex;align-items:center;gap:12px;padding:18px 0 14px}
 .back{width:46px;height:46px;border-radius:14px;background:var(--card);border:1px solid var(--line2);display:grid;place-items:center;font-size:22px;flex:none}
@@ -279,6 +295,39 @@ const top=(t,sub)=>`<div class="top"><button class="back" data-act="back" aria-l
 function setBar(html){if(!html){bar.hidden=true;bar.innerHTML='';return}bar.hidden=false;bar.innerHTML='<div class="in">'+html+'</div>'}
 const mapUrl=()=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(CFG.endereco.replace(/\n/g,', '));
 
+
+/* ---------- instalar app + notificações ---------- */
+
+let DEF=null,PUSH=null;
+const isStd=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;if(S.step===0)render()});
+window.addEventListener('appinstalled',()=>{DEF=null;store.set(KEY+'noinst',true);if(S.step===0)render()});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.pushManager&&r.pushManager.getSubscription()).then(sb=>{PUSH=sb?sb.toJSON():null}).catch(()=>{})}
+async function getVapid(){const r=await fetch((typeof apiUrl==='function'?apiUrl('/api/push/chave'):'/api/push/chave'+(location.hostname.endsWith('.seuapp.net')?'':'?n='+encodeURIComponent(SLUG))));return (await r.json()).chave}
+function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+function pwaCard(){
+  const showI=!isStd()&&!store.get(KEY+'noinst',false)&&(DEF||isIOS());
+  const perm='Notification' in window?Notification.permission:'x';
+  const showN=pushOk()&&perm==='default'&&!store.get(KEY+'nonot',false)&&(!isIOS()||isStd());
+  if(!showI&&!showN)return'';
+  return `<div class="pwa">${showI?`<div class="r"><div class="ico"><img src="/abarbearia-192.png" alt=""></div><div class="tx"><b>Instale o app da ${esc(CFG.nome)}</b><span>${S.iosHelp?'Toque em <b style="display:inline;color:var(--gold2)">Compartilhar ⬆️</b> e depois em <b style="display:inline;color:var(--gold2)">Adicionar à Tela de Início</b>.':'Agende mais rápido, direto da tela inicial.'}</span></div>${S.iosHelp?'':'<button class="go" data-act="inst">Instalar</button>'}<button class="xx" data-act="noinst" aria-label="Fechar">✕</button></div>`:''}
+  ${showN?`<div class="r"><div class="ico">🔔</div><div class="tx"><b>Ativar notificações</b><span>Receba a confirmação e os avisos do seu horário.</span></div><button class="go" data-act="notif">Ativar</button><button class="xx" data-act="nonot" aria-label="Fechar">✕</button></div>`:''}</div>`;
+}
+async function ativarNotif(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('Notificações bloqueadas. Você pode liberar nas configurações do navegador.');store.set(KEY+'nonot',true);return render()}
+    const sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await getVapid())});
+    PUSH=sb.toJSON();
+    await apiJ('/api/push/inscrever',{sub:PUSH,tel:store.get(KEY+'tel',''),boasVindas:true});
+    toast('Notificações ativadas! 🔔');
+  }catch(e){toast('Não foi possível ativar agora. Tente de novo.')}
+  render();
+}
+
 function sideHTML(){
   const op=openNow(),q=[];
   if(CFG.whatsapp)q.push(`<a class="q" href="https://wa.me/${esc(CFG.whatsapp)}" target="_blank" rel="noopener">${IC.wa}WhatsApp</a>`);
@@ -304,7 +353,7 @@ function home(){
   setBar('');
   const mine=bookings().filter(b=>pd(b.dia)>=today0()).sort((a,b)=>(a.dia+hm(a.ini)).localeCompare(b.dia+hm(b.ini))),nx=mine[0],td=new Date().getDay(),p=CFG.pro||{};
   const hasPro=p.nome||p.bio||p.cargo;
-  return `<div class="homeside-only">${''}</div>
+  return `${pwaCard()}
   ${nx?`<div class="mine"><b>Seu próximo horário</b><p>${fmtDay(pd(nx.dia))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:''}
   ${hasPro?`<div class="sec"><h2>Seu barbeiro</h2><div class="card pro">${p.foto?`<div class="ph" style="background-image:url('${esc(p.foto)}')"></div>`:''}<div>${p.nome?`<b>${esc(p.nome)}</b>`:''}${p.cargo?`<small>${esc(p.cargo)}</small>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}</div></div></div>`:''}
   <div class="sec"><h2>Serviços</h2><div class="card hours">${CFG.servicos.slice(0,6).map(s=>`<div><span>${esc(s.nome)} <span style="color:var(--mut);font-size:13px">· ${dur(s.min)}</span></span><span style="color:var(--gold2);font-weight:700">${brl(s.preco)}</span></div>`).join('')}</div></div>
@@ -375,6 +424,7 @@ function done(){
   <div class="stack">
     ${CFG.whatsapp?`<a class="cta wa" href="${waLink(b)}" target="_blank" rel="noopener">${IC.wa.replace('#25d366','#04210f')} Avisar a barbearia no WhatsApp</a>`:''}
     <button class="cta ghost" data-act="ics" data-id="${b.id}">📅 Adicionar à minha agenda</button>
+    ${pushOk()&&Notification.permission==='default'&&(!isIOS()||isStd())?'<button class="cta ghost" data-act="notif">🔔 Ativar avisos deste horário</button>':''}
     <button class="cta ghost" data-act="home">Voltar ao início</button></div>`;
 }
 function waLink(b){const t=`Olá! Acabei de agendar pelo app:\n✂️ ${b.svcs}\n📅 ${fmtDay(pd(b.dia))} às ${hm(b.ini)}\n👤 ${b.nome}`;return `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(t)}`}
@@ -404,8 +454,12 @@ document.addEventListener('click',e=>{
     }
     go(S.step+1)
   }
+  else if(a==='inst'){if(DEF){DEF.prompt();DEF.userChoice.finally(()=>{DEF=null;render()})}else{S.iosHelp=true;render()}}
+  else if(a==='noinst'){store.set(KEY+'noinst',true);render()}
+  else if(a==='notif'){ativarNotif()}
+  else if(a==='nonot'){store.set(KEY+'nonot',true);render()}
   else if(a==='book'){if(S.busy)return;S.busy=true;t.disabled=true;t.textContent='Confirmando…';
-    apiJ('/api/agendar',{dia:S.day,ini:S.time,servicos:S.sel,nome:S.nome,tel:S.tel,obs:S.obs}).then(r=>{const b={id:String(r.id),dia:r.dia,ini:r.ini,min:r.min,svcs:r.svcs,total:r.total,nome:S.nome,tel:S.tel};store.set(KEY+'ags',[...bookings(),b]);(OCC[b.dia]=OCC[b.dia]||[]).push({ini:b.ini,min:b.min});S.last=b;go(5)})
+    apiJ('/api/agendar',{dia:S.day,ini:S.time,servicos:S.sel,nome:S.nome,tel:S.tel,obs:S.obs,push:PUSH}).then(r=>{const b={id:String(r.id),dia:r.dia,ini:r.ini,min:r.min,svcs:r.svcs,total:r.total,nome:S.nome,tel:S.tel};store.set(KEY+'ags',[...bookings(),b]);(OCC[b.dia]=OCC[b.dia]||[]).push({ini:b.ini,min:b.min});S.last=b;go(5)})
     .catch(async e=>{toast(e.message);if(e.status===409){try{await loadOcc()}catch(x){}S.time=null;go(2)}else{t.disabled=false;t.textContent='Confirmar agendamento ✓'}}).finally(()=>{S.busy=false})}
   else if(a==='ics'){const b=bookings().find(x=>x.id===t.dataset.id)||S.last;b&&ics(b)}
   else if(a==='cancel'){const b=bookings().find(x=>x.id===t.dataset.id);if(!b)return;apiJ('/api/cancelar',{id:+b.id,tel:b.tel}).catch(()=>{}).finally(()=>{store.set(KEY+'ags',bookings().filter(x=>x.id!==b.id));const l=OCC[b.dia]||[];OCC[b.dia]=l.filter(o=>!(o.ini===b.ini&&o.min===b.min));toast('Agendamento cancelado');render()})}
