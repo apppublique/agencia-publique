@@ -159,12 +159,23 @@ footer .wrap{display:flex;justify-content:space-between}
 .mnote{text-align:center;color:var(--mut);margin-top:26px}
 @media(max-width:1000px){.mg{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.mg{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:none}.mg::-webkit-scrollbar{display:none}.md{flex:0 0 72%;scroll-snap-align:center}}
+
+nav .btn{white-space:nowrap}
+@media(min-width:701px) and (max-width:1100px){.menu{gap:18px;font-size:15px}}
+@media(min-width:701px) and (max-width:1000px){.hgrid{grid-template-columns:minmax(0,1fr);gap:20px}.htxt{max-width:680px}.phones{margin:10px 0 -110px 0;transform:scale(.8);transform-origin:top left}.menu{display:none}}
+.hero{overflow-x:clip}
+@media(min-width:1001px) and (max-width:1180px){.phones{transform:scale(.84);transform-origin:top left}}
+.md{min-width:0}
+@media(min-width:701px) and (max-width:1000px){.seg{grid-template-columns:repeat(3,1fr)}}
+.pl{min-width:0}
+@media(min-width:701px) and (max-width:1100px){.plans{grid-template-columns:repeat(2,1fr);gap:24px}}
+@media(min-width:1001px) and (max-width:1180px){.phones{transform:scale(.78);margin-bottom:-120px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g-teal" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#8ff5ea"/><stop offset="1" stop-color="#12a99b"/></linearGradient><linearGradient id="g-blue" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#9cc2ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient><linearGradient id="g-pink" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffc0d6"/><stop offset="1" stop-color="#ff5a93"/></linearGradient><linearGradient id="g-amber" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset="1" stop-color="#ffa928"/></linearGradient><linearGradient id="g-white" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdaee"/></linearGradient><linearGradient id="g-violet" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#d6c2ff"/><stop offset="1" stop-color="#8a5cff"/></linearGradient><linearGradient id="g-red" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#ffaa9c"/><stop offset="1" stop-color="#ff4848"/></linearGradient><linearGradient id="g-green" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#c2f5ac"/><stop offset="1" stop-color="#3fc066"/></linearGradient><linearGradient id="g-dark" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#6b768c"/><stop offset="1" stop-color="#283044"/></linearGradient><filter id="sb" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="cp-pole"><rect x="24" y="13" width="16" height="38" rx="3"/></clipPath></defs></svg>
 <a class="promo" style="display:block" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Vi%20a%20oferta%20de%20lan%C3%A7amento%20de%2050%25%20OFF%20na%201%C2%AA%20mensalidade%20e%20quero%20saber%20mais.">🔥 <span>Oferta de lançamento:</span> 50% OFF na 1ª mensalidade · Garanta já →</a>
 <div class="wrap"><nav>
 <a class="logo" href="/" aria-label="Clube Digital"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital · Agência de publicidade" width="720" height="173"></a>
-<div class="menu"><a href="#inicio">Início</a><a href="#segmentos">Segmentos</a><a href="#planos">Planos</a><a href="#recursos">Recursos</a><a href="#contato">Contato</a></div>
+<div class="menu"><a href="#inicio">Início</a><a href="#segmentos">Segmentos</a><a href="#modelos">Modelos</a><a href="#planos">Planos</a><a href="#recursos">Recursos</a><a href="#contato">Contato</a></div>
 <a class="btn btn-gold navbtn-l" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20um%20app%20de%20agendamento%20para%20o%20meu%20neg%C3%B3cio.">Quero meu app</a><a class="btn btn-gold navbtn-s" href="#planos">Ver planos</a></nav></div>
 
 <div class="hero" id="inicio"><div class="wrap hgrid">
@@ -252,4 +263,8 @@ function f(v){document.querySelectorAll('.mf button').forEach(function(b){b.clas
 document.querySelectorAll('.mf button').forEach(function(b){b.onclick=function(){f(b.dataset.f)}});
 document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(){f(a.dataset.go)})});
 })()</script>
+<script>(function(){var m=document.querySelector('.mhero'),h=document.querySelector('.hero h1');if(!m||!h)return;
+function ov(){var a=m.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(h);var o=0,l=a.left+a.width*.22;Array.prototype.forEach.call(r.getClientRects(),function(q){var x=Math.min(a.right,q.right)-Math.max(l,q.left),y=Math.min(a.bottom,q.bottom)-Math.max(a.top+a.height*.02,q.top);if(x>0&&y>0)o+=x*y});return o}
+function fit(){m.style.marginTop='';var t=parseFloat(getComputedStyle(m).marginTop)||0;while(ov()>0&&t<40){t+=6;m.style.marginTop=t+'px'}}
+fit();addEventListener('load',fit);if(document.fonts)document.fonts.ready.then(fit);var rt;addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,120)})})()</script>
 </body></html>
