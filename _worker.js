@@ -68,7 +68,7 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
 // layouts extras: usam os dados de demonstração do segmento base
-const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2', dentista2: 'dentista2', dentista3: 'dentista3', manicure: 'manicure' };
+const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2', dentista2: 'dentista2', dentista3: 'dentista3', manicure: 'manicure', barbearia2: 'barbearia' };
 const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
@@ -1105,7 +1105,8 @@ async function segmento(env, negId, tipo, q) {
 /* ================================================================== */
 const paginaAviso = (t, d, st) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><body style="margin:0;font-family:system-ui,sans-serif;background:#f6f7fb;color:#333;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px"><div><h2 style="margin:0 0 8px">${t}</h2><p style="color:#777">${d}</p><p style="margin-top:28px;font-size:13px;color:#aaa">Agendamento online por <a href="https://seuapp.net" style="color:#14c3b4">Clube Digital</a></p></div>`, { status: st, headers: { 'content-type': 'text/html; charset=utf-8' } });
 async function appGenerico(env, request, tema) {
-  const res = await env.ASSETS.fetch(new Request(new URL('/app', request.url), { headers: request.headers }));
+  const pagina = tema.seg === 'barbearia2' ? '/barbearia2' : '/app';
+  const res = await env.ASSETS.fetch(new Request(new URL(pagina, request.url), { headers: request.headers }));
   if (!res.ok) return res;
   const html = (await res.text()).replace('<!--TEMA-->', `<script>window.TEMA=${JSON.stringify(tema).replace(/</g, '\\u003c')}</script>`);
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
