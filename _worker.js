@@ -6,7 +6,7 @@ const AGENCIA = ['www', 'agenciapublique', 'clubedigital'];
 const SESS_DAYS = 30;
 const PLANO_NIVEL = { start: 1, essencial: 2, profissional: 3, premium: 4 };
 const LIMITE_PROS = { 1: 1, 2: 3, 3: 8, 4: 999 };
-const IA_MODELO = '@cf/meta/llama-3.1-8b-instruct';
+const IA_MODELOS = ['@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-4-scout-17b-16e-instruct'];
 
 /* ================================================================== */
 /* Banco                                                               */
@@ -371,10 +371,16 @@ Dados oficiais (use só estes, nunca invente preços, horários ou serviços):
 ${ex.info ? 'Informações extras do dono: ' + ex.info : ''}
 Para agendar, diga para tocar no botão "Agendar horário" no app. Se não souber algo, sugira chamar no WhatsApp. Nunca peça dados de pagamento.`;
   const hist = (Array.isArray(msgs) ? msgs : []).slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: str(m.content, 600) })).filter(m => m.content);
-  try {
-    const r = await env.AI.run(IA_MODELO, { messages: [{ role: 'system', content: sistema }, ...hist], max_tokens: 280, temperature: 0.4 });
-    return str(r.response || '', 1500) || 'Desculpe, não entendi. Pode repetir?';
-  } catch (e) { return 'Estou com instabilidade agora. Toque em "Agendar horário" ou chame no WhatsApp. 🙂'; }
+  for (const modelo of IA_MODELOS) {
+    try {
+      const r = await env.AI.run(modelo, { messages: [{ role: 'system', content: sistema }, ...hist], max_tokens: 400, temperature: 0.4 });
+      let txt = typeof r === 'string' ? r : (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || r.output_text || r.result && r.result.response)) || '';
+      if (typeof txt !== 'string') txt = JSON.stringify(txt);
+      txt = txt.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      if (txt) return str(txt, 1500);
+    } catch (e) { console.log('ia', modelo, e && e.message); }
+  }
+  return 'Estou com instabilidade agora. Toque em "Agendar horário" ou chame no WhatsApp. 🙂';
 }
 
 /* ================================================================== */
