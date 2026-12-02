@@ -67,7 +67,7 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
 // layouts extras: usam os dados de demonstração do segmento base
-const LAYOUTS = { pet2: 'pet' };
+const LAYOUTS = { pet2: 'pet', estetica2: 'estetica' };
 const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
