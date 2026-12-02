@@ -67,7 +67,7 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
 // layouts extras: usam os dados de demonstração do segmento base
-const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2', dentista2: 'dentista2', dentista3: 'dentista3' };
+const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2', dentista2: 'dentista2', dentista3: 'dentista3', manicure: 'manicure' };
 const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
@@ -110,6 +110,14 @@ const DEMOS = {
     servicos: [['Avaliação do sorriso', 30, 0, 'tooth', 'Grátis'], ['Limpeza delicada', 40, 150, 'sparkle', ''], ['Clareamento dental', 60, 450, 'star', 'Favorito'], ['Alinhadores invisíveis', 40, 0, 'brace', 'Consulta'], ['Restauração estética', 50, 210, 'shield', ''], ['Atendimento de urgência', 30, 130, 'alert', '']],
     perfil: { sobre: 'Um consultório pensado para você se sentir em paz: atendimento sem pressa, anestesia sem dor e um sorriso que continua sendo seu.', registro: 'Resp. técnica: Dra. Beatriz Lins · CRO-GO 21.408', convenios: ['Particular', 'OdontoPrev', 'Bradesco Dental'], depoimentos: [['Aline R.', 'Morria de medo de dentista e com a Dra. Beatriz foi super tranquilo. Amei meu clareamento!'], ['Gabriela P.', 'Consultório lindo, cheiroso e a doutora é um amor. Já indiquei para toda a família.'], ['Tatiane L.', 'Os alinhadores mudaram meu sorriso e minha autoestima.']] },
     fid: { ativo: false, meta: 10, premio: '1 limpeza' }
+  },
+  manicure: {
+    nome: 'Lumi Nails', slogan: 'Unhas impecáveis, do clássico ao nail art', tipo: 'Nail studio', cidade: 'Goiânia · GO', endereco: 'Rua 15, 330 - Setor Oeste - Goiânia - GO',
+    horario: (() => { const h = H([2, 3, 4, 5, 6], 540, 1170); return h; })(), passo: 30,
+    pros: [['Luana Prates', 'Nail designer', 'Alongamentos e nail art autoral.'], ['Carol Mendes', 'Manicure e pedicure', 'Cutilagem perfeita e esmaltação que dura.']],
+    servicos: [['Manicure tradicional', 40, 35, 'hand', ''], ['Pedicure', 50, 40, 'leaf', ''], ['Mão e pé · combo', 80, 70, 'heart', 'Combo'], ['Esmaltação em gel', 60, 80, 'drop', ''], ['Alongamento em gel', 120, 180, 'star', 'Mais pedido'], ['Manutenção do alongamento', 90, 120, 'sparkle', ''], ['Nail art (por unha)', 15, 10, 'brush', ''], ['Spa dos pés', 50, 60, 'leaf', '']],
+    perfil: { sobre: 'Um cantinho para você desacelerar enquanto cuidamos das suas mãos e pés com técnica, higiene e muito capricho.', depoimentos: [['Paula V.', 'Meu alongamento durou quase um mês perfeito. A Luana é uma artista!'], ['Bruna S.', 'Ambiente lindo, café quentinho e a cutilagem mais delicada que já fiz.'], ['Mariana T.', 'Agendo pelo app em segundos e ainda recebo lembrete. Amo!']] },
+    fid: { ativo: true, meta: 10, premio: '1 manicure grátis' }
   },
   barbearia: {
     nome: 'Navalha & Co.', slogan: 'Barbearia clássica desde 2019', tipo: 'Barbearia', cidade: 'Goiânia · GO', endereco: 'Rua 24, 310 - Centro - Goiânia - GO',
@@ -662,7 +670,7 @@ async function api(req, env, url, ctx) {
       if (e.espera) Object.assign(atual.espera, { ativo: !!e.espera.ativo, avisarAuto: !!e.espera.avisarAuto });
       if (e.ia) Object.assign(atual.ia, { ativo: !!e.ia.ativo, nome: str(e.ia.nome, 30) || 'Assistente', instrucoes: str(e.ia.instrucoes, 600), info: str(e.ia.info, 2500) });
       if (e.metas) { const pp = {}; for (const [k, v] of Object.entries(e.metas.porPro || {})) if (/^\d+$/.test(k)) pp[k] = Math.max(0, +v || 0); atual.metas = { mensal: Math.max(0, +e.metas.mensal || 0), porPro: pp }; }
-      if (e.tema && temaOk(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 4) };
+      if (e.tema && temaOk(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 8) };
       if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { titulo: str(pf.titulo, 120), historia: str(pf.historia, 900), sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
       sets.push('extras=?'); vals.push(JSON.stringify(atual));
     }
@@ -1004,7 +1012,7 @@ export default {
     }
     const host = url.hostname.toLowerCase();
     const dm = url.pathname.match(/^\/demo\/([a-z0-9]+)\/?$/);
-    if (dm && temaOk(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 4), slug: 'demo-' + (LAYOUTS[dm[1]] || dm[1]), demo: true });
+    if (dm && temaOk(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 8), slug: 'demo-' + (LAYOUTS[dm[1]] || dm[1]), demo: true });
     if (url.pathname === '/demo' || url.pathname === '/demo/') return Response.redirect(new URL('/#segmentos', url), 302);
     if (host.endsWith('.' + ROOT)) {
       const sub = host.slice(0, -(ROOT.length + 1));
