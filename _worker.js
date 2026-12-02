@@ -60,6 +60,90 @@ const EXTRAS_PADRAO = {
   metas: { mensal: 0, porPro: {} }
 };
 const VERSAO_SCHEMA = 2;
+const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
+
+/* ================================================================== */
+/* Demonstrações por segmento (seuapp.net/demo/<segmento>)             */
+/* ================================================================== */
+const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
+const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
+const DEMOS = {
+  estetica: {
+    nome: 'Studio Lumière', slogan: 'Estética avançada & bem-estar', tipo: 'Clínica de estética', cidade: 'Goiânia · GO', endereco: 'Av. T-10, 1200 - Setor Bueno - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 480, 1140); h[6] = [[480, 780]]; return h; })(), passo: 30,
+    pros: [['Dra. Camila Rocha', 'Biomédica esteta', 'Especialista em rejuvenescimento facial e protocolos de pele.'], ['Juliana Matos', 'Esteticista', 'Drenagem, massagens e tratamentos corporais.']],
+    servicos: [['Avaliação facial', 30, 0, 'face', 'Gratuita'], ['Limpeza de pele profunda', 60, 150, 'drop', 'Mais procurado'], ['Peeling de diamante', 40, 120, 'sparkle', ''], ['Microagulhamento', 60, 280, 'needle', ''], ['Drenagem linfática', 60, 110, 'leaf', ''], ['Massagem modeladora', 50, 100, 'hand', ''], ['Design de sobrancelhas', 30, 45, 'brow', '']],
+    perfil: { sobre: 'Tratamentos personalizados com tecnologia e um atendimento que acolhe. Cada protocolo começa com uma avaliação feita por especialistas.', registro: '', depoimentos: [['Patrícia M.', 'Minha pele nunca esteve tão bonita. Atendimento impecável do início ao fim.'], ['Larissa S.', 'A drenagem é maravilhosa, saio outra pessoa! Agendar pelo app é muito prático.']] },
+    fid: { ativo: true, meta: 8, premio: '1 limpeza de pele' }
+  },
+  dentista: {
+    nome: 'Odonto Sorriso Vivo', slogan: 'Cuidado completo para o seu sorriso', tipo: 'Clínica odontológica', cidade: 'Goiânia · GO', endereco: 'Rua 9, 455 - Setor Oeste - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 480, 720, 840, 1080); h[6] = [[480, 720]]; return h; })(), passo: 30,
+    pros: [['Dr. Rafael Nunes', 'Clínico geral · CRO-GO 12.345', 'Prevenção, restaurações e estética dental.'], ['Dra. Bianca Lopes', 'Ortodontista · CRO-GO 23.456', 'Aparelhos fixos e alinhadores invisíveis.']],
+    servicos: [['Avaliação odontológica', 30, 0, 'tooth', 'Gratuita'], ['Limpeza e prevenção', 40, 150, 'sparkle', ''], ['Clareamento dental', 60, 450, 'star', 'Mais procurado'], ['Restauração', 50, 200, 'shield', ''], ['Manutenção de aparelho', 30, 120, 'brace', ''], ['Extração simples', 40, 180, 'tooth', ''], ['Urgência / dor de dente', 30, 120, 'alert', '']],
+    perfil: { sobre: 'Equipe especializada, equipamentos modernos e atendimento humanizado para toda a família.', registro: 'Resp. técnico: Dr. Rafael Nunes · CRO-GO 12.345', convenios: ['Particular', 'OdontoPrev', 'Uniodonto', 'Amil Dental', 'Bradesco Dental'], depoimentos: [['Marcos A.', 'Perdi o medo de dentista! Equipe atenciosa e consultório impecável.'], ['Renata C.', 'Fiz clareamento e amei o resultado. Super recomendo.']] },
+    fid: { ativo: false, meta: 10, premio: '1 limpeza' }
+  },
+  barbearia: {
+    nome: 'Navalha & Co.', slogan: 'Barbearia clássica desde 2019', tipo: 'Barbearia', cidade: 'Goiânia · GO', endereco: 'Rua 24, 310 - Centro - Goiânia - GO',
+    horario: (() => { const h = H([2, 3, 4, 5], 540, 1200); h[6] = [[480, 1080]]; return h; })(), passo: 30,
+    pros: [['Bruno Navalha', 'Barbeiro master', 'Degradê, navalhado e barba na toalha quente.'], ['Diego Santos', 'Barbeiro', 'Cortes clássicos e tesoura.'], ['Caio Lima', 'Barbeiro', 'Freestyle, pigmentação e platinado.']],
+    servicos: [['Corte', 40, 45, 'scissors', ''], ['Barba completa', 30, 35, 'razor', ''], ['Corte + barba', 70, 70, 'combo', 'O clássico'], ['Pigmentação', 30, 30, 'brush', ''], ['Sobrancelha na navalha', 15, 15, 'razor', ''], ['Platinado', 120, 150, 'sparkle', '']],
+    perfil: { sobre: 'Cadeira de couro, toalha quente e conversa boa. O ritual da barbearia clássica com técnica atual.', depoimentos: [['Felipe R.', 'Melhor degradê da cidade. Pontualidade de relógio suíço.'], ['André L.', 'Ambiente top e o agendamento pelo app é muito rápido.']] },
+    fid: { ativo: true, meta: 10, premio: '1 corte grátis' }
+  },
+  pet: {
+    nome: 'Patas & Bolhas', slogan: 'Banho, tosa e muito carinho', tipo: 'Pet shop', cidade: 'Goiânia · GO', endereco: 'Av. Anhanguera, 8800 - Setor Campinas - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 480, 1080); h[6] = [[480, 840]]; return h; })(), passo: 30,
+    pros: [['Fernanda Alves', 'Groomer', 'Tosas na tesoura e raças de pelo longo.'], ['Lucas Prado', 'Banhista', 'Banhos terapêuticos e hidratação.']],
+    servicos: [['Banho · porte pequeno', 45, 45, 'bath', ''], ['Banho · porte médio', 60, 60, 'bath', ''], ['Banho · porte grande', 75, 85, 'bath', ''], ['Banho + tosa higiênica', 75, 75, 'scissors', 'Mais pedido'], ['Tosa completa', 90, 100, 'scissors', ''], ['Hidratação de pelagem', 30, 40, 'drop', ''], ['Corte de unhas', 15, 20, 'paw', '']],
+    perfil: { sobre: 'Produtos hipoalergênicos, secagem sem estresse e muito amor. Seu pet sai cheiroso, lindo e feliz.', depoimentos: [['Carla & Mel', 'A Mel ama ir lá! Volta cheirosa por dias e super tranquila.'], ['Rodrigo & Thor', 'Tosa perfeita e mandam foto quando ele fica pronto.']] },
+    fid: { ativo: true, meta: 10, premio: '1 banho grátis' }
+  },
+  psicologo: {
+    nome: 'Helena Prado', slogan: 'Psicóloga clínica · Terapia Cognitivo-Comportamental', tipo: 'Psicologia', cidade: 'Goiânia · GO', endereco: 'Rua T-37, 3500, sala 802 - Setor Bueno - Goiânia - GO',
+    horario: H([1, 2, 3, 4, 5], 480, 1200), passo: 60,
+    pros: [['Helena Prado', 'Psicóloga · CRP 09/12345', 'Atendo adolescentes e adultos em ansiedade, autoestima e relacionamentos.']],
+    servicos: [['Primeira conversa', 50, 0, 'chat', 'Sem custo'], ['Psicoterapia individual', 50, 160, 'heart', ''], ['Sessão online', 50, 160, 'video', ''], ['Terapia de casal', 80, 260, 'people', ''], ['Orientação para pais', 50, 180, 'leaf', '']],
+    perfil: { sobre: 'Sem julgamentos e no seu tempo: aqui você pode se entender melhor e construir mudanças possíveis.', registro: 'CRP 09/12345', abordagens: ['Ansiedade', 'Autoestima', 'Relacionamentos', 'Luto', 'Estresse no trabalho', 'Adolescentes'] },
+    fid: { ativo: false, meta: 10, premio: '' }
+  },
+  tatuador: {
+    nome: 'Black Lotus', slogan: 'Tattoo studio · Blackwork & Fine line', tipo: 'Estúdio de tatuagem', cidade: 'Goiânia · GO', endereco: 'Rua 3, 1022 - Setor Oeste - Goiânia - GO',
+    horario: H([2, 3, 4, 5, 6], 600, 1140), passo: 60,
+    pros: [['Rafa Ink', 'Blackwork & geométrico', '10 anos de estrada. Projetos autorais em preto sólido.'], ['Mari Lins', 'Fine line & floral', 'Traço fino, delicado e cheio de detalhe.']],
+    servicos: [['Orçamento / conversa', 30, 0, 'chat', 'Sem custo'], ['Tattoo pequena · até 7 cm', 60, 200, 'needle', ''], ['Tattoo média · até 15 cm', 120, 450, 'needle', 'Mais pedida'], ['Sessão longa · fechamento', 240, 800, 'flame', ''], ['Fine line delicada', 90, 300, 'brush', ''], ['Retoque', 30, 0, 'star', 'Grátis em 60 dias']],
+    perfil: { sobre: 'Arte autoral, biossegurança total e material descartável. Cada projeto é desenhado exclusivamente para você.', depoimentos: [['Gabi T.', 'Fiz meu fechamento com o Rafa, ficou insano. Cicatrizou perfeito.'], ['Leo M.', 'A Mari tem a mão mais leve que já vi. Ambiente muito limpo.']] },
+    fid: { ativo: false, meta: 10, premio: '' }
+  }
+};
+async function seedDemos(env) {
+  const tem = await all(env, `SELECT slug FROM negocios WHERE slug LIKE 'demo-%'`);
+  const ja = new Set(tem.map(x => x.slug));
+  for (const seg of SEGMENTOS) {
+    const slug = 'demo-' + seg; if (ja.has(slug)) continue;
+    const d = DEMOS[seg];
+    const extras = { ...JSON.parse(JSON.stringify(EXTRAS_PADRAO)), tema: { seg, cor: 1 }, perfil: d.perfil, fidelidade: d.fid, espera: { ativo: true, avisarAuto: true }, ia: { ativo: true, nome: 'Assistente', instrucoes: 'Seja simpático, acolhedor e direto. Use no máximo 3 frases.', info: '' } };
+    const r = await run(env, `INSERT INTO negocios(slug,nome,slogan,tipo,cidade,endereco,whatsapp,instagram,avaliar_google,capa,plano,passo,horario,extras) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      slug, d.nome, d.slogan, d.tipo, d.cidade, d.endereco, '5564984283032', 'https://instagram.com/', 'https://www.google.com/maps', '', 'premium', d.passo, JSON.stringify(d.horario), JSON.stringify(extras));
+    const id = r.meta.last_row_id;
+    await env.DB.batch([
+      ...d.pros.map((p, i) => env.DB.prepare('INSERT INTO profissionais(negocio_id,nome,cargo,bio,ordem) VALUES(?,?,?,?,?)').bind(id, p[0], p[1], p[2], i)),
+      ...d.servicos.map((s, i) => env.DB.prepare('INSERT INTO servicos(negocio_id,nome,minutos,preco_centavos,icone,tag,ordem) VALUES(?,?,?,?,?,?,?)').bind(id, s[0], s[1], s[2] * 100, s[3], s[4], i))
+    ]);
+  }
+}
+// ocupação de exemplo nas demonstrações (não grava nada; muda a cada dia)
+function ocupacaoDemo(neg, de, dias, pros) {
+  const out = [], hor = JSON.parse(neg.horario || '{}'), passo = neg.passo || 30;
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
+  for (let i = 0; i < dias; i++) {
+    const dia = addDias(de, i);
+    for (const [a, z] of (hor[diaSemana(dia)] || [])) for (let m = a; m < z; m += passo)
+      for (const p of pros) if (hash(neg.slug + dia + m + p) < 0.32) out.push({ dia, ini: m, min: passo, pro: p });
+  }
+  return out;
+}
 
 async function init(env) {
   if (globalThis.__cdInit) return;
@@ -87,6 +171,7 @@ async function init(env) {
     await env.DB.batch([['Dinheiro', 0], ['Pix', 0], ['Cartão de débito', 1.99], ['Cartão de crédito', 3.49]].map((f, i) =>
       env.DB.prepare('INSERT INTO formas_pag(negocio_id,nome,taxa,ordem) VALUES(?,?,?,?)').bind(ng.id, f[0], f[1], i)));
   }
+  await seedDemos(env);
   globalThis.__cdInit = true;
 }
 
@@ -132,6 +217,7 @@ function slugDe(url, req) {
 function extrasDe(n) {
   let e = {}; try { e = JSON.parse(n.extras || '{}') || {}; } catch { }
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
+  o.tema = e.tema || null; o.perfil = e.perfil || {};
   return o;
 }
 function negocioPublico(n) {
@@ -140,7 +226,8 @@ function negocioPublico(n) {
   return {
     id, slug, nome, slogan, tipo, cidade, endereco, whatsapp, instagram, avaliarGoogle: avaliar_google, capa, logo, plano, nivel: PLANO_NIVEL[plano] || 1, passo, diasAntecedencia: dias_antecedencia, horario: JSON.parse(n.horario || '{}'),
     fidelidade: ex.fidelidade.ativo ? { meta: ex.fidelidade.meta, premio: ex.fidelidade.premio } : null,
-    espera: !!ex.espera.ativo, ia: ex.ia.ativo ? { nome: ex.ia.nome } : null
+    espera: !!ex.espera.ativo, ia: ex.ia.ativo ? { nome: ex.ia.nome } : null,
+    tema: ex.tema || null, perfil: ex.perfil || {}
   };
 }
 const svOut = s => ({ id: s.id, nome: s.nome, min: s.minutos, preco: s.preco_centavos / 100, ic: s.icone, tag: s.tag, ativo: !!s.ativo, ordem: s.ordem });
@@ -403,7 +490,8 @@ async function api(req, env, url, ctx) {
   /* ------------------------- público ------------------------- */
   if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') {
     const adm = p.startsWith('/admin');
-    const icons = [192, 512].map(z => ({ src: `/${neg.slug}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
+    const ico = neg.slug === 'abarbearia' ? neg.slug : 'cd';
+    const icons = [192, 512].map(z => ({ src: `/${ico}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
     return new Response(JSON.stringify({ name: adm ? 'Painel ' + neg.nome : neg.nome, short_name: adm ? 'Painel' : neg.nome.slice(0, 12), start_url: adm ? '/admin' : '/', scope: adm ? '/admin' : '/', id: adm ? '/admin' : '/', display: 'standalone', background_color: '#0b0706', theme_color: '#0b0706', lang: 'pt-BR', icons }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } });
   }
   if (p === '/api/negocio' && m === 'GET') {
@@ -418,7 +506,9 @@ async function api(req, env, url, ctx) {
     const ate = addDias(de, dias - 1);
     const ag = await all(env, `SELECT dia, inicio ini, minutos min, profissional_id pro FROM agendamentos WHERE negocio_id=? AND dia BETWEEN ? AND ? AND status!='cancelado'`, neg.id, de, ate);
     const bl = await all(env, 'SELECT dia, inicio ini, (fim-inicio) min, profissional_id pro FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ?', neg.id, de, ate);
-    return json({ ocupados: [...ag, ...bl] });
+    let fake = [];
+    if (neg.slug.startsWith('demo-')) { const pr = (await all(env, 'SELECT id FROM profissionais WHERE negocio_id=? AND ativo=1', neg.id)).map(x => x.id); fake = ocupacaoDemo(neg, de, Math.min(dias, 90), pr); }
+    return json({ ocupados: [...ag, ...bl, ...fake] });
   }
   if (p === '/api/agendar' && m === 'POST') {
     const b = await corpo(req);
@@ -539,6 +629,8 @@ async function api(req, env, url, ctx) {
       if (e.espera) Object.assign(atual.espera, { ativo: !!e.espera.ativo, avisarAuto: !!e.espera.avisarAuto });
       if (e.ia) Object.assign(atual.ia, { ativo: !!e.ia.ativo, nome: str(e.ia.nome, 30) || 'Assistente', instrucoes: str(e.ia.instrucoes, 600), info: str(e.ia.info, 2500) });
       if (e.metas) { const pp = {}; for (const [k, v] of Object.entries(e.metas.porPro || {})) if (/^\d+$/.test(k)) pp[k] = Math.max(0, +v || 0); atual.metas = { mensal: Math.max(0, +e.metas.mensal || 0), porPro: pp }; }
+      if (e.tema && SEGMENTOS.includes(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 4) };
+      if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
       sets.push('extras=?'); vals.push(JSON.stringify(atual));
     }
     if (!sets.length) return erro('Nada para salvar');
@@ -566,7 +658,7 @@ async function api(req, env, url, ctx) {
   if (sv) {
     if (m === 'GET') return json({ servicos: (await all(env, 'SELECT * FROM servicos WHERE negocio_id=? ORDER BY ativo DESC, ordem, id', neg.id)).map(svOut) });
     const b = m === 'DELETE' ? {} : await corpo(req);
-    const dados = [str(b.nome, 80), int(b.min || 30, 5, 600), cent(b.preco), ['tes', 'nav', 'combo', 'pinc'].includes(b.ic) ? b.ic : 'tes', str(b.tag, 30), int(b.ordem, 0, 999), b.ativo === false ? 0 : 1];
+    const dados = [str(b.nome, 80), int(b.min || 30, 5, 600), cent(b.preco), ICONES.includes(b.ic) ? b.ic : 'tes', str(b.tag, 30), int(b.ordem, 0, 999), b.ativo === false ? 0 : 1];
     if (m !== 'DELETE' && dados[0].length < 2) return erro('Nome do serviço muito curto');
     if (m === 'POST') { const r = await run(env, 'INSERT INTO servicos(nome,minutos,preco_centavos,icone,tag,ordem,ativo,negocio_id) VALUES(?,?,?,?,?,?,?,?)', ...dados, neg.id); return json({ id: r.meta.last_row_id }); }
     if (m === 'PUT' && sv[1]) { await run(env, 'UPDATE servicos SET nome=?,minutos=?,preco_centavos=?,icone=?,tag=?,ordem=?,ativo=? WHERE id=? AND negocio_id=?', ...dados, +sv[1], neg.id); return json({ ok: true }); }
@@ -863,6 +955,12 @@ async function segmento(env, negId, tipo, q) {
 }
 
 /* ================================================================== */
+async function appGenerico(env, request, tema) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/app', request.url), { headers: request.headers }));
+  if (!res.ok) return res;
+  const html = (await res.text()).replace('<!--TEMA-->', `<script>window.TEMA=${JSON.stringify(tema).replace(/</g, '\\u003c')}</script>`);
+  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } });
+}
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -872,11 +970,17 @@ export default {
       catch (e) { console.log('erro', e && e.stack || e); return erro('Erro interno. Tente de novo.', 500); }
     }
     const host = url.hostname.toLowerCase();
+    const dm = url.pathname.match(/^\/demo\/([a-z]+)\/?$/);
+    if (dm && SEGMENTOS.includes(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 4), slug: 'demo-' + dm[1], demo: true });
+    if (url.pathname === '/demo' || url.pathname === '/demo/') return Response.redirect(new URL('/#segmentos', url), 302);
     if (host.endsWith('.' + ROOT)) {
       const sub = host.slice(0, -(ROOT.length + 1));
       if (sub && !AGENCIA.includes(sub) && /^[a-z0-9-]+$/.test(sub)) {
         if (url.pathname === '/admin' || url.pathname === '/admin/') return env.ASSETS.fetch(new Request(new URL('/admin', url), request));
-        if (url.pathname === '/' || url.pathname === '') { const res = await env.ASSETS.fetch(new Request(new URL('/' + sub, url), request)); if (res.ok) return res; }
+        if (url.pathname === '/' || url.pathname === '') {
+          const res = await env.ASSETS.fetch(new Request(new URL('/' + sub, url), request)); if (res.ok) return res;
+          if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', sub); if (n) { const tm = extrasDe(n).tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor, slug: sub, demo: false }); } } catch (e) { } }
+        }
       }
     }
     return env.ASSETS.fetch(request);
