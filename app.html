@@ -288,6 +288,10 @@ html[data-seg=estetica] .fid{background:linear-gradient(135deg,var(--sf),var(--a
   .es-vis{grid-template-columns:1fr 1fr;align-items:start}
 }
 @media(min-width:600px) and (max-width:899px){.es-grid{grid-template-columns:1fr 1fr}}
+.es-photo{position:relative;background-position:center 18%;background-size:cover}
+.es-photo:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,0) 55%,color-mix(in srgb,var(--acc) 30%,transparent)),linear-gradient(160deg,color-mix(in srgb,var(--acc2) 35%,transparent),transparent 45%);mix-blend-mode:multiply;pointer-events:none}
+@keyframes esz{to{background-size:108%}}
+@media(prefers-reduced-motion:reduce){.es-photo{animation:none}}
 html[data-seg=dentista]{--hd:'Plus Jakarta Sans',system-ui,sans-serif;--hw:800;--hls:-.02em;--bd:'Plus Jakarta Sans',system-ui,sans-serif;--r:20px;--rs:14px;--rb:14px;--sh:0 10px 30px -18px rgba(15,37,64,.22)}
 html[data-seg=dentista][data-cor="1"]{--bg:#f4f8fd;--sf:#fff;--sf2:#f7fafe;--ink:#0f2540;--mut:#6b7f96;--line:#e1eaf5;--line2:#cfdced;--acc:#2f80ed;--acc2:#e3eefd;--acc3:#1f63c4;--aink:#fff;--g1:#2f80ed;--g2:#1a56c8}
 html[data-seg=dentista][data-cor="2"]{--bg:#f1faf8;--sf:#fff;--sf2:#f6fcfb;--ink:#0d2e2a;--mut:#5f7f7a;--line:#d9efea;--line2:#c3e4dd;--acc:#129e87;--acc2:#d9f4ee;--acc3:#0b7a68;--aink:#fff;--g1:#17b397;--g2:#0b7f6c}
@@ -1006,7 +1010,7 @@ home(K){
       <div class="es-ctas"><button class="cta" data-act="start">Agendar horário</button>${CFG.whatsapp?`<a class="cta ghost" href="${K.waUrl()}" target="_blank" rel="noopener">${IC('wa')} Falar conosco</a>`:''}</div>
       <span class="pill open ${op?'on':'off'}">${op?'Aberto agora':'Fechado agora'}</span>
     </div>
-    <div class="es-art rv">${CFG.capa?`<div class="es-arch" style="background-image:url('${esc(CFG.capa)}')"></div>`:`<div class="es-arch es-gen"><svg viewBox="0 0 300 400" aria-hidden="true"><defs><radialGradient id="esg" cx="35%" cy="30%" r="80%"><stop offset="0" style="stop-color:var(--acc2)"/><stop offset="1" style="stop-color:var(--acc)"/></radialGradient></defs><rect width="300" height="400" fill="url(#esg)"/><g fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round"><path d="M150 380C150 300 140 220 168 120"/><path d="M152 320c-30-6-52-28-58-58 30 4 52 26 58 58Z"/><path d="M150 270c28-8 46-30 50-58-28 6-46 28-50 58Z"/><path d="M156 210c-26-10-40-32-40-58 24 10 38 32 40 58Z"/><path d="M162 160c22-12 32-34 30-58-20 12-30 34-30 58Z"/><path d="M168 120c-6-22 2-44 18-58 6 22-2 44-18 58Z"/></g><circle cx="230" cy="90" r="34" fill="rgba(255,255,255,.18)"/><circle cx="70" cy="310" r="22" fill="rgba(255,255,255,.14)"/></svg></div>`}
+    <div class="es-art rv"><div class="es-arch es-photo" style="background-image:url('${esc(CFG.capa||'/esc-capa.webp')}')"></div>
       <div class="es-float"><b>${CFG.servicos.length}</b><span>tratamentos<br>disponíveis</span></div></div>
   </section>
   <div class="wrap">
