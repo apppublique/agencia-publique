@@ -200,7 +200,15 @@ async function init(env) {
       env.DB.prepare('INSERT INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash) VALUES(?,?,?,?,?)').bind(id, 'Victor Alves', 'abarbearia@seuapp.net', 'c01773f81ff5735fb4a28666ae5c2b01', '57e72bcaf6964a493ecb26d0a0d25082967e11dc623346578221fb7a73421b48')
     ]);
   }
-  await env.DB.prepare("INSERT OR IGNORE INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash,papel) VALUES(0,'Clube Digital','agencia@seuapp.net','f7b90a112d1d817f7d01c866cbe90a2c','12f700d90b50f197b78c18e9be032d8007f1990d85a8db83b65b65f2e609b778','agencia')").run();
+  await env.DB.prepare("INSERT OR IGNORE INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash,papel) VALUES(0,'Clube Digital','agencia@seuapp.net','be90025536e123ff890564d2c2c2dade','1867306fb0bdabf0b7979f8730424c120df4e6fc0ca5e6d4d7d06f60c9ba68da','agencia')").run();
+  const agv = await env.DB.prepare("SELECT v FROM config WHERE k='ag_cred'").first();
+  if (!agv || agv.v !== '1867306fb0bd') {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE usuarios SET senha_salt='be90025536e123ff890564d2c2c2dade', senha_hash='1867306fb0bdabf0b7979f8730424c120df4e6fc0ca5e6d4d7d06f60c9ba68da' WHERE email='agencia@seuapp.net' AND papel='agencia'"),
+      env.DB.prepare("DELETE FROM sessoes WHERE usuario_id IN (SELECT id FROM usuarios WHERE email='agencia@seuapp.net')"),
+      env.DB.prepare("INSERT INTO config(k,v) VALUES('ag_cred','1867306fb0bd') ON CONFLICT(k) DO UPDATE SET v=excluded.v")
+    ]);
+  }
   // formas de pagamento padrão para quem ainda não tem
   const semFormas = await env.DB.prepare('SELECT id FROM negocios WHERE id NOT IN (SELECT DISTINCT negocio_id FROM formas_pag)').all();
   for (const ng of semFormas.results) {
