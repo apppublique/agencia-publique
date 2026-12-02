@@ -67,7 +67,7 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
 // layouts extras: usam os dados de demonstração do segmento base
-const LAYOUTS = { pet2: 'pet', estetica2: 'estetica' };
+const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2' };
 const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
@@ -77,6 +77,14 @@ const DEMOS = {
     pros: [['Dra. Camila Rocha', 'Biomédica esteta', 'Especialista em rejuvenescimento facial e protocolos de pele.'], ['Juliana Matos', 'Esteticista', 'Drenagem, massagens e tratamentos corporais.']],
     servicos: [['Avaliação facial', 30, 0, 'face', 'Gratuita'], ['Limpeza de pele profunda', 60, 150, 'drop', 'Mais procurado'], ['Peeling de diamante', 40, 120, 'sparkle', ''], ['Microagulhamento', 60, 280, 'needle', ''], ['Drenagem linfática', 60, 110, 'leaf', ''], ['Massagem modeladora', 50, 100, 'hand', ''], ['Design de sobrancelhas', 30, 45, 'brow', '']],
     perfil: { sobre: 'Tratamentos personalizados com tecnologia e um atendimento que acolhe. Cada protocolo começa com uma avaliação feita por especialistas.', registro: '', depoimentos: [['Patrícia M.', 'Minha pele nunca esteve tão bonita. Atendimento impecável do início ao fim.'], ['Larissa S.', 'A drenagem é maravilhosa, saio outra pessoa! Agendar pelo app é muito prático.']] },
+    fid: { ativo: true, meta: 8, premio: '1 limpeza de pele' }
+  },
+  estetica2: {
+    nome: 'Clínica Aurora', slogan: 'Estética integrada', tipo: 'Clínica de estética', cidade: 'Goiânia · GO', endereco: 'Rua 9, 1450 - Setor Marista - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 540, 1170); h[6] = [[540, 780]]; return h; })(), passo: 30,
+    pros: [['Dra. Marina Duarte', 'Biomédica esteta', 'Une ciência e sensibilidade para tratar a pele sem perder a naturalidade.', '/esx-pro3.webp'], ['Bianca Leal', 'Esteticista facial e corporal', 'Especialista em limpeza de pele, drenagem e protocolos de relaxamento.', '/esx-pro4.webp']],
+    servicos: [['Avaliação personalizada', 30, 0, 'face', 'Sem custo'], ['Limpeza de pele profunda', 60, 160, 'drop', 'Favorito'], ['Peeling de diamante', 40, 130, 'sparkle', ''], ['Microagulhamento', 60, 290, 'needle', ''], ['Drenagem linfática', 60, 120, 'leaf', ''], ['Massagem modeladora', 50, 110, 'hand', ''], ['Design de sobrancelhas', 30, 50, 'brow', '']],
+    perfil: { titulo: 'Sua pele na melhor fase da vida', sobre: 'Protocolos sob medida, tecnologia de ponta e um cuidado sem pressa. Tudo começa com uma conversa sobre você.', historia: 'Há mais de 10 anos ela acompanha mulheres que querem se cuidar sem exageros. Antes de qualquer procedimento, escuta, avalia e explica cada etapa, para você decidir com segurança e ver resultados que combinam com você.', depoimentos: [['Renata F.', 'Saí da avaliação entendendo minha pele pela primeira vez. Em dois meses a diferença foi enorme.'], ['Camila T.', 'Ambiente lindo e tranquilo. A Bianca tem mãos de fada na drenagem.'], ['Juliana P.', 'Marquei pelo app às 23h e no dia seguinte já estava sendo atendida. Super prático!']] },
     fid: { ativo: true, meta: 8, premio: '1 limpeza de pele' }
   },
   dentista: {
@@ -123,7 +131,7 @@ const DEMOS = {
 async function seedDemos(env) {
   const tem = await all(env, `SELECT slug FROM negocios WHERE slug LIKE 'demo-%'`);
   const ja = new Set(tem.map(x => x.slug));
-  for (const seg of SEGMENTOS) {
+  for (const seg of Object.keys(DEMOS)) {
     const slug = 'demo-' + seg; if (ja.has(slug)) continue;
     const d = DEMOS[seg];
     const extras = { ...JSON.parse(JSON.stringify(EXTRAS_PADRAO)), tema: { seg, cor: 1 }, perfil: d.perfil, fidelidade: d.fid, espera: { ativo: true, avisarAuto: true }, ia: { ativo: true, nome: 'Assistente', instrucoes: 'Seja simpático, acolhedor e direto. Use no máximo 3 frases.', info: '' } };
@@ -131,7 +139,7 @@ async function seedDemos(env) {
       slug, d.nome, d.slogan, d.tipo, d.cidade, d.endereco, '5564984283032', 'https://instagram.com/', 'https://www.google.com/maps', '', 'premium', d.passo, JSON.stringify(d.horario), JSON.stringify(extras));
     const id = r.meta.last_row_id;
     await env.DB.batch([
-      ...d.pros.map((p, i) => env.DB.prepare('INSERT INTO profissionais(negocio_id,nome,cargo,bio,ordem) VALUES(?,?,?,?,?)').bind(id, p[0], p[1], p[2], i)),
+      ...d.pros.map((p, i) => env.DB.prepare('INSERT INTO profissionais(negocio_id,nome,cargo,bio,foto,ordem) VALUES(?,?,?,?,?,?)').bind(id, p[0], p[1], p[2], p[3] || null, i)),
       ...d.servicos.map((s, i) => env.DB.prepare('INSERT INTO servicos(negocio_id,nome,minutos,preco_centavos,icone,tag,ordem) VALUES(?,?,?,?,?,?,?)').bind(id, s[0], s[1], s[2] * 100, s[3], s[4], i))
     ]);
   }
@@ -639,7 +647,7 @@ async function api(req, env, url, ctx) {
       if (e.ia) Object.assign(atual.ia, { ativo: !!e.ia.ativo, nome: str(e.ia.nome, 30) || 'Assistente', instrucoes: str(e.ia.instrucoes, 600), info: str(e.ia.info, 2500) });
       if (e.metas) { const pp = {}; for (const [k, v] of Object.entries(e.metas.porPro || {})) if (/^\d+$/.test(k)) pp[k] = Math.max(0, +v || 0); atual.metas = { mensal: Math.max(0, +e.metas.mensal || 0), porPro: pp }; }
       if (e.tema && temaOk(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 4) };
-      if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
+      if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { titulo: str(pf.titulo, 120), historia: str(pf.historia, 900), sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
       sets.push('extras=?'); vals.push(JSON.stringify(atual));
     }
     if (!sets.length) return erro('Nada para salvar');
