@@ -200,6 +200,7 @@ async function init(env) {
       env.DB.prepare('INSERT INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash) VALUES(?,?,?,?,?)').bind(id, 'Victor Alves', 'abarbearia@seuapp.net', 'c01773f81ff5735fb4a28666ae5c2b01', '57e72bcaf6964a493ecb26d0a0d25082967e11dc623346578221fb7a73421b48')
     ]);
   }
+  await env.DB.prepare("INSERT OR IGNORE INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash,papel) VALUES(0,'Clube Digital','agencia@seuapp.net','f7b90a112d1d817f7d01c866cbe90a2c','12f700d90b50f197b78c18e9be032d8007f1990d85a8db83b65b65f2e609b778','agencia')").run();
   // formas de pagamento padrão para quem ainda não tem
   const semFormas = await env.DB.prepare('SELECT id FROM negocios WHERE id NOT IN (SELECT DISTINCT negocio_id FROM formas_pag)').all();
   for (const ng of semFormas.results) {
@@ -252,7 +253,7 @@ function slugDe(url, req) {
 function extrasDe(n) {
   let e = {}; try { e = JSON.parse(n.extras || '{}') || {}; } catch { }
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
-  o.tema = e.tema || null; o.perfil = e.perfil || {};
+  o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
   return o;
 }
 function negocioPublico(n) {
@@ -512,6 +513,99 @@ async function relatorio(env, negId, de, ate) {
 /* ================================================================== */
 /* API                                                                 */
 /* ================================================================== */
+
+/* ================================================================== */
+/* Painel da agência (Clube Digital)                                   */
+/* ================================================================== */
+const PLANO_PRECO = { start: 4990, essencial: 6990, profissional: 9990, premium: 11990 };
+const cookieAg = (tok, maxAge) => `cd_ag=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+function senhaTemp() { const a = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = crypto.getRandomValues(new Uint8Array(10)); return Array.from(r, x => a[x % a.length]).join(''); }
+const slugOk = x => /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(x || '');
+const RESERVADOS = ['a', 'admin', 'api', 'app', 'agencia', 'demo', 'www', 'f', 'img', 'min', 'sw', 'index', 'clubedigital', 'agenciapublique'];
+async function apiAgencia(req, env, url) {
+  const p = url.pathname, m = req.method;
+  if (m !== 'GET' && req.headers.get('x-cd') !== '1') return erro('Requisição inválida', 403);
+  if (p === '/api/agencia/login' && m === 'POST') {
+    const b = await corpo(req);
+    const u = await one(env, "SELECT * FROM usuarios WHERE email=? AND papel='agencia'", str(b.email, 120).toLowerCase());
+    if (!u || !igual(await pbkdf2(String(b.senha || ''), u.senha_salt), u.senha_hash)) return erro('E-mail ou senha incorretos', 401);
+    const tok = hex(crypto.getRandomValues(new Uint8Array(32)));
+    await env.DB.batch([env.DB.prepare('DELETE FROM sessoes WHERE expira<?').bind(Date.now()), env.DB.prepare('INSERT INTO sessoes(token_hash,usuario_id,expira) VALUES(?,?,?)').bind(await sha256(tok), u.id, Date.now() + SESS_DAYS * 864e5)]);
+    return json({ ok: true }, 200, { 'set-cookie': cookieAg(tok, SESS_DAYS * 86400) });
+  }
+  const tok = getCookie(req, 'cd_ag');
+  const s = tok ? await one(env, `SELECT u.id uid, u.nome, u.email, u.papel, u.senha_salt, u.senha_hash, s.expira FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=?`, await sha256(tok)) : null;
+  if (!s || s.expira < Date.now() || s.papel !== 'agencia') return erro('Faça login', 401);
+  if (p === '/api/agencia/logout' && m === 'POST') { await run(env, 'DELETE FROM sessoes WHERE token_hash=?', await sha256(tok)); return json({ ok: true }, 200, { 'set-cookie': cookieAg('x', 0) }); }
+  if (p === '/api/agencia/senha' && m === 'POST') {
+    const b = await corpo(req);
+    if (!igual(await pbkdf2(String(b.atual || ''), s.senha_salt), s.senha_hash)) return erro('Senha atual incorreta', 401);
+    if (String(b.nova || '').length < 8) return erro('A nova senha precisa ter pelo menos 8 caracteres');
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    await run(env, 'UPDATE usuarios SET senha_salt=?, senha_hash=? WHERE id=?', salt, await pbkdf2(String(b.nova), salt), s.uid);
+    return json({ ok: true });
+  }
+  const hoje = agoraBR().dia, d30 = addDias(hoje, -30), mes = hoje.slice(0, 8) + '01';
+  const saida = async n => {
+    const ex = extrasDe(n);
+    const st = await one(env, `SELECT (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado') ag_total, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>=?2 AND dia<=?3) ag_30, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>?3) ag_futuros, (SELECT MAX(dia) FROM agendamentos WHERE negocio_id=?1) ultimo, (SELECT COUNT(*) FROM clientes WHERE negocio_id=?1) clientes, (SELECT COUNT(*) FROM profissionais WHERE negocio_id=?1 AND ativo=1) pros, (SELECT email FROM usuarios WHERE negocio_id=?1 AND papel='dono' ORDER BY id LIMIT 1) email`, n.id, d30, hoje);
+    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: PLANO_PRECO[n.plano] || 0, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
+  };
+  if (p === '/api/agencia/negocios' && m === 'GET') {
+    const ns = await all(env, "SELECT * FROM negocios WHERE slug NOT LIKE 'demo-%' ORDER BY id DESC");
+    const lista = []; for (const n of ns) lista.push(await saida(n));
+    const ativos = lista.filter(x => !x.suspenso);
+    return json({ usuario: { nome: s.nome, email: s.email }, negocios: lista, resumo: { clientes: ativos.length, mrr: ativos.reduce((a, x) => a + x.preco, 0), ag30: lista.reduce((a, x) => a + x.ag_30, 0), novos: lista.filter(x => (x.criado_em || '') >= mes).length } });
+  }
+  if (p === '/api/agencia/negocios' && m === 'POST') {
+    const b = await corpo(req);
+    const nome = str(b.nome, 80), slug = str(b.slug, 40).toLowerCase(), seg = str(b.seg, 20), cor = int(b.cor || 1, 1, 8), plano = PLANO_NIVEL[b.plano] ? b.plano : 'profissional';
+    const email = str(b.email, 120).toLowerCase(), dono = str(b.dono, 80) || nome;
+    if (!nome) return erro('Informe o nome do negócio');
+    if (!slugOk(slug) || RESERVADOS.includes(slug)) return erro('Endereço inválido: use letras minúsculas, números e hífen (3 a 40)');
+    if (!temaOk(seg)) return erro('Escolha um modelo');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return erro('Informe um e-mail válido para o login do cliente');
+    if (await one(env, 'SELECT id FROM negocios WHERE slug=?', slug)) return erro('Esse endereço já está em uso');
+    if (await one(env, 'SELECT id FROM usuarios WHERE email=?', email)) return erro('Esse e-mail já tem login em outro negócio');
+    const base = DEMOS[seg] || DEMOS[LAYOUTS[seg]] || DEMOS.estetica;
+    const extras = { ...JSON.parse(JSON.stringify(EXTRAS_PADRAO)), tema: { seg, cor }, perfil: { sobre: str(b.sobre, 600) }, fidelidade: { ...base.fid } };
+    const wa = String(b.whatsapp || '').replace(/\D/g, '');
+    const r = await run(env, `INSERT INTO negocios(slug,nome,slogan,tipo,cidade,endereco,whatsapp,instagram,plano,passo,horario,extras) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
+      slug, nome, str(b.slogan, 120) || base.slogan, str(b.tipo, 60) || base.tipo, str(b.cidade, 60), str(b.endereco, 160), wa ? (wa.length <= 11 ? '55' + wa : wa) : '', str(b.instagram, 160), plano, base.passo || 30, JSON.stringify(base.horario || HORARIO_PADRAO), JSON.stringify(extras));
+    const id = r.meta.last_row_id, senha = senhaTemp(), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO profissionais(negocio_id,nome,cargo,ordem) VALUES(?,?,?,0)').bind(id, dono, str(b.cargo, 60)),
+      ...(b.servicosModelo === false ? [] : base.servicos.map((x, i) => env.DB.prepare('INSERT INTO servicos(negocio_id,nome,minutos,preco_centavos,icone,tag,ordem) VALUES(?,?,?,?,?,?,?)').bind(id, x[0], x[1], x[2] * 100, x[3], x[4], i))),
+      env.DB.prepare("INSERT INTO usuarios(negocio_id,nome,email,senha_salt,senha_hash,papel) VALUES(?,?,?,?,?,'dono')").bind(id, dono, email, salt, await pbkdf2(senha, salt)),
+      ...[['Dinheiro', 0], ['Pix', 0], ['Cartão de débito', 1.99], ['Cartão de crédito', 3.49]].map((f, i) => env.DB.prepare('INSERT INTO formas_pag(negocio_id,nome,taxa,ordem) VALUES(?,?,?,?)').bind(id, f[0], f[1], i))
+    ]);
+    const n = await one(env, 'SELECT * FROM negocios WHERE id=?', id);
+    return json({ ok: true, negocio: await saida(n), acesso: { email, senha } });
+  }
+  let mm = p.match(/^\/api\/agencia\/negocios\/(\d+)(\/senha)?$/);
+  if (mm) {
+    const n = await one(env, "SELECT * FROM negocios WHERE id=? AND slug NOT LIKE 'demo-%'", +mm[1]);
+    if (!n) return erro('Cliente não encontrado', 404);
+    if (mm[2] && m === 'POST') {
+      const u = await one(env, "SELECT id, email FROM usuarios WHERE negocio_id=? AND papel='dono' ORDER BY id LIMIT 1", n.id);
+      if (!u) return erro('Esse cliente não tem login de dono');
+      const senha = senhaTemp(), salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+      await env.DB.batch([env.DB.prepare('UPDATE usuarios SET senha_salt=?, senha_hash=? WHERE id=?').bind(salt, await pbkdf2(senha, salt), u.id), env.DB.prepare('DELETE FROM sessoes WHERE usuario_id=?').bind(u.id)]);
+      return json({ ok: true, acesso: { email: u.email, senha } });
+    }
+    if (!mm[2] && m === 'PUT') {
+      const b = await corpo(req), ex = extrasDe(n);
+      if (b.seg !== undefined || b.cor !== undefined) { const seg = b.seg !== undefined ? str(b.seg, 20) : (ex.tema && ex.tema.seg); if (!temaOk(seg)) return erro('Modelo inválido'); ex.tema = { seg, cor: int(b.cor !== undefined ? b.cor : (ex.tema && ex.tema.cor) || 1, 1, 8) }; }
+      if (b.suspenso !== undefined) ex.suspenso = !!b.suspenso;
+      const plano = b.plano !== undefined ? (PLANO_NIVEL[b.plano] ? b.plano : n.plano) : n.plano;
+      const nome = b.nome !== undefined ? (str(b.nome, 80) || n.nome) : n.nome;
+      const wa = b.whatsapp !== undefined ? String(b.whatsapp).replace(/\D/g, '') : n.whatsapp;
+      await run(env, 'UPDATE negocios SET nome=?, plano=?, whatsapp=?, cidade=?, extras=? WHERE id=?', nome, plano, wa && wa.length <= 11 ? '55' + wa : wa, b.cidade !== undefined ? str(b.cidade, 60) : n.cidade, JSON.stringify(ex), n.id);
+      return json({ ok: true, negocio: await saida(await one(env, 'SELECT * FROM negocios WHERE id=?', n.id)) });
+    }
+  }
+  return erro('Rota não encontrada', 404);
+}
 async function api(req, env, url, ctx) {
   await init(env);
   const p = url.pathname, m = req.method;
@@ -524,6 +618,7 @@ async function api(req, env, url, ctx) {
     return new Response(new Uint8Array(a.dados), { headers: { 'content-type': a.mime, 'cache-control': 'public, max-age=31536000, immutable' } });
   }
 
+  if (p.startsWith('/api/agencia/')) return apiAgencia(req, env, url);
   const neg = await one(env, 'SELECT * FROM negocios WHERE slug=?', slugDe(url, req));
   if (!neg) return erro('Negócio não encontrado', 404);
   const nivel = PLANO_NIVEL[neg.plano] || 1;
@@ -531,9 +626,11 @@ async function api(req, env, url, ctx) {
   /* ------------------------- público ------------------------- */
   if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') {
     const adm = p.startsWith('/admin');
+    const hs = url.hostname.toLowerCase(), viaSub = hs.endsWith('.' + ROOT) && !AGENCIA.includes(hs.slice(0, -(ROOT.length + 1)));
+    const B = viaSub ? '' : '/a/' + neg.slug;
     const ico = neg.slug === 'abarbearia' ? neg.slug : 'cd';
     const icons = [192, 512].map(z => ({ src: `/${ico}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
-    return new Response(JSON.stringify({ name: adm ? 'Painel ' + neg.nome : neg.nome, short_name: adm ? 'Painel' : neg.nome.slice(0, 12), start_url: adm ? '/admin' : '/', scope: adm ? '/admin' : '/', id: adm ? '/admin' : '/', display: 'standalone', background_color: '#0b0706', theme_color: '#0b0706', lang: 'pt-BR', icons }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } });
+    return new Response(JSON.stringify({ name: adm ? 'Painel ' + neg.nome : neg.nome, short_name: adm ? 'Painel' : neg.nome.slice(0, 12), start_url: B + (adm ? '/admin' : '/'), scope: B + (adm ? '/admin' : '/'), id: B + (adm ? '/admin' : '/'), display: 'standalone', background_color: '#0b0706', theme_color: '#0b0706', lang: 'pt-BR', icons }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } });
   }
   if (p === '/api/negocio' && m === 'GET') {
     const pros = await all(env, 'SELECT * FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id', neg.id);
@@ -1014,6 +1111,12 @@ export default {
     const dm = url.pathname.match(/^\/demo\/([a-z0-9]+)\/?$/);
     if (dm && temaOk(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 8), slug: 'demo-' + (LAYOUTS[dm[1]] || dm[1]), demo: true });
     if (url.pathname === '/demo' || url.pathname === '/demo/') return Response.redirect(new URL('/#segmentos', url), 302);
+    const pa = url.pathname.match(/^\/a\/([a-z0-9-]+)(\/admin)?\/?$/);
+    if (pa) {
+      if (pa[2]) return env.ASSETS.fetch(new Request(new URL('/admin', url), request));
+      if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', pa[1]); if (n) { const ex = extrasDe(n); if (ex.suspenso) return new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body style="font-family:system-ui;display:grid;place-items:center;height:90vh;color:#555;text-align:center"><div><h2>App temporariamente indisponível</h2><p>Fale direto com o estabelecimento.</p></div>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } }); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor || 1, slug: n.slug, demo: false, base: '/a/' + n.slug }); } } catch (e) { } }
+      return new Response('Página não encontrada', { status: 404 });
+    }
     if (host.endsWith('.' + ROOT)) {
       const sub = host.slice(0, -(ROOT.length + 1));
       if (sub && !AGENCIA.includes(sub) && /^[a-z0-9-]+$/.test(sub)) {

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel da Agência · Clube Digital</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" type="image/png" href="/cd-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#05070d;--bg2:#0a1020;--card:#0e1628;--card2:#121c33;--line:#1c2a48;--line2:#27385e;--txt:#e9eefb;--mut:#8b97b3;--gold:#14c3b4;--gold2:#5ee8dc;--blue:#1e6bff;--red:#ff5a6a;--ok:#2fd28a;--warn:#ffb547}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,rgba(30,107,255,.16),transparent),var(--bg);color:var(--txt);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;font-size:14px;transition:filter .2s,transform .2s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:scale(.98)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#05221f}
+.btn-ghost{background:var(--card2);border:1px solid var(--line2)}
+.btn-red{background:rgba(255,90,106,.12);color:var(--red);border:1px solid rgba(255,90,106,.3)}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+input,select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:15px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.hint{font-size:12px;color:var(--mut);margin-top:6px}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:34px 28px;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.lbox img{height:40px;display:block;margin:0 auto 6px}
+.lbox h1{font-size:18px;text-align:center;color:var(--mut);font-weight:600;margin-bottom:18px}
+.lbox .btn{width:100%;margin-top:20px}
+.err{color:var(--red);font-size:13px;margin-top:12px;min-height:18px;text-align:center}
+/* topo */
+header{position:sticky;top:0;z-index:20;background:rgba(5,7,13,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;height:66px}
+header img{height:30px}
+header .tag{font-size:11px;font-weight:700;color:var(--gold2);background:rgba(20,195,180,.12);padding:4px 9px;border-radius:99px;letter-spacing:.04em}
+header .sp{flex:1}
+header .who{font-size:13px;color:var(--mut)}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.kpi small{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:12px;font-weight:600}
+.kpi b{display:block;font-size:30px;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+.kpi.hl{background:linear-gradient(135deg,rgba(20,195,180,.16),rgba(30,107,255,.12));border-color:rgba(20,195,180,.35)}
+.kpi.hl b{color:var(--gold2)}
+/* barra */
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.bar h2{font-size:20px;font-weight:800;margin-right:auto}
+.bar input{max-width:260px}.bar select{max-width:170px}
+/* lista */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding-bottom:60px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;gap:14px;transition:border-color .2s,transform .2s}
+.cl:hover{border-color:var(--line2);transform:translateY(-2px)}
+.cl.off{opacity:.55}
+.cl .th{width:74px;height:150px;border-radius:14px;overflow:hidden;flex:none;border:3px solid #1b2640;background:#000}
+.cl .th img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cl .bd{flex:1;min-width:0;display:flex;flex-direction:column}
+.cl h3{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl .sl{font-size:12px;color:var(--gold2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line2);color:var(--mut)}
+.pill.p-premium{color:#ffd27a;border-color:rgba(255,210,122,.4)}.pill.p-profissional{color:var(--gold2);border-color:rgba(94,232,220,.35)}
+.pill.st-on{color:var(--ok);border-color:rgba(47,210,138,.35)}.pill.st-off{color:var(--red);border-color:rgba(255,90,106,.35)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.stats div{background:var(--bg2);border-radius:10px;padding:7px 8px}
+.stats b{display:block;font-size:15px}.stats span{font-size:10px;color:var(--mut)}
+.acts{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:60px 20px;border:1px dashed var(--line2);border-radius:20px}
+/* modal */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(2,4,10,.7);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.md{width:100%;max-width:760px;max-height:94vh;overflow:auto;background:var(--card);border:1px solid var(--line2);border-radius:24px 24px 0 0;padding:22px 22px 26px;animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mh h3{font-size:20px;font-weight:800;flex:1}
+.x{width:38px;height:38px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.steps{display:flex;gap:6px;margin:10px 0 6px}
+.steps i{flex:1;height:4px;border-radius:9px;background:var(--line2)}.steps i.on{background:var(--gold)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.slugbox{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.slugbox span{padding:0 0 0 14px;color:var(--mut);font-size:14px;white-space:nowrap}
+.slugbox input{border:0;background:none;padding-left:2px}
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.mo{background:var(--bg2);border:2px solid transparent;border-radius:16px;padding:6px;text-align:left;transition:border-color .2s}
+.mo.on{border-color:var(--gold)}
+.mo img{width:100%;aspect-ratio:390/800;object-fit:cover;border-radius:10px;display:block}
+.mo small{display:block;font-size:10px;color:var(--gold2);font-weight:700;margin:6px 2px 0;text-transform:uppercase;letter-spacing:.04em}
+.mo b{display:block;font-size:13px;margin:0 2px 2px}
+.cores{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.cor{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.2)}
+.cor.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #fff}
+.prev{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start;margin-top:14px}
+.prev img{width:150px;border-radius:18px;border:4px solid #1b2640}
+.mf{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.cred{background:var(--bg2);border:1px solid rgba(20,195,180,.4);border-radius:16px;padding:16px;margin-top:14px;font-size:14px;line-height:1.7}
+.cred b{color:var(--gold2)}
+.cred code{font-family:ui-monospace,monospace;background:var(--card2);padding:2px 7px;border-radius:6px;font-size:14px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg2);border-radius:12px;padding:12px 14px;margin-top:14px}
+.tg{width:46px;height:26px;border-radius:99px;background:var(--line2);position:relative;transition:background .2s}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg.on{background:var(--red)}.tg.on:after{transform:translateX(20px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--card2);border:1px solid var(--line2);padding:12px 18px;border-radius:12px;font-size:14px;z-index:90;transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}.toast.err{border-color:var(--red);color:var(--red)}
+@media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:24px}.g2{grid-template-columns:1fr}.bar input,.bar select{max-width:none;flex:1}.prev{grid-template-columns:100px 1fr}.prev img{width:100px}header .who{display:none}}
+@media(min-width:861px){.ov{align-items:center}.md{border-radius:24px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+const MODELOS=[
+ {k:'estetica',g:'Estética',n:'Clássico',c:[['Nude rosé','#c4917f'],['Branco e dourado','#b08d57'],['Lilás','#8e6bb0'],['Verde sálvia','#6f8b72']]},
+ {k:'estetica2',g:'Estética',n:'Jasmim',c:[['Oliva e dourado','#4a5340'],['Rosé e nude','#8c4a5a'],['Petróleo e areia','#24505a'],['Café e caramelo','#5b4234']]},
+ {k:'dentista',g:'Dentista',n:'Clínico',c:[['Azul-claro','#2f80ed'],['Verde-água','#14a38b'],['Azul-marinho','#1d3a7a'],['Cinza e turquesa','#0fa3b1']]},
+ {k:'dentista2',g:'Dentista',n:'Pró',c:[['Azul royal','#1340d6'],['Verde-água','#0d8f88']]},
+ {k:'dentista3',g:'Dentista',n:'Delicato',c:[['Rosé e menta','#d14d7a'],['Lilás e rosa','#8b5cf6']]},
+ {k:'barbearia',g:'Barbearia',n:'Navalha',c:[['Verde-petróleo','#12695f'],['Dourado','#c8a15a'],['Vermelho clássico','#b3261e'],['Cobre','#c0703f']]},
+ {k:'pet',g:'Pet shop',n:'Clássico',c:[['Laranja','#ff7a1a'],['Azul-céu','#2b8ef0'],['Roxo e amarelo','#7b4dff'],['Verde-limão','#45a81c']]},
+ {k:'pet2',g:'Pet shop',n:'Bolhas',c:[['Roxo e laranja','#7a16d6'],['Azul e amarelo','#1660e0'],['Rosa e turquesa','#e3287f'],['Verde e coral','#13955a']]},
+ {k:'manicure',g:'Manicure',n:'Pêssego',c:[['Pêssego e coral','#ef6a55'],['Nude e vinho','#8e2f45'],['Rosa e pink','#e23e86'],['Lavanda e lilás','#7b5bc4']]},
+ {k:'psicologo',g:'Psicologia',n:'Acolhimento',c:[['Verde suave','#5e7d6b'],['Azul-lavanda','#6e72a8'],['Bege e terracota','#b8664a'],['Cinza-azulado','#557385'],['Rosa antigo','#a9607a'],['Azul-petróleo','#2f6f73']]},
+ {k:'tatuador',g:'Tatuagem',n:'Black',c:[['Vinho','#9b1f52'],['Vermelho','#cf2e2e'],['Dourado','#c9a45c'],['Branco','#e9e6e0']]}
+];
+const PLANOS={start:['Start',4990],essencial:['Essencial',6990],profissional:['Profissional',9990],premium:['Premium',11990]};
+const ICON={plus:'<path d="M12 5v14M5 12h14"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',app:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 20V9"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.5 2.6 3.5 6"/>',money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',star:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z"/>',wa:'<path d="M20 12a8 8 0 0 1-11.8 7l-4.2 1 1.1-4A8 8 0 1 1 20 12Z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .8c-1-.4-1.9-1.3-2.3-2.3l.8-1-1-2Z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>'};
+const IC=k=>`<svg class="ico" viewBox="0 0 24 24">${ICON[k]||''}</svg>`;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ORIG=location.origin.includes('localhost')?location.origin:'https://seuapp.net';
+const appUrl=s=>`${ORIG}/a/${s}`,admUrl=s=>`${ORIG}/a/${s}/admin`;
+const thumb=t=>t&&t.seg?`/mdl-${t.seg}-${t.cor||1}.webp?v=3`:'/mdl-estetica-1.webp?v=3';
+const mdl=k=>MODELOS.find(m=>m.k===k)||MODELOS[0];
+function toast(t,err){const e=$('#toast');e.textContent=t;e.className='toast on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2800)}
+async function api(p,o={}){const r=await fetch(p,{method:o.method||'GET',headers:{'content-type':'application/json','x-cd':'1'},body:o.body?JSON.stringify(o.body):undefined,credentials:'same-origin'});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Erro');e.status=r.status;throw e}return d}
+let D=null,Q='',FP='';
+function login(msg){
+  $('#app').innerHTML=`<div class="login"><form class="lbox" id="lf"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital"><h1>Painel da agência</h1>
+  <label>E-mail</label><input name="email" type="email" autocomplete="username" required value="agencia@seuapp.net">
+  <label>Senha</label><input name="senha" type="password" autocomplete="current-password" required>
+  <button class="btn btn-gold">Entrar</button><p class="err">${esc(msg||'')}</p></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/agencia/login',{method:'POST',body:{email:f.get('email'),senha:f.get('senha')}});carregar()}catch(er){$('.err').textContent=er.message}};
+}
+async function carregar(){try{D=await api('/api/agencia/negocios');render()}catch(e){if(e.status===401)login();else toast(e.message,1)}}
+function render(){
+  const R=D.resumo;
+  $('#app').innerHTML=`<header><div class="wrap"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital"><span class="tag">AGÊNCIA</span><span class="sp"></span><span class="who">${esc(D.usuario.email)}</span><button class="btn btn-ghost btn-sm" id="sair">${IC('out')} Sair</button></div></header>
+  <main class="wrap">
+  <section class="kpis">
+    <div class="kpi"><small>${IC('users')} Clientes ativos</small><b>${R.clientes}</b><i>${D.negocios.length-R.clientes?`${D.negocios.length-R.clientes} suspenso(s)`:'todos em dia'}</i></div>
+    <div class="kpi hl"><small>${IC('money')} Receita mensal</small><b>${brl(R.mrr)}</b><i>soma das mensalidades</i></div>
+    <div class="kpi"><small>${IC('cal')} Agendamentos (30 dias)</small><b>${R.ag30}</b><i>em todos os apps</i></div>
+    <div class="kpi"><small>${IC('star')} Novos no mês</small><b>${R.novos}</b><i>clientes criados</i></div>
+  </section>
+  <div class="bar"><h2>Clientes</h2><input id="q" placeholder="Buscar cliente…" value="${esc(Q)}"><select id="fp"><option value="">Todos os planos</option>${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${FP===k?'selected':''}>${v[0]}</option>`).join('')}</select><button class="btn btn-gold" id="novo">${IC('plus')} Novo cliente</button></div>
+  <div class="list" id="list"></div></main>`;
+  $('#sair').onclick=async()=>{await api('/api/agencia/logout',{method:'POST'}).catch(()=>{});login()};
+  $('#novo').onclick=()=>novo();
+  $('#q').oninput=e=>{Q=e.target.value;lista()};$('#fp').onchange=e=>{FP=e.target.value;lista()};
+  lista();
+}
+function lista(){
+  const q=Q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const l=D.negocios.filter(n=>(!FP||n.plano===FP)&&(!q||(n.nome+' '+n.slug+' '+(n.cidade||'')+' '+(n.email||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+  $('#list').innerHTML=l.length?l.map(n=>{const m=n.tema?mdl(n.tema.seg):null,p=PLANOS[n.plano]||[n.plano,0];return `<div class="cl ${n.suspenso?'off':''}"><div class="th"><img src="${n.propria?'/abarbearia-512.png':thumb(n.tema)}" alt="" loading="lazy"></div><div class="bd">
+    <h3>${esc(n.nome)}</h3><a class="sl" href="${n.propria?'https://abarbearia.seuapp.net':appUrl(n.slug)}" target="_blank" rel="noopener">${n.propria?'abarbearia.seuapp.net':'seuapp.net/a/'+esc(n.slug)}</a>
+    <div class="pills"><span class="pill p-${n.plano}">${esc(p[0])} · ${brl(n.preco)}</span>${m?`<span class="pill">${esc(m.g)} · ${esc(m.n)}</span>`:n.propria?'<span class="pill">App exclusivo</span>':''}<span class="pill ${n.suspenso?'st-off':'st-on'}">${n.suspenso?'Suspenso':'Ativo'}</span></div>
+    <div class="stats"><div><b>${n.ag_30}</b><span>agend. 30d</span></div><div><b>${n.ag_futuros}</b><span>agendados</span></div><div><b>${n.clientes}</b><span>clientes</span></div></div>
+    <div class="acts"><a class="btn btn-ghost btn-sm" href="${n.propria?'https://abarbearia.seuapp.net':appUrl(n.slug)}" target="_blank" rel="noopener">${IC('app')} App</a><a class="btn btn-ghost btn-sm" href="${n.propria?'https://abarbearia.seuapp.net/admin':admUrl(n.slug)}" target="_blank" rel="noopener">${IC('panel')} Painel</a><button class="btn btn-gold btn-sm" data-g="${n.id}">${IC('gear')} Gerenciar</button></div>
+  </div></div>`}).join(''):`<div class="empty">${D.negocios.length?'Nenhum cliente encontrado nessa busca.':'Nenhum cliente ainda. Clique em <b>Novo cliente</b> para criar o primeiro app.'}</div>`;
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gerenciar(+b.dataset.g));
+}
+function modal(html){let o=$('#ov');if(!o){o=document.createElement('div');o.id='ov';o.className='ov';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o)fechar()})}o.innerHTML=`<div class="md">${html}</div>`;o.classList.add('on');document.body.style.overflow='hidden';return o}
+function fechar(){const o=$('#ov');if(o){o.classList.remove('on');o.innerHTML=''}document.body.style.overflow=''}
+const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'e').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+function modelosHTML(sel){return `<div class="models">${MODELOS.map(m=>`<button type="button" class="mo ${sel.seg===m.k?'on':''}" data-m="${m.k}"><img src="/mdl-${m.k}-${sel.seg===m.k?sel.cor:1}.webp?v=3" alt="" loading="lazy"><small>${esc(m.g)}</small><b>${esc(m.n)}</b></button>`).join('')}</div>
+  <label>Cor</label><div class="cores">${mdl(sel.seg).c.map((c,i)=>`<button type="button" class="cor ${sel.cor===i+1?'on':''}" style="--c:${c[1]}" data-c="${i+1}" title="${esc(c[0])}"></button>`).join('')}<span class="hint" style="align-self:center">${esc(mdl(sel.seg).c[sel.cor-1]?.[0]||'')}</span></div>`}
+function ligaModelos(box,sel,redraw){box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sel.seg=b.dataset.m;sel.cor=1;redraw()});box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{sel.cor=+b.dataset.c;redraw()})}
+function msgAcesso(nome,slug,email,senha,dono){return `Olá${dono?' '+dono.split(' ')[0]:''}! 🎉 O app da ${nome} está no ar.\n\n📱 App para seus clientes agendarem:\n${appUrl(slug)}\n\n🛠️ Seu painel:\n${admUrl(slug)}\nLogin: ${email}\nSenha provisória: ${senha}\n\nNo primeiro acesso, troque a senha em Sistema › Segurança. Qualquer dúvida, é só chamar! — Clube Digital`}
+function credHTML(n,ac,dono,tit){const msg=msgAcesso(n.nome,n.slug,ac.email,ac.senha,dono);const wa=(n.whatsapp||'').replace(/\D/g,'');return `<div class="cred">✅ <b>${esc(n.nome)}</b> ${tit||'pronto!'}<br>App: <a href="${appUrl(n.slug)}" target="_blank" rel="noopener"><code>${esc(appUrl(n.slug).replace('https://',''))}</code></a><br>Painel: <code>${esc(admUrl(n.slug).replace('https://',''))}</code><br>Login: <code>${esc(ac.email)}</code><br>Senha provisória: <code>${esc(ac.senha)}</code><p class="hint">Guarde essa senha agora: por segurança ela não aparece de novo (dá para gerar outra em Gerenciar).</p></div>
+  <div class="mf"><button class="btn btn-ghost" id="cp">${IC('copy')} Copiar mensagem</button>${wa?`<a class="btn btn-gold" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${IC('wa')} Enviar no WhatsApp</a>`:''}</div>`}
+function ligaCred(n,ac,dono){const b=$('#cp');if(b)b.onclick=()=>{navigator.clipboard.writeText(msgAcesso(n.nome,n.slug,ac.email,ac.senha,dono)).then(()=>toast('Mensagem copiada'))}}
+function novo(){
+  const F={nome:'',slug:'',tipo:'',cidade:'',endereco:'',whatsapp:'',dono:'',cargo:'',email:'',plano:'profissional'},sel={seg:'barbearia',cor:1};let passo=1,slugManual=false;
+  const draw=()=>{
+    const o=modal(`<div class="mh"><h3>Novo cliente</h3><button class="x" id="fx">${IC('x')}</button></div><div class="steps"><i class="on"></i><i class="${passo>1?'on':''}"></i><i class="${passo>2?'on':''}"></i></div>
+    ${passo===1?`<form id="f1"><div class="g2"><div><label>Nome do negócio *</label><input name="nome" required value="${esc(F.nome)}" placeholder="Ex.: Studio Bella"></div>
+      <div><label>Endereço do app *</label><div class="slugbox"><span>seuapp.net/a/</span><input name="slug" required value="${esc(F.slug)}" placeholder="studio-bella"></div></div>
+      <div><label>Tipo do negócio</label><input name="tipo" value="${esc(F.tipo)}" placeholder="Ex.: Clínica de estética"></div>
+      <div><label>Cidade</label><input name="cidade" value="${esc(F.cidade)}" placeholder="Ex.: Goiânia · GO"></div>
+      <div><label>Endereço</label><input name="endereco" value="${esc(F.endereco)}" placeholder="Rua, número - Bairro"></div>
+      <div><label>WhatsApp do negócio</label><input name="whatsapp" inputmode="tel" value="${esc(F.whatsapp)}" placeholder="(62) 99999-9999"></div>
+      <div><label>Nome do dono / profissional *</label><input name="dono" required value="${esc(F.dono)}" placeholder="Ex.: Ana Souza"></div>
+      <div><label>Cargo</label><input name="cargo" value="${esc(F.cargo)}" placeholder="Ex.: Esteticista"></div>
+      <div><label>E-mail de login do cliente *</label><input name="email" type="email" required value="${esc(F.email)}" placeholder="cliente@email.com"></div>
+      <div><label>Plano</label><select name="plano">${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${F.plano===k?'selected':''}>${v[0]} · ${brl(v[1])}/mês</option>`).join('')}</select></div></div>
+      <div class="mf"><button class="btn btn-gold">Escolher modelo →</button></div></form>`
+    :passo===2?`<p class="hint">Escolha o visual do app de ${esc(F.nome)}. Dá para trocar depois.</p><div id="mbox">${modelosHTML(sel)}</div><div class="mf"><button class="btn btn-ghost" id="vt">← Voltar</button><button class="btn btn-gold" id="av">Revisar →</button></div>`
+    :`<div class="prev"><img src="/mdl-${sel.seg}-${sel.cor}.webp?v=3" alt=""><div><h3 style="font-size:18px">${esc(F.nome)}</h3><p class="hint" style="font-size:14px;margin-top:8px;line-height:1.8">Endereço: <b>seuapp.net/a/${esc(F.slug)}</b><br>Modelo: <b>${esc(mdl(sel.seg).g)} · ${esc(mdl(sel.seg).n)}</b> (${esc(mdl(sel.seg).c[sel.cor-1][0])})<br>Plano: <b>${PLANOS[F.plano][0]} · ${brl(PLANOS[F.plano][1])}/mês</b><br>Login: <b>${esc(F.email)}</b><br>Os serviços de exemplo do modelo já entram cadastrados (o cliente edita no painel).</p></div></div>
+      <div id="res"></div><div class="mf" id="mfb"><button class="btn btn-ghost" id="vt">← Voltar</button><button class="btn btn-gold" id="cr">${IC('plus')} Criar app</button></div>`}`);
+    $('#fx').onclick=fechar;
+    if(passo===1){const f=$('#f1');f.nome.oninput=e=>{if(!slugManual)f.slug.value=slugify(e.target.value)};f.slug.oninput=e=>{slugManual=true;e.target.value=slugify(e.target.value)};
+      f.onsubmit=e=>{e.preventDefault();Object.assign(F,Object.fromEntries(new FormData(f)));F.slug=slugify(F.slug);if(F.slug.length<3)return toast('Endereço muito curto',1);passo=2;draw()}}
+    if(passo===2){const rd=()=>{$('#mbox').innerHTML=modelosHTML(sel);ligaModelos($('#mbox'),sel,rd)};ligaModelos($('#mbox'),sel,rd);$('#vt').onclick=()=>{passo=1;draw()};$('#av').onclick=()=>{passo=3;draw()}}
+    if(passo===3){$('#vt').onclick=()=>{passo=2;draw()};$('#cr').onclick=async e=>{e.target.disabled=true;try{const r=await api('/api/agencia/negocios',{method:'POST',body:{...F,seg:sel.seg,cor:sel.cor}});D.negocios.unshift(r.negocio);$('#mfb').remove();$('#res').innerHTML=credHTML(r.negocio,r.acesso,F.dono);ligaCred(r.negocio,r.acesso,F.dono);carregarSilencioso()}catch(er){e.target.disabled=false;toast(er.message,1)}}}
+  };draw();
+}
+async function carregarSilencioso(){try{D=await api('/api/agencia/negocios');if(!$('#ov')||!$('#ov').classList.contains('on'))render();else{const k=$('.kpis');if(k){const o=$('#ov');render();document.body.appendChild(o);o.classList.add('on');document.body.style.overflow='hidden'}}}catch(e){}}
+function gerenciar(id){
+  const n=D.negocios.find(x=>x.id===id);if(!n)return;const sel={seg:n.tema?n.tema.seg:'',cor:n.tema?n.tema.cor||1:1};let susp=n.suspenso;
+  const o=modal(`<div class="mh"><h3>${esc(n.nome)}</h3><button class="x" id="fx">${IC('x')}</button></div><p class="hint">${n.propria?'abarbearia.seuapp.net (app exclusivo)':'seuapp.net/a/'+esc(n.slug)} · cliente desde ${esc((n.criado_em||'').slice(0,10).split('-').reverse().join('/'))}${n.email?' · login '+esc(n.email):''}</p>
+   <div class="g2"><div><label>Nome</label><input id="gn" value="${esc(n.nome)}"></div><div><label>Plano</label><select id="gp">${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${n.plano===k?'selected':''}>${v[0]} · ${brl(v[1])}/mês</option>`).join('')}</select></div>
+   <div><label>WhatsApp</label><input id="gw" value="${esc(n.whatsapp||'')}"></div><div><label>Cidade</label><input id="gc" value="${esc(n.cidade||'')}"></div></div>
+   ${n.propria?'':`<label>Modelo e cor</label><div id="mbox">${modelosHTML(sel)}</div>`}
+   <div class="sw"><div><b style="font-size:14px">Suspender app</b><p class="hint" style="margin:2px 0 0">O app sai do ar para os clientes (o painel continua acessível).</p></div><button class="tg ${susp?'on':''}" id="tg" aria-label="Suspender"></button></div>
+   <div id="res"></div>
+   <div class="mf"><button class="btn btn-red" id="rs">${IC('key')} Nova senha</button><span style="flex:1"></span><button class="btn btn-ghost" id="cn">Cancelar</button><button class="btn btn-gold" id="sv">Salvar</button></div>`);
+  $('#fx').onclick=$('#cn').onclick=fechar;
+  if(!n.propria){const rd=()=>{$('#mbox').innerHTML=modelosHTML(sel);ligaModelos($('#mbox'),sel,rd)};ligaModelos($('#mbox'),sel,rd)}
+  $('#tg').onclick=e=>{susp=!susp;e.target.classList.toggle('on',susp)};
+  $('#sv').onclick=async()=>{try{const b={nome:$('#gn').value,plano:$('#gp').value,whatsapp:$('#gw').value,cidade:$('#gc').value,suspenso:susp};if(!n.propria&&sel.seg){b.seg=sel.seg;b.cor=sel.cor}const r=await api('/api/agencia/negocios/'+id,{method:'PUT',body:b});Object.assign(n,r.negocio);fechar();toast('Salvo');carregar()}catch(e){toast(e.message,1)}};
+  $('#rs').onclick=async e=>{if(!confirmarSenha(e.target))return;try{const r=await api('/api/agencia/negocios/'+id+'/senha',{method:'POST'});$('#res').innerHTML=credHTML(n,r.acesso,'','· nova senha gerada');ligaCred(n,r.acesso,'')}catch(er){toast(er.message,1)}};
+}
+function confirmarSenha(b){if(b.dataset.ok)return true;b.dataset.ok=1;b.innerHTML=IC('key')+' Confirmar: gerar nova senha?';setTimeout(()=>{delete b.dataset.ok;b.innerHTML=IC('key')+' Nova senha'},4000);return false}
+carregar();
+</script>
+</body>
+</html>

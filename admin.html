@@ -278,8 +278,11 @@ function toast(t,err){const el=$('#toast');el.textContent=t;el.className='toast 
 
 /* slug do negócio: subdomínio ou ?n= */
 const host=location.hostname,ROOT='seuapp.net';
-let SLUG=host.endsWith('.'+ROOT)?host.slice(0,-(ROOT.length+1)):(new URLSearchParams(location.search).get('n')||'abarbearia');
-const apiUrl=p=>host.endsWith('.'+ROOT)?p:p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG);
+const SUBH=host.endsWith('.'+ROOT)&&!['www','agenciapublique','clubedigital'].includes(host.slice(0,-(ROOT.length+1)));
+const PATHSLUG=(location.pathname.match(/^\/a\/([a-z0-9-]+)/)||[])[1];
+let SLUG=SUBH?host.slice(0,-(ROOT.length+1)):(PATHSLUG||new URLSearchParams(location.search).get('n')||'abarbearia');
+if(!SUBH){const ml=document.querySelector('link[rel=manifest]');if(ml)ml.href='/admin.webmanifest?n='+encodeURIComponent(SLUG)}
+const apiUrl=p=>SUBH?p:p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG);
 async function api(path,opt={}){
   const r=await fetch(apiUrl(path),{method:opt.method||'GET',headers:{'content-type':'application/json','x-cd':'1'},body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin'});
   let d={};try{d=await r.json()}catch(e){}
@@ -421,7 +424,7 @@ async function getSv(){if(!S.sv)S.sv=(await api('/api/admin/servicos')).servicos
 async function getProd(){if(nivel()<2)return[];if(!S.prod)S.prod=(await api('/api/admin/produtos')).itens;return S.prod}
 async function getCli(){if(!S.cli)S.cli=(await api('/api/admin/clientes')).clientes;return S.cli}
 async function salvarExtras(parcial){await api('/api/admin/negocio',{method:'PUT',body:{extras:{...S.neg.extras,...parcial}}});Object.assign(S.neg.extras,parcial)}
-const appLink=()=>location.hostname.endsWith('.'+ROOT)?'https://'+location.hostname:location.origin+'/'+SLUG;
+const appLink=()=>SUBH?'https://'+location.hostname:location.origin+'/a/'+SLUG;
 /* ------------------ AGENDA ------------------ */
 /* arrastar com o mouse (no PC) e rolar com a rodinha */
 function dragScroll(c){if(!c||c._drag)return;c._drag=1;let x0=0,s0=0,down=false,moved=false;
