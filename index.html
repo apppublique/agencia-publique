@@ -92,23 +92,27 @@ footer .wrap{display:flex;justify-content:space-between}
 .cap{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;background:rgba(5,7,13,.85);border:1px solid rgba(20,195,180,.5);color:var(--gold2);font-size:12px;font-weight:600;padding:6px 12px;border-radius:99px;backdrop-filter:blur(6px)}
 .feito{position:absolute;right:0;top:-6px;font-size:12px;color:var(--mut);letter-spacing:.3px}
 .feito b{color:var(--gold2)}
-.mascote{position:absolute;z-index:4;left:-120px;bottom:-40px;height:500px;width:auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(30,107,255,.25));animation:flt 5s ease-in-out infinite;pointer-events:none}
+.mascote{position:absolute;z-index:4;left:192px;bottom:36px;height:260px;width:auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(30,107,255,.25));animation:flt 5s ease-in-out infinite;pointer-events:none}
+.htxt{text-align:left}
+.mhero{float:right;height:270px;width:auto;margin:-6px -10px 6px 14px;shape-outside:inset(0 0 0 30px);filter:drop-shadow(0 20px 26px rgba(0,0,0,.55)) drop-shadow(0 0 34px rgba(30,107,255,.28));animation:flt 5s ease-in-out infinite;animation-delay:-2.5s}
+.htxt .cta,.htxt .stats{clear:both}
 @keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@media(prefers-reduced-motion:reduce){.mascote{animation:none}}
+@media(prefers-reduced-motion:reduce){.mascote,.mhero{animation:none}}
 @media(max-width:700px){
  .wrap{padding:0 20px}
  nav{padding:20px 0}
  .menu,.navbtn-l{display:none}.navbtn-s{display:inline-block;padding:12px 18px;font-size:15px}
  .logo img{height:38px}.mark{width:36px;height:36px}
  .hero{padding:24px 0 30px}
- .mascote{left:-40px;bottom:-60px;height:560px}
+ .mascote{left:192px;bottom:44px;height:270px}
+ .mhero{height:215px;margin:0 -12px 4px 4px}
  .feito{right:auto;left:50%;transform:translateX(-50%);top:-30px;font-size:19px;white-space:nowrap}
  .cap{font-size:18px;bottom:-26px}
- .hgrid{grid-template-columns:minmax(0,1fr);text-align:center;gap:10px}
+ .hgrid{grid-template-columns:minmax(0,1fr);text-align:left;gap:10px}
  .tag{font-size:15px}
  .slogan{font-size:26px;margin:-4px 0 20px}
  h1{font-size:38px;line-height:1.08;margin:20px 0}
- .lead{font-size:20px;margin:0 auto;line-height:1.55}
+ .lead{font-size:20px;margin:0;line-height:1.55}
  .cta{flex-direction:column;margin-top:28px}.cta .btn{font-size:19px;padding:20px;text-align:center}
  .stats{justify-content:space-between;gap:10px;margin-top:34px}
  .stats div{font-size:13px;flex:1}.stats div b{font-size:28px}
@@ -138,15 +142,16 @@ footer .wrap{display:flex;justify-content:space-between}
 <a class="btn btn-gold navbtn-l" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20um%20app%20de%20agendamento%20para%20o%20meu%20neg%C3%B3cio.">Quero meu app</a><a class="btn btn-gold navbtn-s" href="#planos">Ver planos</a></nav></div>
 
 <div class="hero" id="inicio"><div class="wrap hgrid">
-<div>
+<div class="htxt">
 <div class="tag">★ Apps de agendamento sob medida</div>
 <h1>Transformamos <em>ideias</em> em aplicativos que <b>conectam pessoas</b>.</h1>
+<img class="mhero" src="/mascote.webp?v=2" alt="Mascote do Clube Digital mostrando um aplicativo" width="654" height="1000" fetchpriority="high">
 <p class="slogan">Sua agenda cheia sempre!</p>
 <p class="lead">Criamos o aplicativo da sua clínica, consultório ou barbearia com agendamento online 24h, lembretes no WhatsApp e a sua marca. Sem taxa de adesão, mensalidade fixa.</p>
 <div class="cta"><a class="btn btn-gold" href="#planos">Ver planos a partir de R$ 49,90</a><a class="btn btn-ghost" href="https://wa.me/5564984283032?text=Ol%C3%A1%21%20Quero%20ver%20uma%20demonstra%C3%A7%C3%A3o%20do%20app%20de%20agendamento.">▶ Pedir demonstração</a></div>
 <div class="stats"><div><b>24h</b>agendamento online</div><div><b>WhatsApp</b>lembretes automáticos</div><div><b>7 dias</b>para seu app no ar</div></div>
 </div>
-<div class="phones"><img class="mascote" src="/mascote.webp?v=2" alt="Mascote do Clube Digital apresentando um aplicativo" width="654" height="1000" fetchpriority="high"><span class="feito">Projetos reais feitos pelo <b>Clube Digital</b></span>
+<div class="phones"><img class="mascote" src="/mascote.webp?v=2" alt="" aria-hidden="true" width="654" height="1000" loading="lazy"><span class="feito">Projetos reais feitos pelo <b>Clube Digital</b></span>
 <div class="phone p1"><div class="scr img"><img class="shot" src="/rangobrabo.webp" width="392" height="742" alt="Tela inicial do app Rango Brabo, feito pelo Clube Digital" loading="eager"></div><span class="cap">Rango Brabo · delivery</span></div>
 <div class="phone p2"><div class="scr img"><img class="shot" src="/yorrane.webp" width="429" height="813" alt="Tela inicial do app da Yorrane Bueno Makeup, feito pelo Clube Digital" loading="eager"></div><span class="cap">Yorrane Bueno · makeup</span></div>
 </div></div></div>
