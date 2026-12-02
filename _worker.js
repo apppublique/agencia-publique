@@ -3,6 +3,7 @@
 // <cliente>.seuapp.net -> app de agendamento ; /admin -> painel do dono ; /api/cron -> lembretes automáticos
 const ROOT = 'seuapp.net';
 const AGENCIA = ['www', 'agenciapublique', 'clubedigital'];
+const APPS_PROPRIOS = ['abarbearia']; // clientes com app exclusivo (arquivo próprio)
 const SESS_DAYS = 30;
 const PLANO_NIVEL = { start: 1, essencial: 2, profissional: 3, premium: 4 };
 const LIMITE_PROS = { 1: 1, 2: 3, 3: 8, 4: 999 };
@@ -1102,6 +1103,7 @@ async function segmento(env, negId, tipo, q) {
 }
 
 /* ================================================================== */
+const paginaAviso = (t, d, st) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><body style="margin:0;font-family:system-ui,sans-serif;background:#f6f7fb;color:#333;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px"><div><h2 style="margin:0 0 8px">${t}</h2><p style="color:#777">${d}</p><p style="margin-top:28px;font-size:13px;color:#aaa">Agendamento online por <a href="https://seuapp.net" style="color:#14c3b4">Clube Digital</a></p></div>`, { status: st, headers: { 'content-type': 'text/html; charset=utf-8' } });
 async function appGenerico(env, request, tema) {
   const res = await env.ASSETS.fetch(new Request(new URL('/app', request.url), { headers: request.headers }));
   if (!res.ok) return res;
@@ -1131,8 +1133,9 @@ export default {
       if (sub && !AGENCIA.includes(sub) && /^[a-z0-9-]+$/.test(sub)) {
         if (url.pathname === '/admin' || url.pathname === '/admin/') return env.ASSETS.fetch(new Request(new URL('/admin', url), request));
         if (url.pathname === '/' || url.pathname === '') {
-          const res = await env.ASSETS.fetch(new Request(new URL('/' + sub, url), request)); if (res.ok) return res;
-          if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', sub); if (n) { const tm = extrasDe(n).tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor, slug: sub, demo: false }); } } catch (e) { } }
+          if (APPS_PROPRIOS.includes(sub)) { const res = await env.ASSETS.fetch(new Request(new URL('/' + sub, url), request)); if (res.ok) return res; }
+          if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', sub); if (n) { const ex = extrasDe(n); if (ex.suspenso) return paginaAviso('App temporariamente indisponível', 'Fale direto com o estabelecimento.', 503); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor, slug: sub, demo: sub.startsWith('demo-') }); } } catch (e) { } }
+          return paginaAviso('Endereço não encontrado', 'Confira se o nome do app está certo.', 404);
         }
       }
     }

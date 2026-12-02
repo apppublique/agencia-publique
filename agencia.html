@@ -135,7 +135,7 @@ const IC=k=>`<svg class="ico" viewBox="0 0 24 24">${ICON[k]||''}</svg>`;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const ORIG=location.origin.includes('localhost')?location.origin:'https://seuapp.net';
-const appUrl=s=>`${ORIG}/a/${s}`,admUrl=s=>`${ORIG}/a/${s}/admin`;
+const LOCAL=location.hostname==='localhost';const appUrl=s=>LOCAL?`${ORIG}/a/${s}`:`https://${s}.seuapp.net`,admUrl=s=>LOCAL?`${ORIG}/a/${s}/admin`:`https://${s}.seuapp.net/admin`;
 const thumb=t=>t&&t.seg?`/mdl-${t.seg}-${t.cor||1}.webp?v=3`:'/mdl-estetica-1.webp?v=3';
 const mdl=k=>MODELOS.find(m=>m.k===k)||MODELOS[0];
 function toast(t,err){const e=$('#toast');e.textContent=t;e.className='toast on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2800)}
@@ -171,10 +171,10 @@ function lista(){
   const q=Q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   const l=D.negocios.filter(n=>(!FP||n.plano===FP)&&(!q||(n.nome+' '+n.slug+' '+(n.cidade||'')+' '+(n.email||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
   $('#list').innerHTML=l.length?l.map(n=>{const m=n.tema?mdl(n.tema.seg):null,p=PLANOS[n.plano]||[n.plano,0];return `<div class="cl ${n.suspenso?'off':''}"><div class="th"><img src="${n.propria?'/abarbearia-512.png':thumb(n.tema)}" alt="" loading="lazy"></div><div class="bd">
-    <h3>${esc(n.nome)}</h3><a class="sl" href="${n.propria?'https://abarbearia.seuapp.net':appUrl(n.slug)}" target="_blank" rel="noopener">${n.propria?'abarbearia.seuapp.net':'seuapp.net/a/'+esc(n.slug)}</a>
+    <h3>${esc(n.nome)}</h3><a class="sl" href="${appUrl(n.slug)}" target="_blank" rel="noopener">${esc(n.slug)}.seuapp.net</a>
     <div class="pills"><span class="pill p-${n.plano}">${esc(p[0])} · ${brl(n.preco)}</span>${m?`<span class="pill">${esc(m.g)} · ${esc(m.n)}</span>`:n.propria?'<span class="pill">App exclusivo</span>':''}<span class="pill ${n.suspenso?'st-off':'st-on'}">${n.suspenso?'Suspenso':'Ativo'}</span></div>
     <div class="stats"><div><b>${n.ag_30}</b><span>agend. 30d</span></div><div><b>${n.ag_futuros}</b><span>agendados</span></div><div><b>${n.clientes}</b><span>clientes</span></div></div>
-    <div class="acts"><a class="btn btn-ghost btn-sm" href="${n.propria?'https://abarbearia.seuapp.net':appUrl(n.slug)}" target="_blank" rel="noopener">${IC('app')} App</a><a class="btn btn-ghost btn-sm" href="${n.propria?'https://abarbearia.seuapp.net/admin':admUrl(n.slug)}" target="_blank" rel="noopener">${IC('panel')} Painel</a><button class="btn btn-gold btn-sm" data-g="${n.id}">${IC('gear')} Gerenciar</button></div>
+    <div class="acts"><a class="btn btn-ghost btn-sm" href="${appUrl(n.slug)}" target="_blank" rel="noopener">${IC('app')} App</a><a class="btn btn-ghost btn-sm" href="${admUrl(n.slug)}" target="_blank" rel="noopener">${IC('panel')} Painel</a><button class="btn btn-gold btn-sm" data-g="${n.id}">${IC('gear')} Gerenciar</button></div>
   </div></div>`}).join(''):`<div class="empty">${D.negocios.length?'Nenhum cliente encontrado nessa busca.':'Nenhum cliente ainda. Clique em <b>Novo cliente</b> para criar o primeiro app.'}</div>`;
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>gerenciar(+b.dataset.g));
 }
@@ -193,7 +193,7 @@ function novo(){
   const draw=()=>{
     const o=modal(`<div class="mh"><h3>Novo cliente</h3><button class="x" id="fx">${IC('x')}</button></div><div class="steps"><i class="on"></i><i class="${passo>1?'on':''}"></i><i class="${passo>2?'on':''}"></i></div>
     ${passo===1?`<form id="f1"><div class="g2"><div><label>Nome do negócio *</label><input name="nome" required value="${esc(F.nome)}" placeholder="Ex.: Studio Bella"></div>
-      <div><label>Endereço do app *</label><div class="slugbox"><span>seuapp.net/a/</span><input name="slug" required value="${esc(F.slug)}" placeholder="studio-bella"></div></div>
+      <div><label>Endereço do app *</label><div class="slugbox"><input name="slug" required value="${esc(F.slug)}" placeholder="studiobella" style="text-align:right;padding-right:2px"><span style="padding:0 14px 0 0">.seuapp.net</span></div></div>
       <div><label>Tipo do negócio</label><input name="tipo" value="${esc(F.tipo)}" placeholder="Ex.: Clínica de estética"></div>
       <div><label>Cidade</label><input name="cidade" value="${esc(F.cidade)}" placeholder="Ex.: Goiânia · GO"></div>
       <div><label>Endereço</label><input name="endereco" value="${esc(F.endereco)}" placeholder="Rua, número - Bairro"></div>
@@ -204,7 +204,7 @@ function novo(){
       <div><label>Plano</label><select name="plano">${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${F.plano===k?'selected':''}>${v[0]} · ${brl(v[1])}/mês</option>`).join('')}</select></div></div>
       <div class="mf"><button class="btn btn-gold">Escolher modelo →</button></div></form>`
     :passo===2?`<p class="hint">Escolha o visual do app de ${esc(F.nome)}. Dá para trocar depois.</p><div id="mbox">${modelosHTML(sel)}</div><div class="mf"><button class="btn btn-ghost" id="vt">← Voltar</button><button class="btn btn-gold" id="av">Revisar →</button></div>`
-    :`<div class="prev"><img src="/mdl-${sel.seg}-${sel.cor}.webp?v=3" alt=""><div><h3 style="font-size:18px">${esc(F.nome)}</h3><p class="hint" style="font-size:14px;margin-top:8px;line-height:1.8">Endereço: <b>seuapp.net/a/${esc(F.slug)}</b><br>Modelo: <b>${esc(mdl(sel.seg).g)} · ${esc(mdl(sel.seg).n)}</b> (${esc(mdl(sel.seg).c[sel.cor-1][0])})<br>Plano: <b>${PLANOS[F.plano][0]} · ${brl(PLANOS[F.plano][1])}/mês</b><br>Login: <b>${esc(F.email)}</b><br>Os serviços de exemplo do modelo já entram cadastrados (o cliente edita no painel).</p></div></div>
+    :`<div class="prev"><img src="/mdl-${sel.seg}-${sel.cor}.webp?v=3" alt=""><div><h3 style="font-size:18px">${esc(F.nome)}</h3><p class="hint" style="font-size:14px;margin-top:8px;line-height:1.8">Endereço: <b>${esc(F.slug)}.seuapp.net</b><br>Modelo: <b>${esc(mdl(sel.seg).g)} · ${esc(mdl(sel.seg).n)}</b> (${esc(mdl(sel.seg).c[sel.cor-1][0])})<br>Plano: <b>${PLANOS[F.plano][0]} · ${brl(PLANOS[F.plano][1])}/mês</b><br>Login: <b>${esc(F.email)}</b><br>Os serviços de exemplo do modelo já entram cadastrados (o cliente edita no painel).</p></div></div>
       <div id="res"></div><div class="mf" id="mfb"><button class="btn btn-ghost" id="vt">← Voltar</button><button class="btn btn-gold" id="cr">${IC('plus')} Criar app</button></div>`}`);
     $('#fx').onclick=fechar;
     if(passo===1){const f=$('#f1');f.nome.oninput=e=>{if(!slugManual)f.slug.value=slugify(e.target.value)};f.slug.oninput=e=>{slugManual=true;e.target.value=slugify(e.target.value)};
@@ -216,7 +216,7 @@ function novo(){
 async function carregarSilencioso(){try{D=await api('/api/agencia/negocios');if(!$('#ov')||!$('#ov').classList.contains('on'))render();else{const k=$('.kpis');if(k){const o=$('#ov');render();document.body.appendChild(o);o.classList.add('on');document.body.style.overflow='hidden'}}}catch(e){}}
 function gerenciar(id){
   const n=D.negocios.find(x=>x.id===id);if(!n)return;const sel={seg:n.tema?n.tema.seg:'',cor:n.tema?n.tema.cor||1:1};let susp=n.suspenso;
-  const o=modal(`<div class="mh"><h3>${esc(n.nome)}</h3><button class="x" id="fx">${IC('x')}</button></div><p class="hint">${n.propria?'abarbearia.seuapp.net (app exclusivo)':'seuapp.net/a/'+esc(n.slug)} · cliente desde ${esc((n.criado_em||'').slice(0,10).split('-').reverse().join('/'))}${n.email?' · login '+esc(n.email):''}</p>
+  const o=modal(`<div class="mh"><h3>${esc(n.nome)}</h3><button class="x" id="fx">${IC('x')}</button></div><p class="hint">${esc(n.slug)}.seuapp.net${n.propria?' (app exclusivo)':''} · cliente desde ${esc((n.criado_em||'').slice(0,10).split('-').reverse().join('/'))}${n.email?' · login '+esc(n.email):''}</p>
    <div class="g2"><div><label>Nome</label><input id="gn" value="${esc(n.nome)}"></div><div><label>Plano</label><select id="gp">${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${n.plano===k?'selected':''}>${v[0]} · ${brl(v[1])}/mês</option>`).join('')}</select></div>
    <div><label>WhatsApp</label><input id="gw" value="${esc(n.whatsapp||'')}"></div><div><label>Cidade</label><input id="gc" value="${esc(n.cidade||'')}"></div></div>
    ${n.propria?'':`<label>Modelo e cor</label><div id="mbox">${modelosHTML(sel)}</div>`}
