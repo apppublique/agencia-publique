@@ -66,6 +66,9 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* Demonstrações por segmento (seuapp.net/demo/<segmento>)             */
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
+// layouts extras: usam os dados de demonstração do segmento base
+const LAYOUTS = { pet2: 'pet' };
+const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
   estetica: {
@@ -635,7 +638,7 @@ async function api(req, env, url, ctx) {
       if (e.espera) Object.assign(atual.espera, { ativo: !!e.espera.ativo, avisarAuto: !!e.espera.avisarAuto });
       if (e.ia) Object.assign(atual.ia, { ativo: !!e.ia.ativo, nome: str(e.ia.nome, 30) || 'Assistente', instrucoes: str(e.ia.instrucoes, 600), info: str(e.ia.info, 2500) });
       if (e.metas) { const pp = {}; for (const [k, v] of Object.entries(e.metas.porPro || {})) if (/^\d+$/.test(k)) pp[k] = Math.max(0, +v || 0); atual.metas = { mensal: Math.max(0, +e.metas.mensal || 0), porPro: pp }; }
-      if (e.tema && SEGMENTOS.includes(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 4) };
+      if (e.tema && temaOk(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 4) };
       if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
       sets.push('extras=?'); vals.push(JSON.stringify(atual));
     }
@@ -976,8 +979,8 @@ export default {
       catch (e) { console.log('erro', e && e.stack || e); return erro('Erro interno. Tente de novo.', 500); }
     }
     const host = url.hostname.toLowerCase();
-    const dm = url.pathname.match(/^\/demo\/([a-z]+)\/?$/);
-    if (dm && SEGMENTOS.includes(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 4), slug: 'demo-' + dm[1], demo: true });
+    const dm = url.pathname.match(/^\/demo\/([a-z0-9]+)\/?$/);
+    if (dm && temaOk(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 4), slug: 'demo-' + (LAYOUTS[dm[1]] || dm[1]), demo: true });
     if (url.pathname === '/demo' || url.pathname === '/demo/') return Response.redirect(new URL('/#segmentos', url), 302);
     if (host.endsWith('.' + ROOT)) {
       const sub = host.slice(0, -(ROOT.length + 1));
