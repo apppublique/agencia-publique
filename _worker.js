@@ -67,7 +67,7 @@ const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sp
 /* ================================================================== */
 const SEGMENTOS = ['estetica', 'dentista', 'barbearia', 'pet', 'psicologo', 'tatuador'];
 // layouts extras: usam os dados de demonstração do segmento base
-const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2' };
+const LAYOUTS = { pet2: 'pet', estetica2: 'estetica2', dentista2: 'dentista2', dentista3: 'dentista3' };
 const temaOk = s => SEGMENTOS.includes(s) || !!LAYOUTS[s];
 const H = (dias, a, z, a2, z2) => { const h = {}; for (let d = 0; d < 7; d++) h[d] = dias.includes(d) ? (a2 ? [[a, z], [a2, z2]] : [[a, z]]) : []; return h; };
 const DEMOS = {
@@ -93,6 +93,22 @@ const DEMOS = {
     pros: [['Dr. Rafael Nunes', 'Clínico geral · CRO-GO 12.345', 'Prevenção, restaurações e estética dental.'], ['Dra. Bianca Lopes', 'Ortodontista · CRO-GO 23.456', 'Aparelhos fixos e alinhadores invisíveis.']],
     servicos: [['Avaliação odontológica', 30, 0, 'tooth', 'Gratuita'], ['Limpeza e prevenção', 40, 150, 'sparkle', ''], ['Clareamento dental', 60, 450, 'star', 'Mais procurado'], ['Restauração', 50, 200, 'shield', ''], ['Manutenção de aparelho', 30, 120, 'brace', ''], ['Extração simples', 40, 180, 'tooth', ''], ['Urgência / dor de dente', 30, 120, 'alert', '']],
     perfil: { sobre: 'Equipe especializada, equipamentos modernos e atendimento humanizado para toda a família.', registro: 'Resp. técnico: Dr. Rafael Nunes · CRO-GO 12.345', convenios: ['Particular', 'OdontoPrev', 'Uniodonto', 'Amil Dental', 'Bradesco Dental'], depoimentos: [['Marcos A.', 'Perdi o medo de dentista! Equipe atenciosa e consultório impecável.'], ['Renata C.', 'Fiz clareamento e amei o resultado. Super recomendo.']] },
+    fid: { ativo: false, meta: 10, premio: '1 limpeza' }
+  },
+  dentista2: {
+    nome: 'Moura Odontologia', slogan: 'Odontologia completa', tipo: 'Clínica odontológica', cidade: 'Goiânia · GO', endereco: 'Av. 85, 1900 - Setor Marista - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 480, 1140); h[6] = [[480, 720]]; return h; })(), passo: 30,
+    pros: [['Dr. André Moura', 'Implantodontista · CRO-GO 14.210', 'Implantes e reabilitação oral com planejamento digital.', '/dnx-dm.webp'], ['Dra. Paula Reis', 'Ortodontista · CRO-GO 18.932', 'Aparelhos fixos e alinhadores transparentes.', '/dnx-df3.webp']],
+    servicos: [['Avaliação completa', 30, 0, 'tooth', 'Grátis'], ['Limpeza e prevenção', 40, 160, 'sparkle', ''], ['Clareamento a laser', 60, 490, 'star', 'Mais procurado'], ['Restauração estética', 50, 220, 'shield', ''], ['Manutenção de aparelho', 30, 130, 'brace', ''], ['Urgência / dor de dente', 30, 140, 'alert', '']],
+    perfil: { sobre: 'Diagnóstico preciso, tecnologia digital e um atendimento que respeita o seu tempo. Do check-up ao implante, tudo em um só lugar.', registro: 'Resp. técnico: Dr. André Moura · CRO-GO 14.210', convenios: ['Particular', 'OdontoPrev', 'Uniodonto', 'Amil Dental', 'SulAmérica Odonto'], depoimentos: [['Felipe A.', 'Fiz meu implante com o Dr. André, zero dor e resultado perfeito. Recomendo de olhos fechados.'], ['Larissa M.', 'Agendei pelo app num domingo à noite e na segunda já estava sendo atendida.'], ['Roberto S.', 'Clínica moderna, pontual e explicam tudo antes de fazer.']] },
+    fid: { ativo: false, meta: 10, premio: '1 limpeza' }
+  },
+  dentista3: {
+    nome: 'Sorria Lins', slogan: 'Odontologia & estética do sorriso', tipo: 'Odontologia estética', cidade: 'Goiânia · GO', endereco: 'Rua T-55, 720 - Setor Bueno - Goiânia - GO',
+    horario: (() => { const h = H([1, 2, 3, 4, 5], 540, 1140); h[6] = [[540, 780]]; return h; })(), passo: 30,
+    pros: [['Dra. Beatriz Lins', 'Dentista estética · CRO-GO 21.408', 'Lentes, clareamento e harmonização do sorriso com olhar delicado.', '/dnx-df2.webp']],
+    servicos: [['Avaliação do sorriso', 30, 0, 'tooth', 'Grátis'], ['Limpeza delicada', 40, 150, 'sparkle', ''], ['Clareamento dental', 60, 450, 'star', 'Favorito'], ['Alinhadores invisíveis', 40, 0, 'brace', 'Consulta'], ['Restauração estética', 50, 210, 'shield', ''], ['Atendimento de urgência', 30, 130, 'alert', '']],
+    perfil: { sobre: 'Um consultório pensado para você se sentir em paz: atendimento sem pressa, anestesia sem dor e um sorriso que continua sendo seu.', registro: 'Resp. técnica: Dra. Beatriz Lins · CRO-GO 21.408', convenios: ['Particular', 'OdontoPrev', 'Bradesco Dental'], depoimentos: [['Aline R.', 'Morria de medo de dentista e com a Dra. Beatriz foi super tranquilo. Amei meu clareamento!'], ['Gabriela P.', 'Consultório lindo, cheiroso e a doutora é um amor. Já indiquei para toda a família.'], ['Tatiane L.', 'Os alinhadores mudaram meu sorriso e minha autoestima.']] },
     fid: { ativo: false, meta: 10, premio: '1 limpeza' }
   },
   barbearia: {

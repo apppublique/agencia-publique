@@ -6,7 +6,7 @@
 <title>Agendar horário</title>
 <meta name="theme-color" content="#ffffff">
 <!--TEMA-->
-<script>(function(){var q=new URLSearchParams(location.search),T=window.TEMA||{seg:q.get('seg')||'estetica',cor:+q.get('cor')||1,slug:q.get('n')||'demo-'+(q.get('seg')||'estetica'),demo:true};window.TEMA=T;var F={"estetica": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap", "dentista": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap", "barbearia": "https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap", "estetica2": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap", "pet": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap", "pet2": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap", "psicologo": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap", "tatuador": "https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap"};if(!F[T.seg])T.seg='estetica';var h=document.documentElement;h.dataset.seg=T.seg;h.dataset.cor=T.cor||1;document.write('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+F[T.seg]+'">');if(!T.demo)document.write('<link rel="manifest" href="/manifest.webmanifest">')})()</script>
+<script>(function(){var q=new URLSearchParams(location.search),T=window.TEMA||{seg:q.get('seg')||'estetica',cor:+q.get('cor')||1,slug:q.get('n')||'demo-'+(q.get('seg')||'estetica'),demo:true};window.TEMA=T;var F={"estetica": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap", "dentista": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap", "dentista2": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap", "dentista3": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap", "barbearia": "https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap", "estetica2": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap", "pet": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap", "pet2": "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap", "psicologo": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700&display=swap", "tatuador": "https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap"};if(!F[T.seg])T.seg='estetica';var h=document.documentElement;h.dataset.seg=T.seg;h.dataset.cor=T.cor||1;document.write('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+F[T.seg]+'">');if(!T.demo)document.write('<link rel="manifest" href="/manifest.webmanifest">')})()</script>
 <link rel="icon" type="image/png" href="/cd-192.png">
 <link rel="apple-touch-icon" href="/cd-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -355,6 +355,169 @@ html[data-seg=dentista] .sec>h2{font-size:24px}
   .dt-tr{grid-template-columns:repeat(4,1fr)}
   .dt-inf{grid-template-columns:1fr 1fr}
 }
+/* base comum dos dentistas Pró e Delicato */
+html[data-seg=dentista2],html[data-seg=dentista3]{--sf:#fff;--aink:#fff;--rb:99px}
+html[data-seg=dentista2]{--hd:'Plus Jakarta Sans',system-ui,sans-serif;--bd:'Plus Jakarta Sans',system-ui,sans-serif;--hw:800;--r:18px;--rs:14px}
+html[data-seg=dentista2][data-cor="1"]{--p:#1340d6;--pd:#0b2a99;--p2:#e7edff;--hi:#22c3ff;--bg:#eef1f6;--sf2:#f6f8fc;--ink:#0d1530;--mut:#5d6785;--line:#e1e6f0;--line2:#cfd7e6;--acc:#1340d6;--acc2:#e7edff;--acc3:#0b2a99}
+html[data-seg=dentista2][data-cor="2"]{--p:#0d8f88;--pd:#075f5a;--p2:#dff5f3;--hi:#7ee8d9;--bg:#eef4f3;--sf2:#f6faf9;--ink:#0c2321;--mut:#56706d;--line:#dceae8;--line2:#c6dedb;--acc:#0d8f88;--acc2:#dff5f3;--acc3:#075f5a}
+html[data-seg=dentista2] body,html[data-seg=dentista3] body{background:var(--bg)}
+html[data-seg=dentista2] .cta,html[data-seg=dentista3] .cta{font-weight:700;border-radius:99px}
+.dn{overflow:hidden}
+.dn-in{width:100%;max-width:1120px;margin:0 auto;padding:0 18px;position:relative}
+.dn .cta.dn-bt{background:var(--p);color:#fff;box-shadow:0 10px 24px -10px var(--p)}
+.dn .cta.dn-lg{min-height:56px;padding:0 28px;font-size:16px}
+.dn .cta .ico{width:20px;height:20px}
+.dn-nav{position:fixed;top:0;left:0;right:0;z-index:20;padding:12px 0;transition:background .3s,box-shadow .3s,padding .3s}
+.dn-nav.solid{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);box-shadow:0 8px 24px -16px rgba(0,0,0,.35);padding:8px 0}
+.dn-nav .dn-in{display:flex;align-items:center;gap:10px}
+.dn-logo{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
+.dn-logo>span:first-child{width:40px;height:40px;border-radius:12px;background:var(--p);color:#fff;display:grid;place-items:center;flex:none}
+.dn-logo .ico{width:22px;height:22px}
+.dn-logo strong{display:block;font-size:16px;font-weight:800;color:var(--ink);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn-logo small{font-size:12px;color:var(--mut)}
+.dn-nav .cta{min-height:42px;padding:0 18px;font-size:14px}
+.dn-hero{position:relative;padding-top:78px;background:linear-gradient(135deg,transparent 0 48%,rgba(0,0,0,.025) 48% 52%,transparent 52%) 0 0/46px 46px,var(--bg)}
+.dn-hg{display:grid}
+.dn-ht{position:relative;z-index:3;padding:14px 0 0}
+.dn-open{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;box-shadow:0 4px 14px -8px rgba(0,0,0,.3)}
+.dn-hero h1{margin:16px 0 12px;font-size:clamp(34px,9.6vw,60px);line-height:1.02;letter-spacing:-.03em}
+.dn-hero h1 b{display:block;color:var(--p);font-weight:800}
+.dn-hero h1 span{display:block;color:var(--ink);font-weight:300}
+.dn-ht p{color:var(--mut);font-size:16px;max-width:38ch;line-height:1.55}
+.dn-badge{display:inline-flex;align-items:center;gap:14px;margin-top:22px;background:none;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.dn-star{position:relative;width:70px;height:70px;display:grid;place-items:center;color:#fff;flex:none}
+.dn-star:before{content:"";position:absolute;inset:0;background:var(--p);clip-path:polygon(50% 0,61% 9%,75% 4%,80% 18%,95% 21%,93% 36%,100% 50%,93% 64%,95% 79%,80% 82%,75% 96%,61% 91%,50% 100%,39% 91%,25% 96%,20% 82%,5% 79%,7% 64%,0 50%,7% 36%,5% 21%,20% 18%,25% 4%,39% 9%);animation:dnspin 14s linear infinite;box-shadow:0 0 0 0 var(--p)}
+.dn-star .ico{position:relative;width:26px;height:26px;margin-left:4px;transition:transform .3s}
+.dn-badge:hover .dn-star .ico{transform:translateX(4px)}
+.dn-badge b{font-size:17px;font-weight:800;line-height:1.2}
+@keyframes dnspin{to{transform:rotate(360deg)}}
+.dn-pic{position:relative;z-index:2;margin:10px -18px 0;height:min(118vw,560px);display:flex;justify-content:center;align-items:flex-end}
+.dn-blob{position:absolute;left:-12%;top:6%;width:96%;height:auto;fill:var(--p);animation:dnb 9s ease-in-out infinite alternate}
+@keyframes dnb{to{transform:translate(10px,-8px) rotate(4deg) scale(1.03)}}
+.dn-pic img{position:relative;height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 22px 30px rgba(10,20,60,.25))}
+.dn-pills{position:absolute;right:12px;bottom:26px;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:8px;list-style:none;margin:0;padding:0}
+.dn-pills li{display:flex;align-items:center;gap:6px;background:var(--p);color:#fff;font-weight:600;font-size:14px;padding:9px 16px;border-radius:99px;box-shadow:0 10px 22px -10px rgba(0,0,0,.45);animation:dnpi .7s cubic-bezier(.2,.8,.2,1) var(--d) both}
+.dn-pills .ico{width:16px;height:16px}
+@keyframes dnpi{from{opacity:0;transform:translateX(30px)}}
+.dn-bar{position:relative;z-index:4;background:var(--p);color:#fff;padding:14px 0}
+.dn-bar .dn-in{display:grid;gap:10px}
+.dn-bar a,.dn-bh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;line-height:1.2}
+.dn-bar .ico{width:24px;height:24px;flex:none;opacity:.95}
+.dn-bar small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.dn-stats{padding:34px 0 0}
+.dn-stats .dn-in{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dn-stats div{background:#fff;border-radius:18px;padding:16px 10px;text-align:center;box-shadow:0 10px 24px -18px rgba(10,20,60,.4)}
+.dn-stats b{display:block;font-size:24px;font-weight:800;color:var(--p);letter-spacing:-.02em}
+.dn-stats span{font-size:12px;color:var(--mut);line-height:1.3;display:block;margin-top:2px}
+.dn-sec{padding:60px 0 0}
+.dn-alt{padding-top:60px}
+.dn-kick{display:inline-block;background:var(--p2);color:var(--p);font-weight:700;font-size:13px;padding:6px 14px;border-radius:99px}
+.dn h2{font-size:clamp(28px,7.4vw,42px);line-height:1.08;letter-spacing:-.025em;margin:12px 0 4px;color:var(--ink)}
+.dn-svcs{display:grid;gap:10px;margin-top:22px}
+.dn-s{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:10px 14px 10px 10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 10px 24px -20px rgba(10,20,60,.5);border:2px solid transparent;transition:border-color .25s,transform .25s}
+.dn-s:hover{border-color:var(--p);transform:translateY(-2px)}
+.dn-si{width:84px;height:84px;border-radius:16px;overflow:hidden;flex:none;background:var(--p2)}
+.dn-si img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.dn-s:hover .dn-si img{transform:scale(1.08)}
+.dn-st{flex:1;min-width:0}
+.dn-st b{display:block;font-size:16px;font-weight:700}
+.dn-st small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin:3px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dn-st em{font-style:normal;font-weight:700;font-size:13px;color:var(--p)}
+.dn-st em i{white-space:nowrap;display:inline-block;font-style:normal;background:var(--p);color:#fff;padding:2px 8px;border-radius:99px;font-size:11px;margin-left:4px}
+.dn-go{width:36px;height:36px;border-radius:50%;background:var(--p2);color:var(--p);display:grid;place-items:center;flex:none;transition:background .25s,color .25s}
+.dn-go .ico{width:18px;height:18px}
+.dn-s:hover .dn-go{background:var(--p);color:#fff}
+.dn-team{display:grid;gap:14px;margin-top:22px}
+.dn-p{background:#fff;border-radius:22px;padding:14px 14px 20px;text-align:center;box-shadow:0 10px 24px -20px rgba(10,20,60,.5)}
+.dn-pf{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,var(--p2),#fff);display:grid;place-items:center;margin-bottom:14px}
+.dn-pf img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.dn-pf span{font-size:48px;font-weight:800;color:var(--p)}
+.dn-p b{display:block;font-size:19px}
+.dn-p small{color:var(--p);font-weight:600;font-size:13px}
+.dn-p p{color:var(--mut);font-size:14px;margin:8px 0 14px}
+.dn .cta.dn-ghost{background:var(--p2);color:var(--p);box-shadow:none;min-height:44px;font-size:14px}
+.dn-reg{font-size:12px;color:var(--mut);margin-top:14px}
+.dn-conv{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dn-conv span{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:9px 14px;font-weight:600;font-size:14px}
+.dn-conv .ico{width:16px;height:16px;color:var(--p)}
+.dn-deps{margin:20px -18px 0!important;padding:6px 18px 14px!important}
+.dn-deps figure{width:min(80vw,330px);background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 10px 24px -20px rgba(10,20,60,.5);display:flex;flex-direction:column}
+.dn-q{font-size:56px;line-height:.6;color:var(--p);font-weight:800;height:26px}
+.dn-deps blockquote{font-size:15px;line-height:1.6;color:var(--ink);flex:1;margin-bottom:14px}
+.dn-deps figcaption{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.dn-deps figcaption span{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:12px}
+.dn-deps figcaption i{margin-left:auto;font-style:normal;color:#f5b301;font-size:12px;letter-spacing:1px}
+.dn-end{margin-top:64px;background:var(--p);color:#fff;overflow:hidden}
+.dn-end .dn-in{display:grid;align-items:center}
+.dn-et{padding:48px 0 26px;position:relative;z-index:2}
+.dn-end h2{color:#fff}
+.dn-end p{opacity:.85;margin:8px 0 22px;font-size:15px;max-width:36ch}
+.dn-end .cta.dn-bt{background:#fff;color:var(--p);box-shadow:0 10px 24px -10px rgba(0,0,0,.4)}
+.dn-end img{width:100%;height:220px;object-fit:cover;border-radius:22px 22px 0 0;margin-bottom:-1px}
+.dn-info{display:grid;gap:14px}
+.dn-box{background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 24px -20px rgba(10,20,60,.5)}
+.dn-box h3{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--p);margin-bottom:8px}
+.dn-box h3 .ico{width:20px;height:20px}
+.dn-box p{color:var(--mut);margin-bottom:14px}
+.dn-float{background:var(--pd)!important;border:0!important;border-radius:99px!important;color:#fff;padding-left:10px!important}
+.dn-float small{color:rgba(255,255,255,.7)!important;letter-spacing:.06em!important}
+.dn-fi{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--p);display:grid;place-items:center;flex:none}
+.dn-fi .ico{width:22px;height:22px}
+.dn-float .cta.dn-bt{background:#fff;color:var(--pd)}
+html[data-seg=dentista2] .askai,html[data-seg=dentista2] .demo,html[data-seg=dentista3] .askai,html[data-seg=dentista3] .demo{bottom:calc(86px + env(safe-area-inset-bottom))}
+@media(min-width:700px){
+  .dn-bar .dn-in{grid-template-columns:repeat(3,1fr)}
+  .dn-svcs{grid-template-columns:1fr 1fr}
+  .dn-team{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .dn-info{grid-template-columns:1fr 1fr}
+  .dn-stats b{font-size:34px}.dn-stats span{font-size:14px}
+}
+@media(min-width:960px){
+  .dn-hero{padding-top:70px}
+  .dn-hg{grid-template-columns:1fr 1fr;align-items:end;min-height:min(86vh,720px)}
+  .dn-ht{padding:60px 0 90px;align-self:center}
+  .dn-pic{margin:0;height:min(82vh,660px)}
+  .dn-end .dn-in{grid-template-columns:1.1fr 1fr;gap:40px}
+  .dn-end img{height:320px;border-radius:22px;margin:30px 0}
+}
+@media(prefers-reduced-motion:reduce){.dn-star:before,.dn-blob,.dn-pills li{animation:none}}
+html[data-seg=dentista3]{--hd:'Nunito Sans',system-ui,sans-serif;--bd:'Nunito Sans',system-ui,sans-serif;--hw:800;--r:24px;--rs:16px;--serif:Fraunces,Georgia,serif}
+html[data-seg=dentista3][data-cor="1"]{--p:#d14d7a;--pd:#a3305a;--p2:#fde7ef;--s2:#8fd8c8;--hi:#8fd8c8;--bg:#fff6f8;--sf2:#fffafb;--ink:#3a1a28;--mut:#8b6b78;--line:#f6dfe7;--line2:#efcbd8;--acc:#d14d7a;--acc2:#fde7ef;--acc3:#a3305a}
+html[data-seg=dentista3][data-cor="2"]{--p:#8b5cf6;--pd:#6d3fd6;--p2:#f0e9ff;--s2:#f7a8c8;--hi:#f7a8c8;--bg:#faf7ff;--sf2:#fdfbff;--ink:#2a1c48;--mut:#7c6f9a;--line:#ebe3fb;--line2:#ddd0f7;--acc:#8b5cf6;--acc2:#f0e9ff;--acc3:#6d3fd6}
+.dn-f .dn-hero{background:radial-gradient(circle at 85% 10%,var(--p2),transparent 40%),var(--bg)}
+.dn-f .dn-logo>span:first-child{border-radius:50%}
+.dn-f .dn-hero h1{font-family:var(--serif);letter-spacing:-.01em;line-height:1.05}
+.dn-f .dn-hero h1 b{font-weight:600;font-style:italic}
+.dn-f .dn-hero h1 span{font-weight:500}
+.dn-f h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+.dn-f .dn-star:before{clip-path:none;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--p),var(--pd));box-shadow:0 0 0 8px var(--p2),0 0 0 9px var(--line2);animation:dnpu 2.4s ease-in-out infinite}
+@keyframes dnpu{50%{box-shadow:0 0 0 14px var(--p2),0 0 0 15px var(--line2)}}
+.dn-f .dn-blob{left:6%;top:10%;width:88%;fill:none;stroke:var(--s2);stroke-width:6;stroke-dasharray:14 12;animation:dnr 40s linear infinite}
+@keyframes dnr{to{transform:rotate(360deg)}}
+.dn-f .dn-pic:before{content:"";position:absolute;left:16%;top:20%;width:68%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--s2),var(--p) 70%);opacity:.9;z-index:0}
+.dn-f .dn-pills{left:12px;right:auto;align-items:flex-start;bottom:30px}
+.dn-f .dn-pills li{background:#fff;color:var(--ink);font-weight:700}
+.dn-f .dn-pills li .ico{color:#fff;background:var(--p);border-radius:50%;padding:3px;width:20px;height:20px}
+.dn-f .dn-bar{background:none;padding:0;margin-top:-8px}
+.dn-f .dn-bar .dn-in{background:#fff;border-radius:24px;padding:14px 18px;box-shadow:0 18px 40px -24px rgba(80,20,50,.45);color:var(--ink);width:calc(100% - 36px)}
+.dn-f .dn-bar .ico{color:var(--p)}
+.dn-f .dn-bar small{color:var(--mut);opacity:1}
+.dn-f .dn-stats div{background:var(--p2);box-shadow:none}
+.dn-f .dn-stats b{font-family:var(--serif);font-weight:600}
+.dn-f .dn-kick{background:none;padding:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.dn-f .dn-svcs{grid-template-columns:1fr 1fr;gap:12px}
+.dn-f .dn-s{flex-direction:column;align-items:stretch;padding:10px 10px 14px;gap:10px;border-radius:24px}
+.dn-f .dn-si{width:100%;height:auto;aspect-ratio:1;border-radius:18px}
+.dn-f .dn-st small{display:none}
+.dn-f .dn-st b{font-size:15px;line-height:1.25}
+.dn-f .dn-go{position:absolute;top:18px;right:18px;width:32px;height:32px;background:#fff}
+.dn-f .dn-s{position:relative}
+.dn-f .dn-pf{border-radius:50%;width:150px;height:150px;aspect-ratio:auto;margin:6px auto 14px;box-shadow:0 0 0 6px var(--p2)}
+.dn-f .dn-end{background:linear-gradient(135deg,var(--p),var(--pd));border-radius:36px 36px 0 0}
+.dn-f .dn-end img{border-radius:28px}
+.dn-f .dn-float{background:var(--p)!important}
+@media(min-width:700px){.dn-f .dn-svcs{grid-template-columns:repeat(3,1fr)}.dn-f .dn-st small{display:-webkit-box}}
+@media(min-width:960px){.dn-f .dn-hg{grid-template-columns:1fr 1fr}.dn-f .dn-svcs{grid-template-columns:repeat(4,1fr)}.dn-f .dn-bar{margin-top:-30px}}
 html[data-seg=barbearia]{--hd:Oswald,Impact,sans-serif;--hw:500;--ht:uppercase;--hls:.01em;--bd:'Open Sans',system-ui,sans-serif;--r:4px;--rs:4px;--rb:3px;--bt:uppercase;--bls:.1em;--bg:#111113;--sf:#19191c;--sf2:#1e1e22;--ink:#f3efe8;--mut:#9c978f;--line:#2a2a2f;--line2:#3a3a40}
 html[data-seg=barbearia][data-cor="1"]{--acc:#12695f;--acc2:#132724;--acc3:#4fc2b2;--aink:#fff}
 html[data-seg=barbearia][data-cor="2"]{--acc:#c8a15a;--acc2:#2a2416;--acc3:#e2c084;--aink:#16120a}
@@ -1059,6 +1222,70 @@ home(K){
 },
 acao(a){if(a==='dt-hor'){const e=document.getElementById('dt-hor');e&&e.scrollIntoView({behavior:'smooth'})}}
 };
+/* Dentista · layouts "Pró" (dentista2, masculino) e "Delicato" (dentista3, feminino) — mesma base, identidades diferentes */
+window.DN={
+voc:{svc:'Tratamentos',svcQ:'Qual tratamento você procura?',pro:'Dentista',quando:'Escolha o dia da consulta',dados:'Seus dados',obsPh:'Sente dor? Tem alguma alergia ou medo de dentista? Conte aqui.',nota:'Chegue 10 minutos antes e traga um documento com foto.',wa:'Falar com a clínica no WhatsApp',ok:'Consulta agendada',selo:'✓',sugs:['A avaliação é gratuita?','Quanto custa o clareamento?','Atendem convênio?']},
+campos:[{id:'conv',label:'Atendimento',curto:'Atendimento',opts:['Particular','Convênio']},{id:'motivo',label:'O que te traz aqui?',curto:'Motivo',opts:['Check-up','Dor ou urgência','Estética do sorriso','Aparelho / alinhador','Outro']}],
+svc:[[/avalia/i,'/dnx-exame.webp'],[/limpeza|preven/i,'/dnx-sorriso2.webp'],[/clare/i,'/dnx-claro.webp'],[/restaura|implant|prótese/i,'/dnx-implante.webp'],[/aparelho|orto/i,'/dnx-aparelho.webp'],[/alinhador/i,'/dnx-alinhador.webp'],[/extra|urg|dor/i,'/dnx-sala.webp'],[/.*/,'/dnx-sorriso1.webp']],
+txt:[[/avalia/i,'Exame completo, diagnóstico claro e plano de tratamento explicado sem pressa.'],[/limpeza|preven/i,'Remove tártaro e manchas superficiais e previne cáries e gengivite.'],[/clare/i,'Dentes até vários tons mais brancos com segurança e acompanhamento.'],[/restaura/i,'Devolve forma e função ao dente com resina na cor natural.'],[/aparelho|orto/i,'Ajustes periódicos para o seu tratamento seguir no ritmo certo.'],[/extra/i,'Procedimento rápido, com anestesia e todo o cuidado no pós.'],[/urg|dor/i,'Encaixe no mesmo dia para aliviar a dor o quanto antes.'],[/.*/,'Atendimento cuidadoso, materiais de qualidade e acompanhamento.']],
+home(K,o){
+  const{CFG,IC,esc,preco,dur}=K,pf=CFG.perfil||{},op=K.openNow();
+  const fo=s=>s.foto||DN.svc.find(x=>x[0].test(s.nome))[1],tx=s=>s.desc||DN.txt.find(x=>x[0].test(s.nome))[1];
+  const av=CFG.servicos.find(s=>!s.preco)||CFG.servicos[0],ag=`data-act="startsvc" data-id="${av.id}"`;
+  const p0=CFG.pros[0]||{},demo=K.T&&K.T.demo,heroImg=demo?o.cut:(CFG.capa||p0.foto||o.cut);
+  const tit=pf.titulo||o.titulo,tl=tit.split('|');
+  const dif=pf.diferenciais&&pf.diferenciais.length?pf.diferenciais.map(d=>d[1]||d):o.dif;
+  const stats=pf.stats||o.stats,end=String(CFG.endereco||'');
+  const p=o.p;
+  return `<div class="dn ${p}">
+  <header class="dn-nav" id="dnnav"><div class="dn-in"><b class="dn-logo"><span>${IC('tooth',2)}</span><span><strong>${esc(CFG.nome)}</strong><small>${esc(CFG.tipo||'Odontologia')}</small></span></b><button class="cta dn-bt" ${ag}>Agendar</button></div></header>
+  <section class="dn-hero"><div class="dn-in dn-hg">
+    <div class="dn-ht rv"><span class="dn-open open ${op?'on':'off'}">${op?'Aberto agora':'Fechado agora'}</span>
+      <h1><b>${esc(tl[0])}</b>${tl[1]?`<span>${esc(tl[1])}</span>`:''}</h1>
+      <p>${esc(pf.sobre||CFG.slogan||'')}</p>
+      <button class="dn-badge" ${ag} aria-label="Agendar avaliação"><span class="dn-star">${IC('play',2)}</span><b>${!av.preco?'Agende sua<br>avaliação grátis':'Agende sua<br>consulta'}</b></button>
+    </div>
+    <div class="dn-pic"><svg class="dn-blob" viewBox="0 0 600 600" aria-hidden="true"><path d="${o.blob}"/></svg><img src="${esc(heroImg)}" alt="${esc(p0.nome||'Dentista')}">
+      <ul class="dn-pills">${dif.slice(0,3).map((d,i)=>`<li style="--d:${300+i*140}ms">${o.pillIc?IC(o.pillIc,2.4):''}${esc(d)}</li>`).join('')}</ul></div>
+  </div>
+  <div class="dn-bar"><div class="dn-in"><a href="${K.waUrl()}" target="_blank" rel="noopener">${IC('wa',2)}<span><small>WhatsApp</small>Fale com a recepção</span></a><a href="${K.mapUrl()}" target="_blank" rel="noopener">${IC('map',2)}<span><small>Endereço</small>${esc(end.split(' - ')[0])}</span></a><span class="dn-bh">${IC('clock',2)}<span><small>Hoje</small>${esc(K.hoursTxt(new Date().getDay()))}</span></span></div></div>
+  </section>
+  <div class="dn-in">${K.pwaCard()}${K.mineHTML()}</div>
+  <section class="dn-stats"><div class="dn-in">${stats.map((s,i)=>`<div class="rv2" style="--d:${i*90}ms"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div></section>
+  <section class="dn-sec" id="dn-trat"><div class="dn-in"><span class="dn-kick">${esc(o.k1)}</span><h2>${esc(o.h1)}</h2>
+    <div class="dn-svcs">${CFG.servicos.map((s,i)=>`<button class="dn-s rv2" style="--d:${i%3*80}ms" data-act="startsvc" data-id="${s.id}"><span class="dn-si"><img src="${esc(fo(s))}" alt="" loading="lazy"></span><span class="dn-st"><b>${esc(s.nome)}</b><small>${esc(tx(s))}</small><em>${dur(s.min)} · ${s.preco?preco(s):'Grátis'}${s.tag?` <i>${esc(s.tag)}</i>`:''}</em></span><span class="dn-go">${IC('arrow',2.4)}</span></button>`).join('')}</div></div></section>
+  ${CFG.pros.length?`<section class="dn-sec dn-alt"><div class="dn-in"><span class="dn-kick">${esc(o.k2)}</span><h2>${esc(o.h2)}</h2>
+    <div class="dn-team">${CFG.pros.map((p,i)=>`<div class="dn-p rv2" style="--d:${i*100}ms"><div class="dn-pf">${p.foto?`<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">`:`<span>${esc(K.ini(p.nome))}</span>`}</div><b>${esc(p.nome)}</b><small>${esc(p.cargo||'')}</small>${p.bio?`<p>${esc(p.bio)}</p>`:''}<button class="cta dn-ghost" data-act="startpro" data-id="${p.id}">Agendar com ${esc(p.nome.replace(/^Dra?\.\s*/,'').split(' ')[0])}</button></div>`).join('')}</div>
+    ${pf.registro?`<p class="dn-reg">${esc(pf.registro)}</p>`:''}</div></section>`:''}
+  ${(pf.convenios||[]).length?`<section class="dn-sec"><div class="dn-in"><span class="dn-kick">Convênios</span><h2>${esc(o.h3)}</h2><div class="dn-conv">${pf.convenios.map(c=>`<span>${IC('shield',2)}${esc(c)}</span>`).join('')}</div></div></section>`:''}
+  ${(pf.depoimentos||[]).length?`<section class="dn-sec"><div class="dn-in"><span class="dn-kick">Pacientes</span><h2>${esc(o.h4)}</h2><div class="dn-deps hscroll">${pf.depoimentos.map(d=>`<figure><span class="dn-q">“</span><blockquote>${esc(d[1])}</blockquote><figcaption><span>${esc(K.ini(d[0]))}</span>${esc(d[0])}<i>★★★★★</i></figcaption></figure>`).join('')}</div></div></section>`:''}
+  <section class="dn-end"><div class="dn-in"><div class="dn-et"><h2>${esc(o.endT)}</h2><p>${esc(o.endP)}</p><button class="cta dn-bt dn-lg" ${ag}>${IC('cal',2)} ${!av.preco?'Agendar avaliação':'Agendar consulta'}</button></div><img src="${esc(o.endImg)}" alt="" loading="lazy"></div></section>
+  <section class="dn-sec" id="dn-ct"><div class="dn-in dn-info"><div class="dn-box"><h3>${IC('clock',2)} Horários</h3>${K.hoursHTML('dn-hrs')}</div><div class="dn-box"><h3>${IC('map',2)} Onde estamos</h3><p>${esc(CFG.endereco)}</p>${K.linksHTML('dn-lks')}</div></div></section>
+  ${K.footHTML()}
+  <div class="bx-float dn-float" id="dnfl"><span class="dn-fi">${IC('tooth',2)}</span><div><small>${esc(CFG.nome)}</small><b>${!av.preco?'Avaliação gratuita':'Agende sua consulta'}</b></div><button class="cta dn-bt" ${ag}>Agendar</button></div>
+  </div>`;
+}
+};
+SEGS.dentista2={
+nome:'Dentista · Pró',
+fonts:'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap',
+cores:[{n:'Azul royal',sw:'#1340d6'},{n:'Verde-água',sw:'#0d8f88'}],
+voc:DN.voc,campos:DN.campos,
+home(K){return DN.home(K,{p:'dn-m',cut:'/dnx-dmc.webp',titulo:'O cuidado que|o seu sorriso merece',dif:['Especialistas experientes','Atendimento sem pressa','Tecnologia de ponta'],stats:[['12+','anos de experiência'],['8 mil','sorrisos cuidados'],['4,9★','avaliação dos pacientes']],
+  blob:'M402 38c88 36 160 120 168 214 8 96-46 190-126 248-82 58-190 80-282 46C70 512 6 426 2 330-4 236 44 150 116 92 192 32 300 0 402 38Z',pillIc:'',
+  k1:'Tratamentos',h1:'Do check-up ao sorriso novo',k2:'Equipe',h2:'Quem vai cuidar de você',h3:'Trabalhamos com os principais',h4:'O que dizem nossos pacientes',endT:'Seu próximo sorriso começa aqui',endP:'Escolha o horário em menos de 1 minuto e receba a confirmação no WhatsApp.',endImg:'/dnx-sorriso1.webp'})},
+after(){bxAfter()}
+};
+SEGS.dentista3={
+nome:'Dentista · Delicato',
+fonts:'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap',
+cores:[{n:'Rosé e menta',sw:'#d14d7a'},{n:'Lilás e rosa',sw:'#8b5cf6'}],
+voc:DN.voc,campos:DN.campos,
+home(K){return DN.home(K,{p:'dn-f',cut:'/dnx-dfc.webp',titulo:'Sorrisos lindos|começam com carinho',dif:['Atendimento acolhedor','Sem dor, sem medo','Resultados naturais'],stats:[['10+','anos sorrindo com você'],['5 mil','pacientes felizes'],['4,9★','nota no Google']],
+  blob:'M300 20c155 0 280 125 280 280S455 580 300 580 20 455 20 300 145 20 300 20Z',pillIc:'check',
+  k1:'Cuidados',h1:'Tratamentos para cada sorriso',k2:'Quem cuida',h2:'Mãos delicadas, técnica precisa',h3:'Aceitamos os principais',h4:'Histórias de sorrisos',endT:'Pronta para sorrir sem vergonha?',endP:'Agende em poucos toques. A gente confirma pelo WhatsApp.',endImg:'/dnx-sorriso2.webp'})},
+after(){bxAfter()}
+};
 SEGS.barbearia={
 nome:'Barbearia',
 fonts:'https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Open+Sans:wght@400;500;600;700&display=swap',
@@ -1103,8 +1330,8 @@ after(){bxAfter()}
 function bxAfter(){
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
   document.querySelectorAll('.rv2').forEach(el=>io.observe(el));
-  const nav=document.querySelector('#bxnav,#ttnav,#p2nav,#e2nav'),fl=document.querySelector('#bxfl,#ttfl,#p2fl,#e2fl');
-  const hero=document.querySelector('.bx-hero,.tx-hero,.p2-hero,.e2-hero');
+  const nav=document.querySelector('#bxnav,#ttnav,#p2nav,#e2nav,#dnnav'),fl=document.querySelector('#bxfl,#ttfl,#p2fl,#e2fl,#dnfl');
+  const hero=document.querySelector('.bx-hero,.tx-hero,.p2-hero,.e2-hero,.dn-hero');
   const on=()=>{const y=window.scrollY,h=hero?hero.offsetHeight*.6:400;nav&&nav.classList.toggle('solid',y>40);fl&&fl.classList.toggle('on',y>h&&document.body.scrollHeight-y-innerHeight>260)};
   window.removeEventListener('scroll',window.__bxs||(()=>{}));window.__bxs=on;window.addEventListener('scroll',on,{passive:true});on();
   const qs=document.querySelector('#bxqs,#txqs,#p2qs');
@@ -1323,7 +1550,7 @@ const app=document.getElementById('app'),bar=document.getElementById('bar');
 const P={scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6 20 18M8.6 16.4 20 6"/>',
 razor:'<path d="M3 17 15 5l4 4-9 9H3Z"/><path d="M15 5l2-2 4 4-2 2"/>',brush:'<path d="M18 3l3 3-9.5 9.5-3-3Z"/><path d="M8.5 12.5c-2 0-4 1.5-4 4 0 1.5-1 2.5-2.5 3 3.5 1.5 8 .5 8.5-3.5Z"/>',
 sparkle:'<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z"/><path d="M19 15c.2 1.6 1 2.4 2.5 2.5-1.5.2-2.3 1-2.5 2.5-.2-1.5-1-2.3-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5Z"/>',
-star:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',face:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 10h.01M15 10h.01"/>',
+star:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9Z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',play:'<path d="M8 5.5v13l10-6.5Z" fill="currentColor"/>',face:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 10h.01M15 10h.01"/>',
 drop:'<path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',needle:'<path d="M4 20l3-1 11-11-2-2L5 17Z"/><path d="M14 6l4 4M18 2l4 4-2 2-4-4Z"/>',
 leaf:'<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z"/><path d="M5 19 13 11"/>',hand:'<path d="M7 12V6a1.5 1.5 0 0 1 3 0v5M10 11V4.5a1.5 1.5 0 0 1 3 0V11M13 11V5.5a1.5 1.5 0 0 1 3 0V12M16 12V8.5a1.5 1.5 0 0 1 3 0V14c0 4-3 7-7 7-3 0-5-2-6.5-4.5L3.8 13a1.5 1.5 0 0 1 2.6-1.5L7 13"/>',
 brow:'<path d="M3 13c3-4 9-5 18-2"/><path d="M6 17c2 1 4 1.5 6 1.5"/>',tooth:'<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7 .4 2.3.8 6.5 2.5 6.5 2 0 1.5-5 4.5-5s2.5 5 4.5 5c1.7 0 2.1-4.2 2.5-6.5.5-2.5 2-4 2-7C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3Z"/>',
