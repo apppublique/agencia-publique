@@ -151,7 +151,7 @@ function login(msg){
 async function carregar(){try{D=await api('/api/agencia/negocios');render()}catch(e){if(e.status===401)login();else toast(e.message,1)}}
 function render(){
   const R=D.resumo;
-  $('#app').innerHTML=`<header><div class="wrap"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital"><span class="tag">AGÊNCIA</span><span class="sp"></span><span class="who">${esc(D.usuario.email)}</span><button class="btn btn-ghost btn-sm" id="sair">${IC('out')} Sair</button></div></header>
+  $('#app').innerHTML=`<header><div class="wrap"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital"><span class="tag">AGÊNCIA</span><span class="sp"></span><span class="who">${esc(D.usuario.email)}</span><button class="btn btn-ghost btn-sm" id="ts">${IC('key')} Senha</button><button class="btn btn-ghost btn-sm" id="sair">${IC('out')} Sair</button></div></header>
   <main class="wrap">
   <section class="kpis">
     <div class="kpi"><small>${IC('users')} Clientes ativos</small><b>${R.clientes}</b><i>${D.negocios.length-R.clientes?`${D.negocios.length-R.clientes} suspenso(s)`:'todos em dia'}</i></div>
@@ -163,6 +163,7 @@ function render(){
   <div class="list" id="list"></div></main>`;
   $('#sair').onclick=async()=>{await api('/api/agencia/logout',{method:'POST'}).catch(()=>{});login()};
   $('#novo').onclick=()=>novo();
+  $('#ts').onclick=()=>{modal(`<div class="mh"><h3>Trocar minha senha</h3><button class="x" id="fx">${IC('x')}</button></div><form id="fs"><label>Senha atual</label><input type="password" name="atual" autocomplete="current-password" required><label>Nova senha (mínimo 8)</label><input type="password" name="nova" autocomplete="new-password" minlength="8" required><div class="mf"><button class="btn btn-gold">Salvar nova senha</button></div></form>`);$('#fx').onclick=fechar;$('#fs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/agencia/senha',{method:'POST',body:{atual:f.get('atual'),nova:f.get('nova')}});fechar();toast('Senha alterada')}catch(er){toast(er.message,1)}}};
   $('#q').oninput=e=>{Q=e.target.value;lista()};$('#fp').onchange=e=>{FP=e.target.value;lista()};
   lista();
 }
