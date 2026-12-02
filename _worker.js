@@ -252,8 +252,9 @@ const one = (env, sql, ...b) => env.DB.prepare(sql).bind(...b).first();
 const run = (env, sql, ...b) => env.DB.prepare(sql).bind(...b).run();
 const corpo = async req => { try { return await req.json(); } catch { return {}; } };
 
+const hostDe = (url, req) => { const h = (req.headers.get('x-cd-host') || '').toLowerCase(); return /^[a-z0-9-]+\.seuapp\.net$/.test(h) ? h : url.hostname.toLowerCase(); };
 function slugDe(url, req) {
-  const host = url.hostname.toLowerCase();
+  const host = hostDe(url, req);
   if (host.endsWith('.' + ROOT)) { const s = host.slice(0, -(ROOT.length + 1)); if (s && !AGENCIA.includes(s)) return s; }
   const q = url.searchParams.get('n') || req.headers.get('x-negocio');
   return q && /^[a-z0-9-]+$/.test(q) ? q : null;
@@ -634,7 +635,7 @@ async function api(req, env, url, ctx) {
   /* ------------------------- público ------------------------- */
   if (p === '/manifest.webmanifest' || p === '/admin.webmanifest') {
     const adm = p.startsWith('/admin');
-    const hs = url.hostname.toLowerCase(), viaSub = hs.endsWith('.' + ROOT) && !AGENCIA.includes(hs.slice(0, -(ROOT.length + 1)));
+    const hs = hostDe(url, req), viaSub = hs.endsWith('.' + ROOT) && !AGENCIA.includes(hs.slice(0, -(ROOT.length + 1)));
     const B = viaSub ? '' : '/a/' + neg.slug;
     const ico = neg.slug === 'abarbearia' ? neg.slug : 'cd';
     const icons = [192, 512].map(z => ({ src: `/${ico}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
@@ -1115,7 +1116,7 @@ export default {
       try { return await api(request, env, url, ctx); }
       catch (e) { console.log('erro', e && e.stack || e); return erro('Erro interno. Tente de novo.', 500); }
     }
-    const host = url.hostname.toLowerCase();
+    const host = hostDe(url, request);
     const dm = url.pathname.match(/^\/demo\/([a-z0-9]+)\/?$/);
     if (dm && temaOk(dm[1])) return appGenerico(env, request, { seg: dm[1], cor: int(url.searchParams.get('cor') || 1, 1, 8), slug: 'demo-' + (LAYOUTS[dm[1]] || dm[1]), demo: true });
     if (url.pathname === '/demo' || url.pathname === '/demo/') return Response.redirect(new URL('/#segmentos', url), 302);
