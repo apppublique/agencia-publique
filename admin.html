@@ -474,7 +474,7 @@ function agCard(a,multi){
   const btnAt=a.status!=='atendido'&&a.status!=='cancelado'?`<button class="btn sm ok" data-fechar="${a.id}">✓ Atendido${nivel()>=2?' · cobrar':''}</button>`:(a.status==='atendido'&&!a.venda_id&&nivel()>=2?`<button class="btn sm sec" data-fechar="${a.id}">💰 Lançar no caixa</button>`:'');
   return `<div class="card ag ${a.status}"><div class="hr"><b>${hm(a.inicio)}</b><small>${hm(a.inicio+a.minutos)}</small></div><div class="bd">
   <b data-cli="${a.cliente_id}" style="cursor:pointer">${esc(a.cliente)}</b><span class="st ${a.status}">${a.status}</span><p>${esc(a.servicos)} · ${brl(a.total)}${multi&&a.profissional?' · '+esc(a.profissional):''}${a.origem==='painel'?' · pelo painel':''} ${pago}</p>${a.obs?`<p>📝 ${esc(a.obs)}</p>`:''}
-  <div class="act">${btnAt}${a.status==='confirmado'?`<button class="btn sm sec" data-st="faltou" data-id="${a.id}">Faltou</button>`:''}${w?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${msg}" data-lemb="${a.id}">💬 WhatsApp</a>`:''}${a.status!=='cancelado'?`<button class="btn sm dan" data-st="cancelado" data-id="${a.id}">Cancelar</button>`:`<button class="btn sm sec" data-st="confirmado" data-id="${a.id}">Reativar</button>`}</div></div></div>`;
+  <div class="act">${btnAt}${a.status==='confirmado'?`<button class="btn sm sec" data-st="faltou" data-id="${a.id}">Faltou</button>`:''}${w?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${msg}" data-lemb="${a.id}">💬 WhatsApp</a><button class="btn sm sec" data-edmsg="${a.id}">✏️ Editar mensagem</button>`:''}${a.status!=='cancelado'?`<button class="btn sm dan" data-st="cancelado" data-id="${a.id}">Cancelar</button>`:`<button class="btn sm sec" data-st="confirmado" data-id="${a.id}">Reativar</button>`}</div></div></div>`;
 }
 function freeSlots(dia,min,proId){
   const per=(S.neg.horario[pd(dia).getDay()])||[],passo=S.neg.passo||30,res=[];
@@ -562,6 +562,18 @@ async function vendaModal(o={}){
       itens:itens.map(i=>i.tipo==='avulso'?{tipo:'avulso',nome:i.nome,qtd:i.qtd,preco:i.preco}:{tipo:i.tipo,id:i.id,qtd:i.qtd,preco:i.preco})};
     $('#vbtn').disabled=true;
     try{const r=await api('/api/admin/vendas',{method:'POST',body});closeModal();S.prod=null;toast('Pagamento registrado · '+brl(r.total)+' ✓');o.depois&&o.depois()}catch(err){$('#vbtn').disabled=false;toast(err.message,1)}};
+}
+
+function editarMsg(id){
+  const a=(S.ag||[]).find(y=>y.id==id);if(!a)return;
+  const w=waNum(a.telefone),tp=getTpls();
+  modal('Mensagem para '+(a.cliente||'').split(' ')[0],`<div class="tabs" id="emt" style="flex-wrap:wrap">${tp.map((t,i)=>`<button type="button" class="chip ${i?'':'on'}" data-i="${i}">${esc(t.n)}</button>`).join('')}</div>
+   <label class="fld"><span>Edite como quiser antes de enviar</span><textarea id="emx" rows="7" style="min-height:160px;resize:vertical">${esc(fillTpl(tp[0].txt,a))}</textarea></label>
+   <a class="btn ok" id="ems" style="width:100%;min-height:52px;display:flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="#">💬 Enviar no WhatsApp</a>`);
+  const x=$('#emx'),go=$('#ems'),upd=()=>{go.href='https://wa.me/'+w+'?text='+encodeURIComponent(x.value)};upd();
+  x.addEventListener('input',upd);
+  $('#emt').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('#emt').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));x.value=fillTpl(tp[+b.dataset.i].txt,a);upd();x.focus()};
+  go.onclick=()=>{api('/api/admin/agenda/'+a.id,{method:'PATCH',body:{lembrete:1}}).catch(()=>{});setTimeout(closeModal,300)};
 }
 /* ------------------ CLIENTES ------------------ */
 VIEWS.clientes=async el=>{
@@ -1114,6 +1126,7 @@ document.addEventListener('click',async e=>{
   if(x=D('fechar'))return fecharAtendimento(+x.dataset.fechar).catch(err);
   if(x=D('st')){try{await api('/api/admin/agenda/'+x.dataset.id,{method:'PATCH',body:{status:x.dataset.st}});const a=S.ag.find(y=>y.id==x.dataset.id);if(a)a.status=x.dataset.st;S.view==='agenda'?drawAgenda($('#page')):page();toast(x.dataset.st==='cancelado'?'Agendamento cancelado':'Atualizado')}catch(e2){err(e2)}return}
   if(x=D('unbl')){try{await api('/api/admin/bloqueios/'+x.dataset.unbl,{method:'DELETE'});toast('Horário liberado');page()}catch(e2){err(e2)}return}
+  if(x=D('edmsg'))return editarMsg(+x.dataset.edmsg);
   if(x=D('lemb')){api('/api/admin/agenda/'+x.dataset.lemb,{method:'PATCH',body:{lembrete:1}}).catch(()=>{});return}
   if((x=D('cli'))&&!t.closest('a')){return fichaCli(+x.dataset.cli)}
   if(x=D('clf')){S.cliF=x.dataset.clf;return page()}
