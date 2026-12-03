@@ -9,7 +9,7 @@ const PLANO_NIVEL = { start: 1, essencial: 2, profissional: 3, premium: 4 };
 const LIMITE_PROS = { 1: 1, 2: 3, 3: 8, 4: 999 };
 // recursos e o plano mínimo que já inclui cada um (a agência pode liberar avulso por loja)
 const REC = { produtos: 2, pagamentos: 2, reativar: 2, caixa: 2, comissoes: 2, estoque: 2, contas: 2, assinaturas: 2, relatorios: 2, avisos: 3, fidelidade: 3, espera: 3, metas: 4, ia: 4, campanhas: 4 };
-const temR = (neg, k) => (PLANO_NIVEL[neg.plano] || 1) >= (REC[k] || 1) || extrasDe(neg).recursos.includes(k);
+const temR = (neg, k) => { const ex = extrasDe(neg); if (ex.semRecursos.includes(k)) return false; return (PLANO_NIVEL[neg.plano] || 1) >= (REC[k] || 1) || ex.recursos.includes(k); };
 const limPros = neg => extrasDe(neg).limitePros || LIMITE_PROS[PLANO_NIVEL[neg.plano] || 1];
 const IA_MODELOS = ['@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-4-scout-17b-16e-instruct'];
 
@@ -282,7 +282,7 @@ function extrasDe(n) {
   let e = {}; try { e = JSON.parse(n.extras || '{}') || {}; } catch { }
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
   o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
-  o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0;
+  o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.semRecursos = Array.isArray(e.semRecursos) ? e.semRecursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0;
   return o;
 }
 const visitasPlano = pl => Math.min(Math.max(pl.usos_mes || 4, 1), 8);
@@ -580,7 +580,7 @@ async function apiAgencia(req, env, url) {
   const saida = async n => {
     const ex = extrasDe(n);
     const st = await one(env, `SELECT (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado') ag_total, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>=?2 AND dia<=?3) ag_30, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>?3) ag_futuros, (SELECT MAX(dia) FROM agendamentos WHERE negocio_id=?1) ultimo, (SELECT COUNT(*) FROM clientes WHERE negocio_id=?1) clientes, (SELECT COUNT(*) FROM profissionais WHERE negocio_id=?1 AND ativo=1) pros, (SELECT email FROM usuarios WHERE negocio_id=?1 AND papel='dono' ORDER BY id LIMIT 1) email`, n.id, d30, hoje);
-    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: (PLANO_PRECO[n.plano] || 0) + ex.adicional, adicional: ex.adicional, recursos: ex.recursos, limitePros: ex.limitePros, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
+    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: (PLANO_PRECO[n.plano] || 0) + ex.adicional, adicional: ex.adicional, recursos: ex.recursos, semRecursos: ex.semRecursos, limitePros: ex.limitePros, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
   };
   if (p === '/api/agencia/negocios' && m === 'GET') {
     const ns = await all(env, "SELECT * FROM negocios WHERE slug NOT LIKE 'demo-%' ORDER BY id DESC");
@@ -629,6 +629,7 @@ async function apiAgencia(req, env, url) {
       if (b.seg !== undefined || b.cor !== undefined) { const seg = b.seg !== undefined ? str(b.seg, 20) : (ex.tema && ex.tema.seg); if (!temaOk(seg)) return erro('Modelo inválido'); ex.tema = { seg, cor: int(b.cor !== undefined ? b.cor : (ex.tema && ex.tema.cor) || 1, 1, 8) }; }
       if (b.suspenso !== undefined) ex.suspenso = !!b.suspenso;
       if (Array.isArray(b.recursos)) ex.recursos = [...new Set(b.recursos.filter(k => REC[k]))];
+      if (Array.isArray(b.semRecursos)) ex.semRecursos = [...new Set(b.semRecursos.filter(k => REC[k]))];
       if (b.limitePros !== undefined) ex.limitePros = int(b.limitePros || 0, 0, 999);
       if (b.adicional !== undefined) ex.adicional = cent(b.adicional || 0);
       const plano = b.plano !== undefined ? (PLANO_NIVEL[b.plano] ? b.plano : n.plano) : n.plano;

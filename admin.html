@@ -351,7 +351,7 @@ const TIT={};MENU.forEach(g=>g.items.forEach(i=>TIT[i[0]]=i[1]));
 let S={user:null,neg:null,pros:[],formas:[],view:(location.hash.slice(1)||'agenda'),day:hoje(),ag:[],bl:[],sv:null,prod:null,cli:null,q:'',cfgTab:'dados',closed:{},proF:0};
 try{S.closed=JSON.parse(localStorage.getItem('cd_closed')||'{}')}catch(e){}
 const nivel=()=>PLANOS[S.neg?.plano]||1;
-const tem0=k=>nivel()>=(MIN[k]||1)||((S.neg?.extras?.recursos)||[]).includes(k);
+const tem0=k=>!((S.neg?.extras?.semRecursos)||[]).includes(k)&&(nivel()>=(MIN[k]||1)||((S.neg?.extras?.recursos)||[]).includes(k));
 const tem=k=>tem0(k)||(k==='pagamentos'&&tem0('caixa'))||(k==='produtos'&&(tem0('caixa')||tem0('estoque')));
 const prosAtivos=()=>S.pros.filter(p=>p.ativo);
 const proNome=id=>(S.pros.find(p=>p.id==id)||{}).nome||'';
