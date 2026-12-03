@@ -7,6 +7,10 @@ const APPS_PROPRIOS = ['abarbearia']; // clientes com app exclusivo (arquivo pr�
 const SESS_DAYS = 30;
 const PLANO_NIVEL = { start: 1, essencial: 2, profissional: 3, premium: 4 };
 const LIMITE_PROS = { 1: 1, 2: 3, 3: 8, 4: 999 };
+// recursos e o plano mínimo que já inclui cada um (a agência pode liberar avulso por loja)
+const REC = { produtos: 2, pagamentos: 2, reativar: 2, caixa: 2, comissoes: 2, estoque: 2, contas: 2, assinaturas: 2, relatorios: 2, avisos: 3, fidelidade: 3, espera: 3, metas: 4, ia: 4, campanhas: 4 };
+const temR = (neg, k) => (PLANO_NIVEL[neg.plano] || 1) >= (REC[k] || 1) || extrasDe(neg).recursos.includes(k);
+const limPros = neg => extrasDe(neg).limitePros || LIMITE_PROS[PLANO_NIVEL[neg.plano] || 1];
 const IA_MODELOS = ['@cf/zai-org/glm-4.7-flash', '@cf/google/gemma-4-26b-a4b-it', '@cf/meta/llama-4-scout-17b-16e-instruct'];
 
 /* ================================================================== */
@@ -278,6 +282,7 @@ function extrasDe(n) {
   let e = {}; try { e = JSON.parse(n.extras || '{}') || {}; } catch { }
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
   o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
+  o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0;
   return o;
 }
 const visitasPlano = pl => Math.min(Math.max(pl.usos_mes || 4, 1), 8);
@@ -459,10 +464,10 @@ const cookieSess = (tok, maxAge) => `cd_sess=${tok}; Path=/; HttpOnly; Secure; S
 /* Cadastros simples (produtos, formas de pagamento, despesas, planos) */
 /* ================================================================== */
 const CRUD = {
-  produtos: { t: 'produtos', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], custo: ['m', 'custo_c'], estoque: ['i'], estoque_min: ['i'], ativo: ['b'] }, ord: 'ativo DESC, nome', soft: 1, nivel: 2 },
-  pagamentos: { t: 'formas_pag', f: { nome: ['s', 40, 1], taxa: ['n'], ativo: ['b'], ordem: ['i'] }, ord: 'ativo DESC, ordem, id', soft: 1, nivel: 2 },
-  despesas: { t: 'despesas', f: { descricao: ['s', 120, 1], categoria: ['s', 40], valor: ['m', 'valor_c'], vencimento: ['d'], pago: ['b'], pago_em: ['d'], recorrente: ['b'], obs: ['s', 300] }, ord: 'vencimento, id', range: 'vencimento', nivel: 2 },
-  planos: { t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], servico_id: ['i'], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
+  produtos: { rec: ['produtos', 'caixa', 'estoque'], t: 'produtos', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], custo: ['m', 'custo_c'], estoque: ['i'], estoque_min: ['i'], ativo: ['b'] }, ord: 'ativo DESC, nome', soft: 1, nivel: 2 },
+  pagamentos: { rec: ['pagamentos', 'caixa'], t: 'formas_pag', f: { nome: ['s', 40, 1], taxa: ['n'], ativo: ['b'], ordem: ['i'] }, ord: 'ativo DESC, ordem, id', soft: 1, nivel: 2 },
+  despesas: { rec: ['contas'], t: 'despesas', f: { descricao: ['s', 120, 1], categoria: ['s', 40], valor: ['m', 'valor_c'], vencimento: ['d'], pago: ['b'], pago_em: ['d'], recorrente: ['b'], obs: ['s', 300] }, ord: 'vencimento, id', range: 'vencimento', nivel: 2 },
+  planos: { rec: ['assinaturas'], t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], servico_id: ['i'], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
 };
 function crudIn(spec, b, parcial) {
   const cols = [], vals = [];
@@ -575,7 +580,7 @@ async function apiAgencia(req, env, url) {
   const saida = async n => {
     const ex = extrasDe(n);
     const st = await one(env, `SELECT (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado') ag_total, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>=?2 AND dia<=?3) ag_30, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>?3) ag_futuros, (SELECT MAX(dia) FROM agendamentos WHERE negocio_id=?1) ultimo, (SELECT COUNT(*) FROM clientes WHERE negocio_id=?1) clientes, (SELECT COUNT(*) FROM profissionais WHERE negocio_id=?1 AND ativo=1) pros, (SELECT email FROM usuarios WHERE negocio_id=?1 AND papel='dono' ORDER BY id LIMIT 1) email`, n.id, d30, hoje);
-    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: PLANO_PRECO[n.plano] || 0, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
+    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: (PLANO_PRECO[n.plano] || 0) + ex.adicional, adicional: ex.adicional, recursos: ex.recursos, limitePros: ex.limitePros, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
   };
   if (p === '/api/agencia/negocios' && m === 'GET') {
     const ns = await all(env, "SELECT * FROM negocios WHERE slug NOT LIKE 'demo-%' ORDER BY id DESC");
@@ -623,6 +628,9 @@ async function apiAgencia(req, env, url) {
       const b = await corpo(req), ex = extrasDe(n);
       if (b.seg !== undefined || b.cor !== undefined) { const seg = b.seg !== undefined ? str(b.seg, 20) : (ex.tema && ex.tema.seg); if (!temaOk(seg)) return erro('Modelo inválido'); ex.tema = { seg, cor: int(b.cor !== undefined ? b.cor : (ex.tema && ex.tema.cor) || 1, 1, 8) }; }
       if (b.suspenso !== undefined) ex.suspenso = !!b.suspenso;
+      if (Array.isArray(b.recursos)) ex.recursos = [...new Set(b.recursos.filter(k => REC[k]))];
+      if (b.limitePros !== undefined) ex.limitePros = int(b.limitePros || 0, 0, 999);
+      if (b.adicional !== undefined) ex.adicional = cent(b.adicional || 0);
       const plano = b.plano !== undefined ? (PLANO_NIVEL[b.plano] ? b.plano : n.plano) : n.plano;
       const nome = b.nome !== undefined ? (str(b.nome, 80) || n.nome) : n.nome;
       const wa = b.whatsapp !== undefined ? String(b.whatsapp).replace(/\D/g, '') : n.whatsapp;
@@ -661,7 +669,7 @@ async function api(req, env, url, ctx) {
   if (p === '/api/negocio' && m === 'GET') {
     const pros = await all(env, 'SELECT * FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id', neg.id);
     const sv = await all(env, 'SELECT * FROM servicos WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id', neg.id);
-    const lista = pros.slice(0, LIMITE_PROS[nivel]).map(x => ({ id: x.id, nome: x.nome, cargo: x.cargo, bio: x.bio, foto: x.foto }));
+    const lista = pros.slice(0, limPros(neg)).map(x => ({ id: x.id, nome: x.nome, cargo: x.cargo, bio: x.bio, foto: x.foto }));
     return json({ negocio: negocioPublico(neg), pro: lista[0] || null, pros: lista, servicos: sv.map(svOut) });
   }
   if (p === '/api/ocupados' && m === 'GET') {
@@ -718,12 +726,12 @@ async function api(req, env, url, ctx) {
   }
   /* ---- assinatura pelo app: agenda as visitas do mês no mesmo dia da semana e horário ---- */
   if (p === '/api/assinatura/planos' && m === 'GET') {
-    if (nivel < 2) return json({ planos: [] });
+    if (!temR(neg, 'assinaturas')) return json({ planos: [] });
     const pl = await all(env, 'SELECT * FROM planos_ass WHERE negocio_id=? AND ativo=1 AND servico_id>0 ORDER BY preco_c, id', neg.id);
     return json({ planos: pl.map(x => ({ id: x.id, nome: x.nome, preco: x.preco_c / 100, descricao: x.descricao, usos: x.usos_mes || 0, visitas: visitasPlano(x), servico: x.servico_id || 0 })) });
   }
   if ((p === '/api/assinatura/previa' && m === 'GET') || (p === '/api/assinar' && m === 'POST')) {
-    if (nivel < 2) return erro('Assinaturas indisponíveis', 403);
+    if (!temR(neg, 'assinaturas')) return erro('Assinaturas indisponíveis', 403);
     const b = m === 'POST' ? await corpo(req) : Object.fromEntries(url.searchParams);
     const plano = await one(env, 'SELECT * FROM planos_ass WHERE id=? AND negocio_id=? AND ativo=1 AND servico_id>0', +b.plano, neg.id);
     if (!plano) return erro('Escolha um plano');
@@ -806,6 +814,7 @@ async function api(req, env, url, ctx) {
   const s = await sessao(env, req);
   if (!s || s.negocio_id !== neg.id) return erro('Faça login', 401);
   const exige = nv => nivel < nv ? erro('Disponível em um plano superior', 403) : null;
+  const exigeR = (...ks) => ks.some(k => temR(neg, k)) ? null : erro('Disponível em um plano superior', 403);
 
   if (p === '/api/admin/logout' && m === 'POST') { await run(env, 'DELETE FROM sessoes WHERE token_hash=?', await sha256(getCookie(req, 'cd_sess'))); return json({ ok: true }, 200, { 'set-cookie': cookieSess('x', 0) }); }
   if (p === '/api/admin/me' && m === 'GET') {
@@ -858,7 +867,7 @@ async function api(req, env, url, ctx) {
     if (m !== 'DELETE' && dados[0].length < 2) return erro('Informe o nome');
     if (m === 'POST' || (m === 'PUT' && b.ativo !== false)) {
       const ativos = (await one(env, 'SELECT COUNT(*) c FROM profissionais WHERE negocio_id=? AND ativo=1 AND id!=?', neg.id, pr[1] ? +pr[1] : 0)).c;
-      if (ativos >= LIMITE_PROS[nivel]) return erro(`Seu plano permite até ${LIMITE_PROS[nivel]} ${LIMITE_PROS[nivel] > 1 ? 'profissionais ativos' : 'profissional ativo'}`, 403);
+      if (ativos >= limPros(neg)) return erro(`Seu plano permite até ${limPros(neg)} ${limPros(neg) > 1 ? 'profissionais ativos' : 'profissional ativo'}`, 403);
     }
     if (m === 'POST') { const r = await run(env, 'INSERT INTO profissionais(nome,cargo,bio,foto,comissao_serv,comissao_prod,ativo,ordem,negocio_id) VALUES(?,?,?,?,?,?,?,?,?)', ...dados, neg.id); return json({ id: r.meta.last_row_id }); }
     if (m === 'PUT' && pr[1]) { await run(env, 'UPDATE profissionais SET nome=?,cargo=?,bio=?,foto=?,comissao_serv=?,comissao_prod=?,ativo=?,ordem=? WHERE id=? AND negocio_id=?', ...dados, +pr[1], neg.id); return json({ ok: true }); }
@@ -877,7 +886,7 @@ async function api(req, env, url, ctx) {
   // ---- cadastros simples
   let cr = p.match(/^\/api\/admin\/(produtos|pagamentos|despesas|planos)(?:\/(\d+))?$/);
   if (cr) {
-    const spec = CRUD[cr[1]]; const bl = exige(spec.nivel); if (bl) return bl;
+    const spec = CRUD[cr[1]]; const bl = exigeR(...spec.rec); if (bl) return bl;
     if (m === 'GET') {
       const per = spec.range ? periodo(url) : null;
       const rows = per ? await all(env, `SELECT * FROM ${spec.t} WHERE negocio_id=? AND ${spec.range} BETWEEN ? AND ? ORDER BY ${spec.ord}`, neg.id, per[0], per[1]) : await all(env, `SELECT * FROM ${spec.t} WHERE negocio_id=? ORDER BY ${spec.ord}`, neg.id);
@@ -1006,7 +1015,7 @@ async function api(req, env, url, ctx) {
   // ---- caixa / vendas
   let vd = p.match(/^\/api\/admin\/vendas(?:\/(\d+))?$/);
   if (vd) {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('caixa'); if (bl) return bl;
     if (m === 'GET') {
       const per = periodo(url); if (!per) return erro('Período inválido');
       const v = await all(env, `SELECT v.*, c.nome cliente, p.nome profissional, f.nome forma FROM vendas v LEFT JOIN clientes c ON c.id=v.cliente_id LEFT JOIN profissionais p ON p.id=v.profissional_id LEFT JOIN formas_pag f ON f.id=v.forma_id WHERE v.negocio_id=? AND v.dia BETWEEN ? AND ? ORDER BY v.dia DESC, v.id DESC`, neg.id, per[0], per[1]);
@@ -1054,12 +1063,12 @@ async function api(req, env, url, ctx) {
   }
   // ---- estoque
   if (p === '/api/admin/estoque' && m === 'GET') {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('estoque'); if (bl) return bl;
     const mov = await all(env, `SELECT e.*, p.nome produto FROM estoque_mov e JOIN produtos p ON p.id=e.produto_id WHERE e.negocio_id=? ORDER BY e.id DESC LIMIT 100`, neg.id);
     return json({ movimentos: mov.map(x => ({ ...x, custo: reais(x.custo_c) })) });
   }
   if (p === '/api/admin/estoque' && m === 'POST') {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('estoque'); if (bl) return bl;
     const b = await corpo(req), pd = await one(env, 'SELECT * FROM produtos WHERE id=? AND negocio_id=?', +b.produto, neg.id); if (!pd) return erro('Produto inválido');
     const tipo = ['entrada', 'saida', 'ajuste'].includes(b.tipo) ? b.tipo : 'entrada', qtd = int(b.qtd, 0, 99999), custo = b.custo != null && b.custo !== '' ? cent(b.custo) : pd.custo_c, dia = agoraBR().dia;
     if (tipo !== 'ajuste' && !qtd) return erro('Informe a quantidade');
@@ -1072,7 +1081,7 @@ async function api(req, env, url, ctx) {
   }
   // ---- comissões
   if (p === '/api/admin/comissoes' && m === 'GET') {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('comissoes'); if (bl) return bl;
     const per = periodo(url); if (!per) return erro('Período inválido');
     const rel = await relatorio(env, neg.id, per[0], per[1]);
     const lanc = await all(env, `SELECT l.*, p.nome profissional FROM comissao_lanc l JOIN profissionais p ON p.id=l.profissional_id WHERE l.negocio_id=? AND l.dia BETWEEN ? AND ? ORDER BY l.dia DESC, l.id DESC`, neg.id, per[0], per[1]);
@@ -1080,14 +1089,14 @@ async function api(req, env, url, ctx) {
   }
   let lc = p.match(/^\/api\/admin\/comissoes\/lanc(?:\/(\d+))?$/);
   if (lc) {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('comissoes'); if (bl) return bl;
     if (m === 'POST') { const b = await corpo(req); if (!['vale', 'pagamento', 'bonus'].includes(b.tipo) || !cent(b.valor)) return erro('Informe tipo e valor'); const pro = await one(env, 'SELECT id FROM profissionais WHERE id=? AND negocio_id=?', +b.profissional, neg.id); if (!pro) return erro('Profissional inválido'); const r = await run(env, 'INSERT INTO comissao_lanc(negocio_id,profissional_id,tipo,valor_c,dia,obs) VALUES(?,?,?,?,?,?)', neg.id, pro.id, b.tipo, cent(b.valor), diaValido(b.dia) ? b.dia : agoraBR().dia, str(b.obs, 200)); return json({ id: r.meta.last_row_id }); }
     if (m === 'DELETE' && lc[1]) { await run(env, 'DELETE FROM comissao_lanc WHERE id=? AND negocio_id=?', +lc[1], neg.id); return json({ ok: true }); }
   }
   // ---- assinaturas
   let as = p.match(/^\/api\/admin\/assinaturas(?:\/(\d+))?(\/pagar)?$/);
   if (as) {
-    const bl = exige(2); if (bl) return bl;
+    const bl = exigeR('assinaturas'); if (bl) return bl;
     if (m === 'GET') {
       const ini = agoraBR().dia.slice(0, 8) + '01';
       const r = await all(env, `SELECT a.*, c.nome cliente, c.telefone, p.nome plano, p.preco_c, p.usos_mes,
@@ -1113,17 +1122,17 @@ async function api(req, env, url, ctx) {
     if (m === 'PUT' && as[1]) { const b = await corpo(req); const sets = [], vals = []; if (['ativa', 'pendente', 'pausada', 'cancelada'].includes(b.status)) { sets.push('status=?'); vals.push(b.status); } if (diaValido(b.proximo_venc)) { sets.push('proximo_venc=?'); vals.push(b.proximo_venc); } if ('obs' in b) { sets.push('obs=?'); vals.push(str(b.obs, 300)); } if (!sets.length) return erro('Nada para salvar'); await run(env, `UPDATE assinaturas SET ${sets.join(',')} WHERE id=? AND negocio_id=?`, ...vals, +as[1], neg.id); return json({ ok: true }); }
   }
   // ---- relatório
-  if (p === '/api/admin/relatorio' && m === 'GET') { const bl = exige(2); if (bl) return bl; const per = periodo(url); if (!per) return erro('Período inválido'); return json(await relatorio(env, neg.id, per[0], per[1])); }
+  if (p === '/api/admin/relatorio' && m === 'GET') { const bl = exigeR('relatorios'); if (bl) return bl; const per = periodo(url); if (!per) return erro('Período inválido'); return json(await relatorio(env, neg.id, per[0], per[1])); }
   // ---- fidelidade
   if (p === '/api/admin/fidelidade' && m === 'GET') {
-    const bl = exige(3); if (bl) return bl;
+    const bl = exigeR('fidelidade'); if (bl) return bl;
     const fx = extrasDe(neg).fidelidade, cls = await all(env, 'SELECT id, nome, telefone FROM clientes WHERE negocio_id=?', neg.id), out = [];
     for (const c of cls) { const pts = await pontosFid(env, neg.id, c.id); if (pts > 0) out.push({ ...c, pontos: pts }); }
     const resg = await all(env, 'SELECT r.*, c.nome FROM fid_resgates r JOIN clientes c ON c.id=r.cliente_id WHERE r.negocio_id=? ORDER BY r.id DESC LIMIT 30', neg.id);
     return json({ meta: fx.meta, premio: fx.premio, clientes: out.sort((a, b) => b.pontos - a.pontos), resgates: resg });
   }
   if (p === '/api/admin/fidelidade/resgatar' && m === 'POST') {
-    const bl = exige(3); if (bl) return bl;
+    const bl = exigeR('fidelidade'); if (bl) return bl;
     const b = await corpo(req), fx = extrasDe(neg).fidelidade, c = await one(env, 'SELECT id FROM clientes WHERE id=? AND negocio_id=?', +b.cliente, neg.id); if (!c) return erro('Cliente inválido');
     if (await pontosFid(env, neg.id, c.id) < fx.meta) return erro('O cliente ainda não completou o cartão');
     await run(env, 'INSERT INTO fid_resgates(negocio_id,cliente_id,dia,premio) VALUES(?,?,?,?)', neg.id, c.id, agoraBR().dia, fx.premio);
@@ -1132,7 +1141,7 @@ async function api(req, env, url, ctx) {
   // ---- lista de espera
   let es = p.match(/^\/api\/admin\/espera(?:\/(\d+))?$/);
   if (es) {
-    const bl = exige(3); if (bl) return bl;
+    const bl = exigeR('espera'); if (bl) return bl;
     if (m === 'GET') return json({ espera: await all(env, `SELECT * FROM espera WHERE negocio_id=? AND (status IN ('aguardando','avisado') OR dia>=?) ORDER BY CASE status WHEN 'aguardando' THEN 0 WHEN 'avisado' THEN 1 ELSE 2 END, dia, id`, neg.id, addDias(agoraBR().dia, -7)) });
     if (m === 'POST') { const b = await corpo(req), nome = str(b.nome, 80), tel = soDig(b.tel); if (nome.length < 2 || !diaValido(b.dia)) return erro('Informe nome e dia'); const r = await run(env, 'INSERT INTO espera(negocio_id,nome,telefone,dia,periodo,servico,obs) VALUES(?,?,?,?,?,?,?)', neg.id, nome, tel, b.dia, ['manha', 'tarde', 'noite', 'qualquer'].includes(b.periodo) ? b.periodo : 'qualquer', str(b.servico, 120), str(b.obs, 300)); return json({ id: r.meta.last_row_id }); }
     if (m === 'PATCH' && es[1]) { const b = await corpo(req); if (!['aguardando', 'avisado', 'agendado', 'cancelado'].includes(b.status)) return erro('Status inválido'); await run(env, 'UPDATE espera SET status=? WHERE id=? AND negocio_id=?', b.status, +es[1], neg.id); return json({ ok: true }); }
@@ -1140,12 +1149,12 @@ async function api(req, env, url, ctx) {
   }
   // ---- campanhas
   if (p === '/api/admin/campanhas/segmento' && m === 'GET') {
-    const bl = exige(4); if (bl) return bl;
+    const bl = exigeR('campanhas'); if (bl) return bl;
     return json({ clientes: await segmento(env, neg.id, url.searchParams.get('tipo'), url.searchParams) });
   }
   let cp = p.match(/^\/api\/admin\/campanhas(?:\/(\d+))?$/);
   if (cp) {
-    const bl = exige(4); if (bl) return bl;
+    const bl = exigeR('campanhas'); if (bl) return bl;
     if (m === 'GET') return json({ campanhas: await all(env, 'SELECT * FROM campanhas WHERE negocio_id=? ORDER BY id DESC LIMIT 50', neg.id) });
     if (m === 'POST') {
       const b = await corpo(req), msg = str(b.mensagem, 600), nome = str(b.nome, 80) || 'Campanha';
@@ -1159,7 +1168,7 @@ async function api(req, env, url, ctx) {
     if (m === 'PATCH' && cp[1]) { await run(env, 'UPDATE campanhas SET enviados=enviados+1 WHERE id=? AND negocio_id=?', +cp[1], neg.id); return json({ ok: true }); }
   }
   // ---- IA (teste no painel)
-  if (p === '/api/admin/ia/teste' && m === 'POST') { const bl = exige(4); if (bl) return bl; return json({ resposta: await respostaIA(env, neg, (await corpo(req)).msgs) }); }
+  if (p === '/api/admin/ia/teste' && m === 'POST') { const bl = exigeR('ia'); if (bl) return bl; return json({ resposta: await respostaIA(env, neg, (await corpo(req)).msgs) }); }
   // ---- arquivos e senha
   if (p === '/api/admin/arquivo' && m === 'POST') {
     const b = await corpo(req), mt = String(b.dataUrl || '').match(/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+/=]+)$/);
@@ -1238,6 +1247,7 @@ export default {
         }
       }
     }
+    if ((url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname === '/entrar') && !url.searchParams.get('n')) return Response.redirect(new URL('/agencia', url), 302);
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) { if (env.DB) { await init(env); ctx.waitUntil(cron(env)); } }

@@ -351,6 +351,8 @@ const TIT={};MENU.forEach(g=>g.items.forEach(i=>TIT[i[0]]=i[1]));
 let S={user:null,neg:null,pros:[],formas:[],view:(location.hash.slice(1)||'agenda'),day:hoje(),ag:[],bl:[],sv:null,prod:null,cli:null,q:'',cfgTab:'dados',closed:{},proF:0};
 try{S.closed=JSON.parse(localStorage.getItem('cd_closed')||'{}')}catch(e){}
 const nivel=()=>PLANOS[S.neg?.plano]||1;
+const tem0=k=>nivel()>=(MIN[k]||1)||((S.neg?.extras?.recursos)||[]).includes(k);
+const tem=k=>tem0(k)||(k==='pagamentos'&&tem0('caixa'))||(k==='produtos'&&(tem0('caixa')||tem0('estoque')));
 const prosAtivos=()=>S.pros.filter(p=>p.ativo);
 const proNome=id=>(S.pros.find(p=>p.id==id)||{}).nome||'';
 
@@ -374,7 +376,7 @@ async function loginView(){
 function shell(){
   const nv=nivel();
   const nav=MENU.map((g,gi)=>{
-    const items=g.items.map(([k,t,i,c,mn])=>{const lk=nv<mn;return `<button class="it ${S.view===k?'on':''} ${lk?'locked':''}" data-go="${k}">${ic(i,c)}<span>${t}</span>${lk?'<span class="lk">🔒</span>':''}</button>`}).join('');
+    const items=g.items.map(([k,t,i,c,mn])=>{const lk=!tem(k);return `<button class="it ${S.view===k?'on':''} ${lk?'locked':''}" data-go="${k}">${ic(i,c)}<span>${t}</span>${lk?'<span class="lk">🔒</span>':''}</button>`}).join('');
     if(!g.g)return items;
     return `<div class="grp ${S.closed[gi]?'closed':''}"><button data-grp="${gi}">${g.g}<i>⌄</i></button><div class="items">${items}</div></div>`;
   }).join('');
@@ -392,7 +394,7 @@ function head(t,sub,extra=''){return `<div class="head"><div><h1>${t}</h1>${sub?
 const VIEWS={};
 async function page(){
   const el=$('#page'),v=S.view;
-  if(nivel()<(MIN[v]||1))return lockedView(el,v);
+  if(!tem(v))return lockedView(el,v);
   const f=VIEWS[v];
   if(!f){S.view='agenda';return page()}
   try{await f(el)}catch(e){if(e.message!=='login')el.innerHTML=head(TIT[v]||'')+`<div class="card empty">${esc(e.message)}<br><br><button class="btn sec" data-act="reload">Tentar de novo</button></div>`}
@@ -421,7 +423,7 @@ const sw=(id,on,lbl)=>`<span class="sw"><input type="checkbox" id="${id}" ${on?'
 const optPros=(sel,vazio)=>(vazio?`<option value="">${vazio}</option>`:'')+prosAtivos().map(p=>`<option value="${p.id}" ${p.id==sel?'selected':''}>${esc(p.nome)}</option>`).join('');
 const optFormas=sel=>S.formas.filter(f=>f.ativo).map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${esc(f.nome)}${f.taxa?` (taxa ${String(f.taxa).replace('.',',')}%)`:''}</option>`).join('');
 async function getSv(){if(!S.sv)S.sv=(await api('/api/admin/servicos')).servicos;return S.sv}
-async function getProd(){if(nivel()<2)return[];if(!S.prod)S.prod=(await api('/api/admin/produtos')).itens;return S.prod}
+async function getProd(){if(!tem('produtos')&&!tem('caixa'))return[];if(!S.prod)S.prod=(await api('/api/admin/produtos')).itens;return S.prod}
 async function getCli(){if(!S.cli)S.cli=(await api('/api/admin/clientes')).clientes;return S.cli}
 async function salvarExtras(parcial){await api('/api/admin/negocio',{method:'PUT',body:{extras:{...S.neg.extras,...parcial}}});Object.assign(S.neg.extras,parcial)}
 const appLink=()=>SUBH?'https://'+location.hostname:location.origin+'/a/'+SLUG;
@@ -471,7 +473,7 @@ function selDay(k){
 function agCard(a,multi){
   const w=waNum(a.telefone),msg=encodeURIComponent(fillTpl(getTpls()[0].txt,a));
   const pago=a.venda_id?`<span class="pg">· 💰 pago no caixa</span>`:'';
-  const btnAt=a.status!=='atendido'&&a.status!=='cancelado'?`<button class="btn sm ok" data-fechar="${a.id}">✓ Atendido${nivel()>=2?' · cobrar':''}</button>`:(a.status==='atendido'&&!a.venda_id&&nivel()>=2?`<button class="btn sm sec" data-fechar="${a.id}">💰 Lançar no caixa</button>`:'');
+  const btnAt=a.status!=='atendido'&&a.status!=='cancelado'?`<button class="btn sm ok" data-fechar="${a.id}">✓ Atendido${tem('caixa')?' · cobrar':''}</button>`:(a.status==='atendido'&&!a.venda_id&&tem('caixa')?`<button class="btn sm sec" data-fechar="${a.id}">💰 Lançar no caixa</button>`:'');
   return `<div class="card ag ${a.status}"><div class="hr"><b>${hm(a.inicio)}</b><small>${hm(a.inicio+a.minutos)}</small></div><div class="bd">
   <b data-cli="${a.cliente_id}" style="cursor:pointer">${esc(a.cliente)}</b><span class="st ${a.status}">${a.status}</span><p>${esc(a.servicos)} · ${brl(a.total)}${multi&&a.profissional?' · '+esc(a.profissional):''}${a.origem==='painel'?' · pelo painel':''} ${pago}</p>${a.obs?`<p>📝 ${esc(a.obs)}</p>`:''}
   <div class="act">${btnAt}${a.status==='confirmado'?`<button class="btn sm sec" data-st="faltou" data-id="${a.id}">Faltou</button>`:''}${w?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${msg}" data-lemb="${a.id}">💬 WhatsApp</a><button class="btn sm sec" data-edmsg="${a.id}">✏️ Editar mensagem</button>`:''}${a.venda_id?'':`<button class="btn sm sec" data-edag="${a.id}">🗓️ Editar</button>`}${a.status!=='cancelado'?`<button class="btn sm dan" data-st="cancelado" data-id="${a.id}">Cancelar</button>`:`<button class="btn sm sec" data-st="confirmado" data-id="${a.id}">Reativar</button>`}</div></div></div>`;
@@ -520,7 +522,7 @@ function bloquear(){
 }
 async function fecharAtendimento(id){
   const a=S.ag.find(x=>x.id==id);if(!a)return;
-  if(nivel()<2){try{await api('/api/admin/agenda/'+id,{method:'PATCH',body:{status:'atendido'}});a.status='atendido';drawAgenda($('#page'));toast('Marcado como atendido ✓')}catch(err){toast(err.message,1)}return}
+  if(!tem('caixa')){try{await api('/api/admin/agenda/'+id,{method:'PATCH',body:{status:'atendido'}});a.status='atendido';drawAgenda($('#page'));toast('Marcado como atendido ✓')}catch(err){toast(err.message,1)}return}
   const ids=String(a.servico_ids||'').split(',').map(Number).filter(Boolean);
   const itens=ids.length?ids.map(i=>({tipo:'servico',id:i})):[{tipo:'avulso',nome:a.servicos,preco:a.total}];
   vendaModal({agendamento:a.id,cliente:a.cliente_id,clienteNome:a.cliente,profissional:a.profissional_id,itens,titulo:'Fechar atendimento · '+a.cliente,
@@ -653,7 +655,7 @@ VIEWS.profissionais=async el=>{
   S.pros=(await api('/api/admin/profissionais')).profissionais;
   const lim=S.limitePros,at=prosAtivos().length;
   el.innerHTML=head('Profissionais',`${at} ${at==1?'ativo':'ativos'} · seu plano permite ${lim>=999?'profissionais ilimitados':'até '+lim}`,`<button class="btn" data-act="novopro" ${at>=lim?'disabled title="Limite do plano"':''}>+ Novo profissional</button>`)+
-  `<div class="prof">${S.pros.map(p=>`<div class="card ${p.ativo?'':'off'}"><div class="ft" style="${p.foto?`background-image:url('${esc(p.foto)}')`:''}">${p.foto?'':esc(p.nome[0])}</div><div class="grow" style="flex:1"><b>${esc(p.nome)}</b><br><small class="mut">${esc(p.cargo||'—')}${p.ativo?'':' · inativo'}</small>${nivel()>=2?`<br><small class="mut">Comissão: ${p.comissaoServ}% serviços · ${p.comissaoProd}% produtos</small>`:''}</div><button class="btn sm sec" data-edpro="${p.id}">Editar</button></div>`).join('')}</div>
+  `<div class="prof">${S.pros.map(p=>`<div class="card ${p.ativo?'':'off'}"><div class="ft" style="${p.foto?`background-image:url('${esc(p.foto)}')`:''}">${p.foto?'':esc(p.nome[0])}</div><div class="grow" style="flex:1"><b>${esc(p.nome)}</b><br><small class="mut">${esc(p.cargo||'—')}${p.ativo?'':' · inativo'}</small>${tem('comissoes')?`<br><small class="mut">Comissão: ${p.comissaoServ}% serviços · ${p.comissaoProd}% produtos</small>`:''}</div><button class="btn sm sec" data-edpro="${p.id}">Editar</button></div>`).join('')}</div>
   <p class="mut" style="font-size:13px;margin-top:14px">💡 Com mais de um profissional ativo, o cliente escolhe com quem quer agendar no app (ou "sem preferência").</p>`;
 };
 function editPro(p){
@@ -664,7 +666,7 @@ function editPro(p){
   <label class="fld"><span>Nome</span><input id="pn" value="${esc(p.nome)}" required></label>
   <label class="fld"><span>Cargo / especialidade</span><input id="pc" value="${esc(p.cargo)}" placeholder="Ex.: Barbeiro · 8 anos de experiência"></label>
   <label class="fld"><span>Resumo</span><textarea id="pb" rows="3" maxlength="600" placeholder="Ex.: Especialista em degradê e barba na toalha quente.">${esc(p.bio)}</textarea><small>Aparece no app. Deixe em branco para não mostrar.</small></label>
-  ${nivel()>=2?`<div class="g2"><label class="fld"><span>Comissão serviços (%)</span><input id="pcs" type="number" min="0" max="100" step="0.5" value="${p.comissaoServ}"></label><label class="fld"><span>Comissão produtos (%)</span><input id="pcp" type="number" min="0" max="100" step="0.5" value="${p.comissaoProd}"></label></div><small class="mut" style="display:block;margin:-6px 0 12px">Se for o dono, coloque 0%.</small>`:''}
+  ${tem('comissoes')?`<div class="g2"><label class="fld"><span>Comissão serviços (%)</span><input id="pcs" type="number" min="0" max="100" step="0.5" value="${p.comissaoServ}"></label><label class="fld"><span>Comissão produtos (%)</span><input id="pcp" type="number" min="0" max="100" step="0.5" value="${p.comissaoProd}"></label></div><small class="mut" style="display:block;margin:-6px 0 12px">Se for o dono, coloque 0%.</small>`:''}
   <div class="g2"><label class="fld"><span>Ordem no app</span><input id="po" type="number" value="${p.ordem}"></label>${p.id?`<label style="display:flex;align-items:center;gap:10px;margin-top:22px">${sw('pa',p.ativo)} Ativo (aparece no app)</label>`:''}</div>
   <button class="btn" style="width:100%;min-height:52px">Salvar</button></form>`);
   $('#pfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{toast('Enviando foto…');foto=await upload(f,800);$('#ppv').style.backgroundImage=`url('${foto}')`;$('#prm').hidden=false;toast('Foto pronta')}catch(err){toast(err.message,1)}};
@@ -789,7 +791,7 @@ VIEWS.avaliacoes=el=>{
   <label class="fld"><span>Link de avaliação do Google</span><input id="gl" value="${esc(S.neg.avaliarGoogle||'')}" placeholder="https://g.page/r/..."><small>No Google, abra o Perfil da sua empresa → "Pedir avaliações" → copie o link e cole aqui.</small></label>
   <button class="btn">Salvar</button>
   ${S.neg.avaliarGoogle?`<p style="margin-top:14px"><a class="btn sec sm" target="_blank" rel="noopener" href="${esc(S.neg.avaliarGoogle)}">Testar link ↗</a></p>`:''}
-  <p class="mut" style="margin-top:16px;font-size:14px">💡 Em Mensagens, use o modelo "Avaliação" para pedir com 1 toque.${nivel()>=3?' Em Avisos automáticos, ligue o pedido automático depois do atendimento.':' No plano Profissional, o pedido vai sozinho depois do atendimento.'}</p></form>`;
+  <p class="mut" style="margin-top:16px;font-size:14px">💡 Em Mensagens, use o modelo "Avaliação" para pedir com 1 toque.${tem('avisos')?' Em Avisos automáticos, ligue o pedido automático depois do atendimento.':' No plano Profissional, o pedido vai sozinho depois do atendimento.'}</p></form>`;
   $('#gf').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/negocio',{method:'PUT',body:{avaliar_google:$('#gl').value}});S.neg.avaliarGoogle=$('#gl').value;toast('Salvo!');page()}catch(err){toast(err.message,1)}};
 };
 /* ------------------ CAIXA (PDV) ------------------ */
