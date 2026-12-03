@@ -50,7 +50,8 @@ const MIGRACOES = [
   `ALTER TABLE agendamentos ADD COLUMN servico_ids TEXT DEFAULT ''`,
   `ALTER TABLE agendamentos ADD COLUMN lembrete_auto INTEGER DEFAULT 0`,
   `ALTER TABLE agendamentos ADD COLUMN avaliacao_auto INTEGER DEFAULT 0`,
-  `ALTER TABLE bloqueios ADD COLUMN profissional_id INTEGER`
+  `ALTER TABLE bloqueios ADD COLUMN profissional_id INTEGER`,
+  `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
 const EXTRAS_PADRAO = {
@@ -60,7 +61,7 @@ const EXTRAS_PADRAO = {
   ia: { ativo: false, nome: 'Assistente', instrucoes: 'Seja simpático, direto e use no máximo 3 frases.', info: '' },
   metas: { mensal: 0, porPro: {} }
 };
-const VERSAO_SCHEMA = 2;
+const VERSAO_SCHEMA = 3;
 const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
 
 /* ================================================================== */
@@ -169,6 +170,19 @@ async function seedDemos(env) {
     ]);
   }
 }
+// plano de assinatura de exemplo nas demonstrações
+const PLANO_DEMO = { barbearia: ['Clube do Corte', 'Corte'], tatuador: null, pet: ['Banho do Mês', 'Banho'], pet2: ['Banho do Mês', 'Banho'], estetica: ['Pele em Dia', 'Limpeza'], estetica2: ['Pele em Dia', 'Limpeza'], dentista: null, dentista2: null, dentista3: null, manicure: ['Mãos Sempre Lindas', 'Manicure'], psicologo: ['Terapia Mensal', 'Sessão'] };
+async function seedPlanosDemo(env) {
+  const negs = await all(env, `SELECT id, slug FROM negocios WHERE slug LIKE 'demo-%'`);
+  for (const n of negs) {
+    const cfg = PLANO_DEMO[n.slug.slice(5)]; if (!cfg) continue;
+    if (await one(env, 'SELECT id FROM planos_ass WHERE negocio_id=?', n.id)) continue;
+    const sv = await all(env, 'SELECT * FROM servicos WHERE negocio_id=? AND ativo=1 AND preco_centavos>0 ORDER BY ordem, id', n.id);
+    const s = sv.find(x => x.nome.toLowerCase().includes(cfg[1].toLowerCase())) || sv[0]; if (!s) continue;
+    const preco = Math.round(s.preco_centavos * 4 * 0.85 / 1000) * 1000 - 10;
+    await run(env, 'INSERT INTO planos_ass(negocio_id,nome,preco_c,descricao,usos_mes,servico_id) VALUES(?,?,?,?,?,?)', n.id, cfg[0], preco, `4× ${s.nome} por mês, sempre no mesmo dia e horário`, 4, s.id);
+  }
+}
 // ocupação de exemplo nas demonstrações (não grava nada; muda a cada dia)
 function ocupacaoDemo(neg, de, dias, pros) {
   const out = [], hor = JSON.parse(neg.horario || '{}'), passo = neg.passo || 30;
@@ -216,7 +230,7 @@ async function init(env) {
     await env.DB.batch([['Dinheiro', 0], ['Pix', 0], ['Cartão de débito', 1.99], ['Cartão de crédito', 3.49]].map((f, i) =>
       env.DB.prepare('INSERT INTO formas_pag(negocio_id,nome,taxa,ordem) VALUES(?,?,?,?)').bind(ng.id, f[0], f[1], i)));
   }
-  await seedDemos(env);
+  await seedDemos(env); try { await seedPlanosDemo(env); } catch (e) { }
   globalThis.__cdInit = true;
 }
 
@@ -266,6 +280,8 @@ function extrasDe(n) {
   o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
   return o;
 }
+const visitasPlano = pl => Math.min(Math.max(pl.usos_mes || 4, 1), 8);
+const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 function negocioPublico(n) {
   const { id, slug, nome, slogan, tipo, cidade, endereco, whatsapp, instagram, avaliar_google, capa, logo, plano, passo, dias_antecedencia } = n;
   const ex = extrasDe(n);
@@ -446,7 +462,7 @@ const CRUD = {
   produtos: { t: 'produtos', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], custo: ['m', 'custo_c'], estoque: ['i'], estoque_min: ['i'], ativo: ['b'] }, ord: 'ativo DESC, nome', soft: 1, nivel: 2 },
   pagamentos: { t: 'formas_pag', f: { nome: ['s', 40, 1], taxa: ['n'], ativo: ['b'], ordem: ['i'] }, ord: 'ativo DESC, ordem, id', soft: 1, nivel: 2 },
   despesas: { t: 'despesas', f: { descricao: ['s', 120, 1], categoria: ['s', 40], valor: ['m', 'valor_c'], vencimento: ['d'], pago: ['b'], pago_em: ['d'], recorrente: ['b'], obs: ['s', 300] }, ord: 'vencimento, id', range: 'vencimento', nivel: 2 },
-  planos: { t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
+  planos: { t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], servico_id: ['i'], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
 };
 function crudIn(spec, b, parcial) {
   const cols = [], vals = [];
@@ -699,6 +715,52 @@ async function api(req, env, url, ctx) {
     const ex = extrasDe(neg).fidelidade; if (!ex.ativo) return json({ ativo: false });
     const c = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, soDig(url.searchParams.get('tel')));
     return json({ ativo: true, meta: ex.meta, premio: ex.premio, pontos: c ? await pontosFid(env, neg.id, c.id) : 0 });
+  }
+  /* ---- assinatura pelo app: agenda as visitas do mês no mesmo dia da semana e horário ---- */
+  if (p === '/api/assinatura/planos' && m === 'GET') {
+    if (nivel < 2) return json({ planos: [] });
+    const pl = await all(env, 'SELECT * FROM planos_ass WHERE negocio_id=? AND ativo=1 AND servico_id>0 ORDER BY preco_c, id', neg.id);
+    return json({ planos: pl.map(x => ({ id: x.id, nome: x.nome, preco: x.preco_c / 100, descricao: x.descricao, usos: x.usos_mes || 0, visitas: visitasPlano(x), servico: x.servico_id || 0 })) });
+  }
+  if ((p === '/api/assinatura/previa' && m === 'GET') || (p === '/api/assinar' && m === 'POST')) {
+    if (nivel < 2) return erro('Assinaturas indisponíveis', 403);
+    const b = m === 'POST' ? await corpo(req) : Object.fromEntries(url.searchParams);
+    const plano = await one(env, 'SELECT * FROM planos_ass WHERE id=? AND negocio_id=? AND ativo=1 AND servico_id>0', +b.plano, neg.id);
+    if (!plano) return erro('Escolha um plano');
+    const svId = plano.servico_id;
+    const sv = await one(env, 'SELECT * FROM servicos WHERE id=? AND negocio_id=? AND ativo=1', svId, neg.id);
+    if (!sv) return erro('Escolha o serviço');
+    const wd = +b.wd, ini = +b.ini, pref = +b.profissional || 0;
+    if (!(wd >= 0 && wd <= 6) || !Number.isInteger(ini)) return erro('Escolha o dia da semana e o horário');
+    const now = agoraBR();
+    let d = diaValido(b.depois) && b.depois >= now.dia ? addDias(b.depois, 1) : now.dia;
+    while (diaSemana(d) !== wd || (d === now.dia && ini < now.min + 30)) d = addDias(d, 1);
+    const n = visitasPlano(plano), lim = addDias(now.dia, Math.max(neg.dias_antecedencia || 60, 7 * n + 7)), datas = [];
+    for (let k = 0; k < n; k++) {
+      const dia = addDias(d, 7 * k);
+      let pro = null, motivo = '';
+      if (dia > lim) motivo = 'fora do prazo';
+      else if (!cabeNoHorario(neg, dia, ini, sv.minutos)) motivo = 'fechado';
+      else { pro = await proLivre(env, neg, dia, ini, sv.minutos, pref); if (!pro) motivo = 'ocupado'; }
+      datas.push({ dia, ok: !!pro, pro, motivo });
+    }
+    if (m === 'GET') return json({ datas: datas.map(({ dia, ok, motivo }) => ({ dia, ok, motivo })), servico: sv.nome, min: sv.minutos });
+    if (datas.some(x => !x.ok)) return erro('Algum desses dias ficou ocupado. Escolha outro horário.', 409);
+    const nome = str(b.nome, 80), tel = soDig(b.tel).slice(0, 13);
+    if (nome.length < 2 || tel.length < 10) return erro('Informe nome e WhatsApp com DDD');
+    await run(env, 'INSERT INTO clientes(negocio_id,nome,telefone) VALUES(?,?,?) ON CONFLICT(negocio_id,telefone) DO UPDATE SET nome=excluded.nome', neg.id, nome, tel);
+    const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, tel);
+    let ass = await one(env, `SELECT * FROM assinaturas WHERE negocio_id=? AND cliente_id=? AND plano_id=? AND status!='cancelada' ORDER BY id DESC`, neg.id, cli.id, plano.id);
+    const renova = !!ass;
+    if (!ass) { const r = await run(env, `INSERT INTO assinaturas(negocio_id,cliente_id,plano_id,inicio,proximo_venc,status,obs) VALUES(?,?,?,?,?,'pendente',?)`, neg.id, cli.id, plano.id, datas[0].dia, datas[0].dia, 'Assinou pelo app'); ass = { id: r.meta.last_row_id }; }
+    const st = datas.map((x, i) => env.DB.prepare(`INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura')`).bind(neg.id, cli.id, x.pro, x.dia, ini, sv.minutos, sv.nome, String(sv.id), `Assinatura ${plano.nome} (${i + 1}/${n})`));
+    const res = await env.DB.batch(st);
+    if (b.push) await salvarSub(env, neg.id, 'cliente', b.push, { tel });
+    const pros = await all(env, 'SELECT id, nome FROM profissionais WHERE negocio_id=?', neg.id), pn = id => (pros.find(x => x.id === id) || {}).nome || '';
+    const quando = `${wd === 0 || wd === 6 ? 'todo' : 'toda'} ${DIAS_SEM[wd]} às ${hmS(ini)}`;
+    ctx.waitUntil(avisarDonos(env, neg.id, renova ? '⭐ Assinatura renovada' : '⭐ Nova assinatura', `${nome} · ${plano.nome} · ${quando} · ${n} horários agendados`));
+    return json({ ok: true, renovacao: renova, assinatura: ass.id, plano: plano.nome, preco: plano.preco_c / 100, wd, ini, min: sv.minutos, servico: sv.nome,
+      agendamentos: datas.map((x, i) => ({ id: res[i].meta.last_row_id, dia: x.dia, ini, min: sv.minutos, svcs: sv.nome, profissional: pn(x.pro) })) });
   }
   if (p === '/api/espera' && m === 'POST') {
     if (!extrasDe(neg).espera.ativo) return erro('Lista de espera desativada');
@@ -1012,7 +1074,7 @@ async function api(req, env, url, ctx) {
       const r = await run(env, 'INSERT INTO assinaturas(negocio_id,cliente_id,plano_id,inicio,proximo_venc,obs) VALUES(?,?,?,?,?,?)', neg.id, cliId, plano.id, inicio, inicio, str(b.obs, 300));
       return json({ id: r.meta.last_row_id });
     }
-    if (m === 'PUT' && as[1]) { const b = await corpo(req); const sets = [], vals = []; if (['ativa', 'pausada', 'cancelada'].includes(b.status)) { sets.push('status=?'); vals.push(b.status); } if (diaValido(b.proximo_venc)) { sets.push('proximo_venc=?'); vals.push(b.proximo_venc); } if ('obs' in b) { sets.push('obs=?'); vals.push(str(b.obs, 300)); } if (!sets.length) return erro('Nada para salvar'); await run(env, `UPDATE assinaturas SET ${sets.join(',')} WHERE id=? AND negocio_id=?`, ...vals, +as[1], neg.id); return json({ ok: true }); }
+    if (m === 'PUT' && as[1]) { const b = await corpo(req); const sets = [], vals = []; if (['ativa', 'pendente', 'pausada', 'cancelada'].includes(b.status)) { sets.push('status=?'); vals.push(b.status); } if (diaValido(b.proximo_venc)) { sets.push('proximo_venc=?'); vals.push(b.proximo_venc); } if ('obs' in b) { sets.push('obs=?'); vals.push(str(b.obs, 300)); } if (!sets.length) return erro('Nada para salvar'); await run(env, `UPDATE assinaturas SET ${sets.join(',')} WHERE id=? AND negocio_id=?`, ...vals, +as[1], neg.id); return json({ ok: true }); }
   }
   // ---- relatório
   if (p === '/api/admin/relatorio' && m === 'GET') { const bl = exige(2); if (bl) return bl; const per = periodo(url); if (!per) return erro('Período inválido'); return json(await relatorio(env, neg.id, per[0], per[1])); }

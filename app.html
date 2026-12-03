@@ -1787,7 +1787,7 @@ async function ativarNotif(){
 }
 function mineHTML(){
   const mine=bookings().filter(b=>pd(b.dia)>=today0()).sort((a,b)=>(a.dia+hm(a.ini)).localeCompare(b.dia+hm(b.ini))),nx=mine[0];
-  return nx?`<div class="mine rv"><b>Seu próximo horário</b><p>${fmtDay(pd(nx.dia))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:'';
+  return (nx?`<div class="mine rv"><b>Seu próximo horário</b><p>${fmtDay(pd(nx.dia))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:'')+(window.CDAss?CDAss.card():'');
 }
 let FID=null;
 async function loadFid(){const tel=store.get(KEY+'tel','').replace(/\D/g,'');if(!CFG.fidelidade||tel.length<10){FID=null;return}try{FID=await apiJ('/api/fidelidade?tel='+tel);if(S.step===0)render()}catch(e){}}
@@ -2005,8 +2005,10 @@ document.addEventListener('input',e=>{
 if(T.demo){const d=document.createElement('div');d.className='demo';d.innerHTML='<b>Cores</b>'+SEG.cores.map((c,i)=>`<button data-act="cor" data-c="${i+1}" class="${(+document.documentElement.dataset.cor||1)===i+1?'on':''}" style="background:${c.sw}" aria-label="${esc(c.n)}" title="${esc(c.n)}"></button>`).join('');document.body.appendChild(d)}
 app.innerHTML='<div class="flowc" style="padding-top:40vh;text-align:center;color:var(--mut)">Carregando…</div>';
 Promise.all([loadCfg(),loadOcc().catch(()=>{})]).then(()=>render(true)).catch(e=>{app.innerHTML='<div class="flowc"><div class="empty">Não foi possível carregar. Verifique sua internet e tente de novo.</div></div>'});
+window.CDApp={get CFG(){return CFG},get store(){return store},get KEY(){return KEY},get apiJ(){return apiJ},get S(){return S},render:(...a)=>render(...a),get toast(){return toast},get OCC(){return OCC},get PUSH(){try{return PUSH}catch(e){return null}}};
 }
 
 </script>
+<script src="/ass.js?v=1" defer></script>
 </body>
 </html>

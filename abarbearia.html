@@ -446,6 +446,7 @@ function home(){
   ${nx?`<div class="mine"><b>Seu próximo horário</b><p>${fmtDay(pd(nx.dia))} às ${hm(nx.ini)} · ${esc(nx.svcs)}</p><div class="row"><button data-act="ics" data-id="${nx.id}">📅 Na minha agenda</button><button data-act="cancel" data-id="${nx.id}">Cancelar</button></div></div>`:''}
   ${hasPro?`<div class="sec"><h2>Seu barbeiro</h2><div class="card pro">${p.foto?`<div class="ph" style="background-image:url('${esc(p.foto)}')"></div>`:''}<div>${p.nome?`<b>${esc(p.nome)}</b>`:''}${p.cargo?`<small>${esc(p.cargo)}</small>`:''}${p.bio?`<p>${esc(p.bio)}</p>`:''}</div></div></div>`:''}
   ${CFG.pros.length>1?`<div class="sec"><h2>Nossa equipe</h2><div class="team">${CFG.pros.map(x=>`<button class="card" data-act="startpro" data-id="${x.id}"><div class="ph" style="${x.foto?`background-image:url('${esc(x.foto)}')`:''}">${x.foto?'':esc(x.nome[0])}</div><b>${esc(x.nome)}</b>${x.cargo?`<small>${esc(x.cargo)}</small>`:''}</button>`).join('')}</div></div>`:''}
+  ${(()=>{const c=window.CDAss?CDAss.card():'';return c?'<div class="sec">'+c+'</div>':''})()}
   ${fidHTML()}
   <div class="sec"><h2>Serviços</h2><div class="card hours">${CFG.servicos.slice(0,6).map(s=>`<div><span>${esc(s.nome)} <span style="color:var(--mut);font-size:13px">· ${dur(s.min)}</span></span><span style="color:var(--gold2);font-weight:700">${brl(s.preco)}</span></div>`).join('')}</div></div>
   ${CFG.avaliarGoogle?`<div class="sec"><a class="banner" href="${esc(CFG.avaliarGoogle)}" target="_blank" rel="noopener" style="background-image:url(/ab-cadeira.webp)"><div class="in"><div><div class="st">★★★★★</div><b>Gostou? Avalie no Google</b><span>Leva menos de 1 minuto</span></div><span class="go">›</span></div></a></div>`:''}
@@ -636,7 +637,9 @@ document.addEventListener('input',e=>{
 renderSide();render(true);
 (function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const d=document.getElementById('dust');let h='';for(let i=0;i<14;i++){const s=2+Math.random()*3;h+=`<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(14+Math.random()*16).toFixed(1)}s;animation-delay:-${(Math.random()*20).toFixed(1)}s"></i>`}d.innerHTML=h})();
 Promise.all([loadCfg().catch(()=>{}),loadOcc().catch(()=>{})]).then(()=>{loadOcc().catch(()=>{}).finally(()=>{renderSide();if(S.step===0)render()})});
+window.CDApp={get CFG(){return CFG},get store(){return store},get KEY(){return KEY},get apiJ(){return apiJ},get S(){return S},render:(...a)=>render(...a),get toast(){return toast},get OCC(){return OCC},get PUSH(){try{return PUSH}catch(e){return null}}};
 }
 </script>
+<script src="/ass.js?v=1" defer></script>
 </body>
 </html>
