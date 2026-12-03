@@ -925,6 +925,42 @@ async function api(req, env, url, ctx) {
       const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,?,?,'painel')`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300));
       return json({ id: r.meta.last_row_id });
     }
+    if (m === 'PUT' && ag[1]) {
+      const b = await corpo(req), at = await one(env, 'SELECT * FROM agendamentos WHERE id=? AND negocio_id=?', +ag[1], neg.id);
+      if (!at) return erro('Agendamento não encontrado', 404);
+      const dia = b.dia, ini = +b.ini;
+      if (!diaValido(dia) || !Number.isInteger(ini)) return erro('Data ou horário inválido');
+      let min = at.minutos, total = at.total_centavos, nomes = at.servicos, sids = at.servico_ids;
+      const ids = (Array.isArray(b.servicos) ? b.servicos : []).map(Number).filter(Boolean);
+      if (ids.length && ids.join(',') !== at.servico_ids) {
+        const lista = await all(env, `SELECT * FROM servicos WHERE negocio_id=? AND id IN (${ids.map(() => '?').join(',')})`, neg.id, ...ids);
+        if (!lista.length) return erro('Escolha pelo menos um serviço');
+        min = lista.reduce((a, x) => a + x.minutos, 0); nomes = lista.map(x => x.nome).join(' + '); sids = lista.map(x => x.id).join(',');
+        total = at.origem === 'assinatura' ? 0 : lista.reduce((a, x) => a + x.preco_centavos, 0);
+      }
+      let proId = +b.profissional || 0;
+      if (proId) { if (conflita(await ocupados(env, neg.id, dia, proId, at.id), ini, min) && !b.forcar) return erro('Esse profissional já tem agendamento nesse horário', 409); }
+      else {
+        const pros = await all(env, 'SELECT id FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem, id', neg.id);
+        const ordem = at.profissional_id ? [at.profissional_id, ...pros.map(x => x.id).filter(x => x !== at.profissional_id)] : pros.map(x => x.id);
+        proId = 0; for (const pid of ordem) if (!conflita(await ocupados(env, neg.id, dia, pid, at.id), ini, min)) { proId = pid; break; }
+        if (!proId) { if (!b.forcar) return erro('Já existe um agendamento nesse horário', 409); proId = at.profissional_id || ordem[0] || null; }
+      }
+      const mudouHora = dia !== at.dia || ini !== at.inicio;
+      await run(env, `UPDATE agendamentos SET dia=?, inicio=?, minutos=?, profissional_id=?, servicos=?, servico_ids=?, total_centavos=?, obs=?, status=CASE WHEN status='cancelado' THEN 'confirmado' ELSE status END${mudouHora ? ', lembrete=0, lembrete_auto=0' : ''} WHERE id=?`,
+        dia, ini, min, proId, nomes, sids, total, 'obs' in b ? str(b.obs, 300) : at.obs, at.id);
+      if (mudouHora) {
+        const c = await one(env, 'SELECT telefone FROM clientes WHERE id=?', at.cliente_id);
+        if (c) ctx.waitUntil(avisarCliente(env, neg.id, c.telefone, '🔁 Horário alterado', `${neg.nome}: seu horário agora é ${diaCurto(dia)} às ${hmS(ini)}`));
+      }
+      return json({ ok: true });
+    }
+    if (m === 'DELETE' && ag[1]) {
+      const v = await one(env, `SELECT id FROM vendas WHERE agendamento_id=? AND status='ok' LIMIT 1`, +ag[1]);
+      if (v) return erro('Esse atendimento já foi lançado no caixa. Estorne a venda antes de apagar.');
+      await run(env, 'DELETE FROM agendamentos WHERE id=? AND negocio_id=?', +ag[1], neg.id);
+      return json({ ok: true });
+    }
     if (m === 'PATCH' && ag[1]) {
       const b = await corpo(req), sets = [], vals = [];
       if (b.status && ['confirmado', 'atendido', 'faltou', 'cancelado'].includes(b.status)) { sets.push('status=?'); vals.push(b.status); }

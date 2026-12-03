@@ -474,12 +474,12 @@ function agCard(a,multi){
   const btnAt=a.status!=='atendido'&&a.status!=='cancelado'?`<button class="btn sm ok" data-fechar="${a.id}">✓ Atendido${nivel()>=2?' · cobrar':''}</button>`:(a.status==='atendido'&&!a.venda_id&&nivel()>=2?`<button class="btn sm sec" data-fechar="${a.id}">💰 Lançar no caixa</button>`:'');
   return `<div class="card ag ${a.status}"><div class="hr"><b>${hm(a.inicio)}</b><small>${hm(a.inicio+a.minutos)}</small></div><div class="bd">
   <b data-cli="${a.cliente_id}" style="cursor:pointer">${esc(a.cliente)}</b><span class="st ${a.status}">${a.status}</span><p>${esc(a.servicos)} · ${brl(a.total)}${multi&&a.profissional?' · '+esc(a.profissional):''}${a.origem==='painel'?' · pelo painel':''} ${pago}</p>${a.obs?`<p>📝 ${esc(a.obs)}</p>`:''}
-  <div class="act">${btnAt}${a.status==='confirmado'?`<button class="btn sm sec" data-st="faltou" data-id="${a.id}">Faltou</button>`:''}${w?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${msg}" data-lemb="${a.id}">💬 WhatsApp</a><button class="btn sm sec" data-edmsg="${a.id}">✏️ Editar mensagem</button>`:''}${a.status!=='cancelado'?`<button class="btn sm dan" data-st="cancelado" data-id="${a.id}">Cancelar</button>`:`<button class="btn sm sec" data-st="confirmado" data-id="${a.id}">Reativar</button>`}</div></div></div>`;
+  <div class="act">${btnAt}${a.status==='confirmado'?`<button class="btn sm sec" data-st="faltou" data-id="${a.id}">Faltou</button>`:''}${w?`<a class="btn sm sec" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${msg}" data-lemb="${a.id}">💬 WhatsApp</a><button class="btn sm sec" data-edmsg="${a.id}">✏️ Editar mensagem</button>`:''}${a.venda_id?'':`<button class="btn sm sec" data-edag="${a.id}">🗓️ Editar</button>`}${a.status!=='cancelado'?`<button class="btn sm dan" data-st="cancelado" data-id="${a.id}">Cancelar</button>`:`<button class="btn sm sec" data-st="confirmado" data-id="${a.id}">Reativar</button>`}</div></div></div>`;
 }
-function freeSlots(dia,min,proId){
+function freeSlots(dia,min,proId,ign){
   const per=(S.neg.horario[pd(dia).getDay()])||[],passo=S.neg.passo||30,res=[];
   const pros=proId?[+proId]:prosAtivos().map(p=>p.id);
-  const occDe=pid=>[...S.ag.filter(a=>a.dia===dia&&a.status!=='cancelado'&&(!a.profissional_id||a.profissional_id==pid)).map(a=>[a.inicio,a.inicio+a.minutos]),...S.bl.filter(b=>b.dia===dia&&(!b.profissional_id||b.profissional_id==pid)).map(b=>[b.inicio,b.fim])];
+  const occDe=pid=>[...S.ag.filter(a=>a.dia===dia&&a.status!=='cancelado'&&a.id!=ign&&(!a.profissional_id||a.profissional_id==pid)).map(a=>[a.inicio,a.inicio+a.minutos]),...S.bl.filter(b=>b.dia===dia&&(!b.profissional_id||b.profissional_id==pid)).map(b=>[b.inicio,b.fim])];
   const occs=pros.map(occDe);
   for(const[a,z]of per)for(let m=a;m+min<=z;m+=passo)if(occs.some(o=>!o.some(([x,y])=>m<y&&x<m+min)))res.push(m);
   return res;
@@ -574,6 +574,40 @@ function editarMsg(id){
   x.addEventListener('input',upd);
   $('#emt').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('#emt').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));x.value=fillTpl(tp[+b.dataset.i].txt,a);upd();x.focus()};
   go.onclick=()=>{api('/api/admin/agenda/'+a.id,{method:'PATCH',body:{lembrete:1}}).catch(()=>{});setTimeout(closeModal,300)};
+}
+
+async function editarAg(id){
+  const a=S.ag.find(x=>x.id==id);if(!a)return;
+  const sv=(await getSv()).filter(s=>s.ativo||String(a.servico_ids||'').split(',').includes(String(s.id)));
+  let sel=String(a.servico_ids||'').split(',').map(Number).filter(Boolean),dia=a.dia,ini=a.inicio,pro=a.profissional_id||'';
+  const multi=prosAtivos().length>1;
+  const draw=()=>{const min=sv.filter(s=>sel.includes(s.id)).reduce((x,s)=>x+s.min,0)||a.minutos,fs=freeSlots(dia,min,pro,a.id);
+    modal('Editar agendamento',`<form id="ef"><p style="margin:0 0 12px"><b>${esc(a.cliente)}</b> <span class="mut">· agora: ${fmtDia(a.dia)} às ${hm(a.inicio)}</span></p>
+    <div class="${multi?'g2':''}"><label class="fld"><span>Novo dia</span><input type="date" id="ed" value="${dia}"></label>${multi?`<label class="fld"><span>Profissional</span><select id="ep">${optPros(pro,'Sem preferência (primeiro livre)')}</select></label>`:''}</div>
+    <div class="fld"><span>Novo horário (${dur(min)})</span>${fs.length?`<div class="pick">${fs.map(m=>`<button type="button" data-ini="${m}" class="${ini===m?'on':''}">${hm(m)}</button>`).join('')}</div>`:'<p class="mut">Sem horários livres neste dia.</p>'}<small>Ou digite outro horário (encaixe): <input type="time" id="eh" value="${ini!=null&&!fs.includes(ini)?hm(ini):''}" style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-left:6px"></small></div>
+    <details style="margin:4px 0 12px"><summary class="mut" style="cursor:pointer">Trocar serviços</summary><div class="svpick" style="margin-top:8px">${sv.map(s=>`<label><input type="checkbox" data-sv="${s.id}" ${sel.includes(s.id)?'checked':''}> <span style="flex:1">${esc(s.nome)} <span class="mut">· ${dur(s.min)}</span></span><span class="price">${brl(s.preco)}</span></label>`).join('')}</div></details>
+    <label class="fld"><span>Observação</span><input id="eo" value="${esc($('#eo')?.value??a.obs??'')}"></label>
+    <button class="btn" style="width:100%;min-height:52px">Salvar alterações</button>
+    <button type="button" class="btn dan" id="edel" style="width:100%;min-height:46px;margin-top:10px">🗑️ Apagar agendamento</button></form>`);
+    $('#ef').onchange=async e=>{if(e.target.dataset.sv){const v=+e.target.dataset.sv;sel=e.target.checked?[...sel,v]:sel.filter(x=>x!==v);draw()}else if(e.target.id==='ed'){dia=e.target.value;ini=null;if(!inRange(dia)){const k=S.day;S.day=dia;await loadAg();S.day=k}draw()}else if(e.target.id==='ep'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='eh'){ini=toMin(e.target.value);draw()}};
+    $('#ef').onclick=e=>{const b=e.target.closest('[data-ini]');if(b){ini=+b.dataset.ini;draw()}};
+    $('#edel').onclick=async()=>{if(!confirm('Apagar o agendamento de '+a.cliente+' ('+fmtDia(a.dia)+' às '+hm(a.inicio)+')? Isso não tem volta.'))return;
+      try{await api('/api/admin/agenda/'+a.id,{method:'DELETE'});S.ag=S.ag.filter(x=>x.id!==a.id);closeModal();toast('Agendamento apagado');S.view==='agenda'?drawAgenda($('#page')):page()}catch(err){toast(err.message,1)}};
+    $('#ef').onsubmit=async e=>{e.preventDefault();if(!sel.length)return toast('Escolha um serviço',1);if(ini==null)return toast('Escolha o horário',1);
+      const body={dia,ini,servicos:sel,profissional:+pro||0,obs:$('#eo').value};
+      try{await api('/api/admin/agenda/'+a.id,{method:'PUT',body})}catch(err){
+        if(!/já (tem|existe)/.test(err.message))return toast(err.message,1);
+        if(!confirm(err.message+'. Salvar mesmo assim (encaixe)?'))return;
+        try{await api('/api/admin/agenda/'+a.id,{method:'PUT',body:{...body,forcar:1}})}catch(e2){return toast(e2.message,1)}}
+      const mudou=dia!==a.dia||ini!==a.inicio,w=waNum(a.telefone),d0=pd(dia);
+      S.day=dia;await loadAg().catch(()=>{});
+      if(mudou&&w){const txt=`Olá ${(a.cliente||'').split(' ')[0]}! Seu horário na ${S.neg.nome} foi alterado para ${DIAS[d0.getDay()].toLowerCase()}, ${d0.getDate()}/${d0.getMonth()+1} às ${hm(ini)}. Qualquer coisa é só chamar! 😉`;
+        modal('Horário alterado ✓',`<p style="margin:0 0 14px">Agora é <b>${fmtDia(dia)} às ${hm(ini)}</b>. Quer avisar ${esc((a.cliente||'').split(' ')[0])}?</p><label class="fld"><span>Mensagem</span><textarea id="eax" rows="5" style="min-height:120px">${esc(txt)}</textarea></label><a class="btn ok" id="eas" style="width:100%;min-height:52px;display:flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="#">💬 Avisar no WhatsApp</a><button class="btn sec" type="button" style="width:100%;margin-top:8px" data-close="1">Agora não</button>`);
+        const x=$('#eax'),go=$('#eas'),up=()=>{go.href='https://wa.me/'+w+'?text='+encodeURIComponent(x.value)};up();x.oninput=up;go.onclick=()=>setTimeout(closeModal,300);
+      }else closeModal();
+      toast('Agendamento atualizado');page()};
+  };
+  draw();
 }
 /* ------------------ CLIENTES ------------------ */
 VIEWS.clientes=async el=>{
@@ -1126,6 +1160,7 @@ document.addEventListener('click',async e=>{
   if(x=D('fechar'))return fecharAtendimento(+x.dataset.fechar).catch(err);
   if(x=D('st')){try{await api('/api/admin/agenda/'+x.dataset.id,{method:'PATCH',body:{status:x.dataset.st}});const a=S.ag.find(y=>y.id==x.dataset.id);if(a)a.status=x.dataset.st;S.view==='agenda'?drawAgenda($('#page')):page();toast(x.dataset.st==='cancelado'?'Agendamento cancelado':'Atualizado')}catch(e2){err(e2)}return}
   if(x=D('unbl')){try{await api('/api/admin/bloqueios/'+x.dataset.unbl,{method:'DELETE'});toast('Horário liberado');page()}catch(e2){err(e2)}return}
+  if(x=D('edag'))return editarAg(+x.dataset.edag);
   if(x=D('edmsg'))return editarMsg(+x.dataset.edmsg);
   if(x=D('lemb')){api('/api/admin/agenda/'+x.dataset.lemb,{method:'PATCH',body:{lembrete:1}}).catch(()=>{});return}
   if((x=D('cli'))&&!t.closest('a')){return fichaCli(+x.dataset.cli)}
