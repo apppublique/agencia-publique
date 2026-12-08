@@ -685,7 +685,7 @@ async function upload(file,max){
 /* ------------------ SERVIÇOS ------------------ */
 VIEWS.servicos=async el=>{
   S.sv=null;await getSv();
-  el.innerHTML=head('Serviços','Aparecem no app na ordem abaixo',`<button class="btn" data-act="novosv">+ Novo serviço</button>`)+
+  el.innerHTML=head('Serviços','Aparecem no app na ordem abaixo',`<button class="btn sec" data-act="precos">💲 Mudar preços</button><button class="btn" data-act="novosv">+ Novo serviço</button>`)+
   `<div class="card list">${S.sv.length?S.sv.map(s=>`<div class="row ${s.ativo?'':'off'}"><div class="grow"><b>${esc(s.nome)}${s.tag?` <span class="badge">${esc(s.tag)}</span>`:''}</b><small>${dur(s.min)}${s.ativo?'':' · desativado'}</small></div><span class="price">${brl(s.preco)}</span><button class="btn sm sec" data-edsv="${s.id}">Editar</button></div>`).join(''):'<div class="empty">Nenhum serviço ainda.</div>'}</div>`;
 };
 function editSv(s){
@@ -734,6 +734,24 @@ function editFp(f){
    <button class="btn" style="width:100%;min-height:52px">Salvar</button></form>`);
   $('#fpf').onsubmit=async e=>{e.preventDefault();const b={nome:$('#fpn').value,taxa:num($('#fpt').value),ordem:+$('#fpo').value,ativo:f.id?$('#fpa').checked:true};
     try{if(f.id)await api('/api/admin/pagamentos/'+f.id,{method:'PUT',body:b});else await api('/api/admin/pagamentos',{method:'POST',body:b});closeModal();toast('Salvo');page()}catch(err){toast(err.message,1)}};
+}
+
+async function mudarPrecos(){
+  S.sv=null;const sv=await getSv();let pl=[];
+  if(tem('assinaturas')){try{pl=(await api('/api/admin/planos')).itens.filter(x=>x.ativo)}catch(e){}}
+  const linha=(k,id,nome,info,v)=>`<div class="row"><div class="grow"><b>${esc(nome)}</b><small>${info}</small></div><label style="display:flex;align-items:center;gap:6px;margin:0"><span class="mut">R$</span><input data-${k}="${id}" inputmode="decimal" value="${vIn(v)}" style="width:110px;text-align:right;font-weight:700;font-size:17px;background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:inherit"></label></div>`;
+  modal('Mudar preços',`<form id="mpf"><p class="mut" style="margin:0 0 12px">Altere os valores e salve. O app atualiza na hora para os clientes.</p>
+   <div class="card list" style="margin:0 0 14px">${sv.map(s=>linha('sv',s.id,s.nome,dur(s.min)+(s.ativo?'':' · desativado'),s.preco)).join('')||'<div class="empty">Nenhum serviço.</div>'}</div>
+   ${pl.length?`<h4 style="margin:4px 0 8px">Planos de assinatura (por mês)</h4><div class="card list" style="margin:0 0 14px">${pl.map(p=>linha('pl',p.id,p.nome,(p.usos_mes?p.usos_mes+' visitas por mês':'uso ilimitado'),p.preco)).join('')}</div>`:''}
+   <button class="btn" style="width:100%;min-height:52px">Salvar preços</button></form>`);
+  $('#mpf').onsubmit=async e=>{e.preventDefault();const bt=e.target.querySelector('button');bt.disabled=true;let n=0;
+    try{
+      for(const i of document.querySelectorAll('#mpf [data-sv]')){const s=sv.find(x=>x.id==i.dataset.sv),v=num(i.value);if(!s||isNaN(v)||Math.abs(v-s.preco)<0.005)continue;
+        await api('/api/admin/servicos/'+s.id,{method:'PUT',body:{nome:s.nome,preco:v,min:s.min,tag:s.tag||'',ordem:s.ordem||0,ic:s.ic||'tes',ativo:!!s.ativo}});n++}
+      for(const i of document.querySelectorAll('#mpf [data-pl]')){const p=pl.find(x=>x.id==i.dataset.pl),v=num(i.value);if(!p||isNaN(v)||Math.abs(v-p.preco)<0.005)continue;
+        await api('/api/admin/planos/'+p.id,{method:'PUT',body:{nome:p.nome,preco:v,usos_mes:p.usos_mes,servico_id:p.servico_id||null,descricao:p.descricao||'',ativo:!!p.ativo}});n++}
+      closeModal();toast(n?(n===1?'1 preço atualizado':n+' preços atualizados'):'Nenhum preço mudou');S.sv=null;page()
+    }catch(err){bt.disabled=false;toast(err.message,1)}};
 }
 /* ------------------ MENSAGENS ------------------ */
 const TPL0=[{n:'Lembrete',txt:'Olá {nome}! Passando para lembrar do seu horário na {negocio}: {dia} às {hora} ({servico}). Te esperamos! 💈'},{n:'Confirmação',txt:'Olá {nome}! Seu horário na {negocio} está confirmado para {dia} às {hora}. Qualquer coisa é só chamar por aqui.'},{n:'Avaliação',txt:'Olá {nome}! Obrigado pela visita na {negocio}. Se puder, deixe sua avaliação no Google, ajuda muito: {google}'},{n:'Sentimos sua falta',txt:'Olá {nome}! Faz um tempinho que você não aparece na {negocio}. Que tal agendar? {link}'}];
@@ -1202,6 +1220,7 @@ document.addEventListener('click',async e=>{
   else if(act==='novo')await novoAg();
   else if(act==='bloq')bloquear();
   else if(act==='novosv')editSv();
+  else if(act==='precos')mudarPrecos();
   else if(act==='novocli')editCli();
   else if(act==='edcli')editCli(S._ficha);
   else if(act==='agcli'){const c=S._ficha;closeModal();if(S.view!=='agenda')go('agenda');setTimeout(()=>novoAg({nn:c.nome,nt:waNum(c.telefone)?telFmt(c.telefone):''}).catch(err),300)}
