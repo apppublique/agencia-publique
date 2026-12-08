@@ -749,7 +749,7 @@ async function mudarPrecos(){
       for(const i of document.querySelectorAll('#mpf [data-sv]')){const s=sv.find(x=>x.id==i.dataset.sv),v=num(i.value);if(!s||isNaN(v)||Math.abs(v-s.preco)<0.005)continue;
         await api('/api/admin/servicos/'+s.id,{method:'PUT',body:{nome:s.nome,preco:v,min:s.min,tag:s.tag||'',ordem:s.ordem||0,ic:s.ic||'tes',ativo:!!s.ativo}});n++}
       for(const i of document.querySelectorAll('#mpf [data-pl]')){const p=pl.find(x=>x.id==i.dataset.pl),v=num(i.value);if(!p||isNaN(v)||Math.abs(v-p.preco)<0.005)continue;
-        await api('/api/admin/planos/'+p.id,{method:'PUT',body:{nome:p.nome,preco:v,usos_mes:p.usos_mes,servico_id:p.servico_id||null,descricao:p.descricao||'',ativo:!!p.ativo}});n++}
+        await api('/api/admin/planos/'+p.id,{method:'PUT',body:{preco:v}});n++}
       closeModal();toast(n?(n===1?'1 preço atualizado':n+' preços atualizados'):'Nenhum preço mudou');S.sv=null;page()
     }catch(err){bt.disabled=false;toast(err.message,1)}};
 }
@@ -903,21 +903,30 @@ VIEWS.assinaturas=async el=>{
   const t=hoje(),ativas=as.assinaturas.filter(a=>a.status==='ativa'),mrr=ativas.reduce((s,a)=>s+a.preco,0),venc=as.assinaturas.filter(a=>a.status==='pendente'||(a.status==='ativa'&&a.proximo_venc<=t));
   let body='';
   if(S.asTab==='clientes')body=as.assinaturas.length?`<div class="card list">${as.assinaturas.map(a=>{const v=a.status==='ativa'&&a.proximo_venc<=t;return `<div class="row ${a.status==='cancelada'?'off':''}"><div class="grow"><b>${esc(a.cliente)} <span class="pill ${a.status==='ativa'?(v?'r':'g'):a.status==='pausada'||a.status==='pendente'?'a':'m'}">${v?'pagar':a.status==='pendente'?'aguardando pagamento':a.status}</span></b><small>${esc(a.plano)} · ${brl(a.preco)}/mês · próximo vencimento ${dBR(a.proximo_venc)}${a.usos_mes?` · usou ${a.usos}/${a.usos_mes} no mês`:` · ${a.usos} atendimentos no mês`}</small></div>${a.status==='ativa'||a.status==='pendente'?`<button class="btn sm ${v||a.status==='pendente'?'ok':'sec'}" data-paga="${a.id}">💰 Receber</button>`:''}<button class="btn sm sec" data-edass="${a.id}">⋯</button></div>`}).join('')}</div>`:`<div class="card empty">Nenhum assinante ainda.${S.planos.length?'':'<br>Crie um plano primeiro na aba Planos.'}</div>`;
-  else body=`<div class="card list">${S.planos.length?S.planos.map(p=>`<div class="row ${p.ativo?'':'off'}"><div class="grow"><b>${esc(p.nome)}</b><small>${esc(p.descricao||'')}${p.usos_mes?' · até '+p.usos_mes+' por mês':' · ilimitado'}${p.servico_id?' · aparece no app para o cliente assinar':''}</small></div><span class="price">${brl(p.preco)}/mês</span><button class="btn sm sec" data-edplano="${p.id}">Editar</button></div>`).join(''):'<div class="empty">Crie planos como "Corte ilimitado R$ 99/mês" ou "Barba toda semana".</div>'}</div>`;
+  else body=`<div class="card list">${S.planos.length?S.planos.map(p=>`<div class="row ${p.ativo?'':'off'}"><div class="grow"><b>${esc(p.nome)}</b><small>${esc(p.descricao||'')}${p.usos_mes?' · até '+p.usos_mes+' por mês':' · ilimitado'}${p.servico_id?' · aparece no app':' · <b style="color:var(--warn,#f5b642)">não aparece no app (marque o que inclui)</b>'}</small></div><span class="price">${brl(p.preco)}/mês</span><button class="btn sm sec" data-edplano="${p.id}">Editar</button></div>`).join(''):'<div class="empty">Crie planos como "Corte ilimitado R$ 99/mês" ou "Barba toda semana".</div>'}</div>`;
   el.innerHTML=head('Assinaturas','Receita fixa todo mês',`<button class="btn" data-act="${S.asTab==='clientes'?'novaass':'novoplano'}">+ ${S.asTab==='clientes'?'Novo assinante':'Novo plano'}</button>`)+
   `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card stat g"><small>Assinantes ativos</small><b>${ativas.length}</b></div><div class="card stat"><small>Receita mensal</small><b>${brl(mrr)}</b></div><div class="card stat r"><small>Para receber</small><b>${venc.length}</b></div></div>
   <div class="tabs"><button class="chip ${S.asTab==='clientes'?'on':''}" data-astab="clientes">Assinantes</button><button class="chip ${S.asTab==='planos'?'on':''}" data-astab="planos">Planos</button></div>${body}`;
 };
 async function editPlano(p){
-  p=p||{nome:'',preco:0,descricao:'',usos_mes:4,ativo:true,servico_id:0};
+  p=p||{nome:'',preco:0,descricao:'',usos_mes:4,ativo:true,servico_id:0,servico_ids:''};
   let svs=[];try{svs=(await api('/api/admin/servicos')).servicos.filter(x=>x.ativo)}catch(e){}
-  modal(p.id?'Editar plano':'Novo plano',`<form id="plf"><label class="fld"><span>Nome</span><input id="pln" required value="${esc(p.nome)}" placeholder="Ex.: Corte ilimitado"></label>
-   <div class="g2"><label class="fld"><span>Valor mensal (R$)</span><input id="plp" inputmode="decimal" required value="${p.preco?vIn(p.preco):''}"></label><label class="fld"><span>Atendimentos por mês</span><input id="plu" type="number" min="0" value="${p.usos_mes}"><small>0 = ilimitado</small></label></div>
-   <label class="fld"><span>Serviço incluso</span><select id="pls"><option value="0">— só controle no painel (não aparece no app)</option>${svs.map(x=>`<option value="${x.id}" ${p.servico_id===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select><small>Escolhendo um serviço, o cliente pode assinar pelo app: ele escolhe o dia da semana e o horário, e as visitas do mês já ficam agendadas.</small></label>
-   <label class="fld"><span>O que inclui</span><input id="pld" value="${esc(p.descricao)}" placeholder="Ex.: Cortes ilimitados de segunda a quinta"></label>
-   ${p.id?`<label style="display:flex;align-items:center;gap:10px;margin:4px 0 16px">${sw('pla',p.ativo)} Ativo</label>`:''}
+  let sel=String(p.servico_ids||'').split(',').map(Number).filter(Boolean);if(!sel.length&&p.servico_id)sel=[p.servico_id];
+  const resumo=()=>{const l=svs.filter(x=>sel.includes(x.id)),v=+($('#plu')?.value||p.usos_mes||4)||4,av=l.reduce((a,x)=>a+x.preco,0)*v,pr=num($('#plp')?.value||'0');
+    return l.length?`Cada visita: <b>${esc(l.map(x=>x.nome).join(' + '))}</b> · ${dur(l.reduce((a,x)=>a+x.min,0))}<br>Avulso daria ${brl(av)} por mês${pr&&av>pr?` · cliente economiza <b>${brl(av-pr)}</b>`:''}`:'Nenhum serviço marcado: o plano fica só para controle no painel e <b>não aparece no app</b>.'};
+  modal(p.id?'Editar plano':'Novo plano',`<form id="plf"><label class="fld"><span>Nome do plano</span><input id="pln" required value="${esc(p.nome)}" placeholder="Ex.: Clube do Corte"></label>
+   <div class="g2"><label class="fld"><span>Valor mensal (R$)</span><input id="plp" inputmode="decimal" required value="${p.preco?vIn(p.preco):''}"></label><label class="fld"><span>Visitas por mês</span><input id="plu" type="number" min="0" max="8" value="${p.usos_mes}"><small>No app são agendadas toda semana</small></label></div>
+   <div class="fld"><span>O que está incluso em cada visita</span><small style="margin:-2px 0 8px;display:block">Marque os serviços. O cliente assina pelo app escolhendo o dia da semana e o horário, e as visitas do mês já ficam agendadas.</small>
+   <div class="svpick" id="plsv">${svs.map(x=>`<label><input type="checkbox" data-pls="${x.id}" ${sel.includes(x.id)?'checked':''}> <span style="flex:1">${esc(x.nome)} <span class="mut">· ${dur(x.min)}</span></span><span class="price">${brl(x.preco)}</span></label>`).join('')||'<p class="mut">Cadastre serviços primeiro.</p>'}</div>
+   <p class="mut" id="plr" style="margin:10px 0 0;font-size:13.5px;line-height:1.5">${resumo()}</p></div>
+   <label class="fld"><span>Descrição para o cliente</span><input id="pld" value="${esc(p.descricao)}" placeholder="Ex.: Corte, barba e pezinho toda semana"></label>
+   ${p.id?`<label style="display:flex;align-items:center;gap:10px;margin:4px 0 16px">${sw('pla',p.ativo)} Ativo (aparece no app)</label>`:''}
    <button class="btn" style="width:100%;min-height:52px">Salvar</button></form>`);
-  $('#plf').onsubmit=async e=>{e.preventDefault();const b={nome:$('#pln').value,preco:num($('#plp').value),usos_mes:+$('#plu').value,servico_id:+$('#pls').value||null,descricao:$('#pld').value,ativo:p.id?$('#pla').checked:true};
+  const up=()=>{$('#plr').innerHTML=resumo()};
+  $('#plsv').onchange=e=>{const v=+e.target.dataset.pls;if(!v)return;sel=e.target.checked?[...sel,v]:sel.filter(x=>x!==v);up()};
+  $('#plp').oninput=up;$('#plu').oninput=up;
+  $('#plf').onsubmit=async e=>{e.preventDefault();const ord=svs.filter(x=>sel.includes(x.id)).map(x=>x.id);
+    const b={nome:$('#pln').value,preco:num($('#plp').value),usos_mes:+$('#plu').value,servico_id:ord[0]||null,servico_ids:ord.join(','),descricao:$('#pld').value,ativo:p.id?$('#pla').checked:true};
     try{if(p.id)await api('/api/admin/planos/'+p.id,{method:'PUT',body:b});else await api('/api/admin/planos',{method:'POST',body:b});closeModal();toast('Plano salvo');page()}catch(err){toast(err.message,1)}};
 }
 async function novaAss(){

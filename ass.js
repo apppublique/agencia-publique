@@ -23,6 +23,7 @@ const sset=(k,v)=>{const s=st();s&&s.set(K()+k,v)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 let PL=null,F=null,busy=false,tm=0;
+function svPl(p){const l=(cfg().servicos||[]).filter(x=>(p.servicos&&p.servicos.length?p.servicos:[p.servico]).includes(x.id));return l.length?{nome:l.map(x=>x.nome).join(' + '),preco:l.reduce((a,x)=>a+(+x.preco||0),0),min:l.reduce((a,x)=>a+(+x.min||0),0)}:null}
 
 /* ---------- estilos (pega as cores de cada tema) ---------- */
 const css=`
@@ -97,7 +98,7 @@ function card(){
       <div class="cda-row"><span class="cda-pr">${R(a.preco)}<small>/mês</small></span>${fx.length<=1&&PL.some(p=>p.id===a.plano)?`<button class="cda-btn" data-cda="renovar">Agendar próximo mês</button>`:''}</div></div>`;
   }
   if(!PL.length)return'';
-  const p=PL[0],c=cfg(),sv=(c.servicos||[]).find(s=>s.id===p.servico);
+  const p=PL[0],c=cfg(),sv=svPl(p);
   const avulso=sv?sv.preco*p.visitas:0,eco=avulso>p.preco?avulso-p.preco:0;
   return `<div class="card cda-card"><span class="cda-k">⭐ Assinatura mensal</span>
     <h3>${e(p.nome)}</h3><p>${p.visitas}× ${e(sv?sv.nome:'atendimento')} por mês, sempre no mesmo dia e horário. Você escolhe uma vez e o mês todo já fica agendado.${eco?` <b style="color:var(--ink,inherit)">Economize ${R(eco)}.</b>`:''}</p>
@@ -119,7 +120,7 @@ function abrir(ren){
 function fechar(){const ov=document.getElementById('cda-ov');ov&&ov.remove();document.documentElement.style.overflow='';rerender()}
 const plano=()=>PL.find(p=>p.id===F.plano)||PL[0];
 function horarios(wd){
-  const c=cfg(),p=plano(),sv=(c.servicos||[]).find(s=>s.id===p.servico),min=sv?sv.min:30,passo=c.passo||30;
+  const c=cfg(),p=plano(),sv=svPl(p),min=sv?sv.min:30,passo=c.passo||30;
   const per=(c.horario||{})[wd]||[],out=[];
   for(const[a,z]of per)for(let m=a;m+min<=z;m+=passo)out.push(m);
   return out;
@@ -127,7 +128,7 @@ function horarios(wd){
 function diasAbertos(){const c=cfg();return [1,2,3,4,5,6,0].filter(d=>((c.horario||{})[d]||[]).length)}
 function desenhar(){
   const ov=document.getElementById('cda-ov');if(!ov)return;
-  const c=cfg(),p=plano(),sv=(c.servicos||[]).find(s=>s.id===p.servico),pros=c.pros||[];
+  const c=cfg(),p=plano(),sv=svPl(p),pros=c.pros||[];
   if(F.ok){ov.innerHTML=`<div class="cda-box" role="dialog" aria-modal="true">${sucesso()}</div>`;return}
   const hs=F.wd!=null?horarios(F.wd):[];
   const todos=F.pv&&F.pv.every(x=>x.ok),ruins=F.pv?F.pv.filter(x=>!x.ok):[];
@@ -135,7 +136,7 @@ function desenhar(){
   ov.innerHTML=`<div class="cda-box" role="dialog" aria-modal="true" aria-label="Assinatura mensal">
    <div class="cda-hd"><b>${F.ren?'Agendar próximo mês':'Assinatura mensal'}</b><button class="cda-x" data-cda="fechar" aria-label="Fechar">×</button></div>
    <p class="cda-lead">${F.ren?'Confirme o dia e o horário e as próximas visitas já ficam agendadas.':`Escolha o dia da semana e o horário fixos. As ${p.visitas} visitas do mês já ficam agendadas para você.`}</p>
-   ${PL.length>1&&!F.ren?`<span class="cda-l">Plano</span><div class="cda-pls">${PL.map(x=>{const s=(c.servicos||[]).find(y=>y.id===x.servico);return `<button class="cda-pl ${x.id===F.plano?'on':''}" data-cda="plano" data-v="${x.id}"><span><b>${e(x.nome)}</b><small>${x.visitas}× ${e(s?s.nome:'')} por mês${x.descricao?' · '+e(x.descricao):''}</small></span><i>${R(x.preco)}/mês</i></button>`}).join('')}</div>`
+   ${PL.length>1&&!F.ren?`<span class="cda-l">Plano</span><div class="cda-pls">${PL.map(x=>{const s=svPl(x);return `<button class="cda-pl ${x.id===F.plano?'on':''}" data-cda="plano" data-v="${x.id}"><span><b>${e(x.nome)}</b><small>${x.visitas}× ${e(s?s.nome:'')} por mês${x.descricao?' · '+e(x.descricao):''}</small></span><i>${R(x.preco)}/mês</i></button>`}).join('')}</div>`
      :`<div class="cda-pls" style="margin-top:12px"><div class="cda-pl on"><span><b>${e(p.nome)}</b><small>${p.visitas}× ${e(sv?sv.nome:'')} por mês</small></span><i>${R(p.preco)}/mês</i></div></div>`}
    ${pros.length>1?`<span class="cda-l">Profissional</span><div class="cda-ch"><button class="${!F.pro?'on':''}" data-cda="pro" data-v="0">Sem preferência</button>${pros.map(x=>`<button class="${F.pro===x.id?'on':''}" data-cda="pro" data-v="${x.id}">${e(x.nome)}</button>`).join('')}</div>`:''}
    <span class="cda-l">Qual dia da semana?</span>

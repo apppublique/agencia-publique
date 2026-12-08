@@ -55,7 +55,8 @@ const MIGRACOES = [
   `ALTER TABLE agendamentos ADD COLUMN lembrete_auto INTEGER DEFAULT 0`,
   `ALTER TABLE agendamentos ADD COLUMN avaliacao_auto INTEGER DEFAULT 0`,
   `ALTER TABLE bloqueios ADD COLUMN profissional_id INTEGER`,
-  `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`
+  `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`,
+  `ALTER TABLE planos_ass ADD COLUMN servico_ids TEXT DEFAULT ''`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
 const EXTRAS_PADRAO = {
@@ -65,7 +66,7 @@ const EXTRAS_PADRAO = {
   ia: { ativo: false, nome: 'Assistente', instrucoes: 'Seja simpático, direto e use no máximo 3 frases.', info: '' },
   metas: { mensal: 0, porPro: {} }
 };
-const VERSAO_SCHEMA = 3;
+const VERSAO_SCHEMA = 4;
 const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
 
 /* ================================================================== */
@@ -286,6 +287,7 @@ function extrasDe(n) {
   return o;
 }
 const visitasPlano = pl => Math.min(Math.max(pl.usos_mes || 4, 1), 8);
+const idsPlano = pl => { const l = String(pl.servico_ids || '').split(',').map(Number).filter(Boolean); return l.length ? l : (pl.servico_id ? [pl.servico_id] : []); };
 const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 function negocioPublico(n) {
   const { id, slug, nome, slogan, tipo, cidade, endereco, whatsapp, instagram, avaliar_google, capa, logo, plano, passo, dias_antecedencia } = n;
@@ -467,7 +469,7 @@ const CRUD = {
   produtos: { rec: ['produtos', 'caixa', 'estoque'], t: 'produtos', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], custo: ['m', 'custo_c'], estoque: ['i'], estoque_min: ['i'], ativo: ['b'] }, ord: 'ativo DESC, nome', soft: 1, nivel: 2 },
   pagamentos: { rec: ['pagamentos', 'caixa'], t: 'formas_pag', f: { nome: ['s', 40, 1], taxa: ['n'], ativo: ['b'], ordem: ['i'] }, ord: 'ativo DESC, ordem, id', soft: 1, nivel: 2 },
   despesas: { rec: ['contas'], t: 'despesas', f: { descricao: ['s', 120, 1], categoria: ['s', 40], valor: ['m', 'valor_c'], vencimento: ['d'], pago: ['b'], pago_em: ['d'], recorrente: ['b'], obs: ['s', 300] }, ord: 'vencimento, id', range: 'vencimento', nivel: 2 },
-  planos: { rec: ['assinaturas'], t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], servico_id: ['i'], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
+  planos: { rec: ['assinaturas'], t: 'planos_ass', f: { nome: ['s', 80, 1], preco: ['m', 'preco_c'], descricao: ['s', 300], usos_mes: ['i'], servico_id: ['i'], servico_ids: ['s', 200], ativo: ['b'] }, ord: 'ativo DESC, id', soft: 1, nivel: 2 }
 };
 function crudIn(spec, b, parcial) {
   const cols = [], vals = [];
@@ -729,16 +731,17 @@ async function api(req, env, url, ctx) {
   if (p === '/api/assinatura/planos' && m === 'GET') {
     if (!temR(neg, 'assinaturas')) return json({ planos: [] });
     const pl = await all(env, 'SELECT * FROM planos_ass WHERE negocio_id=? AND ativo=1 AND servico_id>0 ORDER BY preco_c, id', neg.id);
-    return json({ planos: pl.map(x => ({ id: x.id, nome: x.nome, preco: x.preco_c / 100, descricao: x.descricao, usos: x.usos_mes || 0, visitas: visitasPlano(x), servico: x.servico_id || 0 })) });
+    return json({ planos: pl.map(x => ({ id: x.id, nome: x.nome, preco: x.preco_c / 100, descricao: x.descricao, usos: x.usos_mes || 0, visitas: visitasPlano(x), servico: x.servico_id || 0, servicos: idsPlano(x) })) });
   }
   if ((p === '/api/assinatura/previa' && m === 'GET') || (p === '/api/assinar' && m === 'POST')) {
     if (!temR(neg, 'assinaturas')) return erro('Assinaturas indisponíveis', 403);
     const b = m === 'POST' ? await corpo(req) : Object.fromEntries(url.searchParams);
     const plano = await one(env, 'SELECT * FROM planos_ass WHERE id=? AND negocio_id=? AND ativo=1 AND servico_id>0', +b.plano, neg.id);
     if (!plano) return erro('Escolha um plano');
-    const svId = plano.servico_id;
-    const sv = await one(env, 'SELECT * FROM servicos WHERE id=? AND negocio_id=? AND ativo=1', svId, neg.id);
-    if (!sv) return erro('Escolha o serviço');
+    const ids = idsPlano(plano);
+    const lista = ids.length ? await all(env, `SELECT * FROM servicos WHERE negocio_id=? AND ativo=1 AND id IN (${ids.map(() => '?').join(',')})`, neg.id, ...ids) : [];
+    if (!lista.length) return erro('Plano sem serviço incluso');
+    const sv = { id: lista.map(x => x.id).join(','), nome: lista.map(x => x.nome).join(' + '), minutos: lista.reduce((a, x) => a + x.minutos, 0) };
     const wd = +b.wd, ini = +b.ini, pref = +b.profissional || 0;
     if (!(wd >= 0 && wd <= 6) || !Number.isInteger(ini)) return erro('Escolha o dia da semana e o horário');
     const now = agoraBR();
@@ -762,7 +765,7 @@ async function api(req, env, url, ctx) {
     let ass = await one(env, `SELECT * FROM assinaturas WHERE negocio_id=? AND cliente_id=? AND plano_id=? AND status!='cancelada' ORDER BY id DESC`, neg.id, cli.id, plano.id);
     const renova = !!ass;
     if (!ass) { const r = await run(env, `INSERT INTO assinaturas(negocio_id,cliente_id,plano_id,inicio,proximo_venc,status,obs) VALUES(?,?,?,?,?,'pendente',?)`, neg.id, cli.id, plano.id, datas[0].dia, datas[0].dia, 'Assinou pelo app'); ass = { id: r.meta.last_row_id }; }
-    const st = datas.map((x, i) => env.DB.prepare(`INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura')`).bind(neg.id, cli.id, x.pro, x.dia, ini, sv.minutos, sv.nome, String(sv.id), `Assinatura ${plano.nome} (${i + 1}/${n})`));
+    const st = datas.map((x, i) => env.DB.prepare(`INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura')`).bind(neg.id, cli.id, x.pro, x.dia, ini, sv.minutos, sv.nome, sv.id, `Assinatura ${plano.nome} (${i + 1}/${n})`));
     const res = await env.DB.batch(st);
     if (b.push) await salvarSub(env, neg.id, 'cliente', b.push, { tel });
     const pros = await all(env, 'SELECT id, nome FROM profissionais WHERE negocio_id=?', neg.id), pn = id => (pros.find(x => x.id === id) || {}).nome || '';
