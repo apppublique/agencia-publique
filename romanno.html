@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Romanno Fitness · Suplementos</title>
+<meta name="theme-color" content="#0b3558">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Saira:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--nv:#0b3558;--nv2:#0f4470;--or:#f5a524;--rd:#e0283f;--bg:#f3f5f8;--ink:#10243a;--mut:#6b7a8c;--ln:#e3e8ef;--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.ttl{font-family:Saira,Inter,sans-serif;font-style:italic;font-weight:900;letter-spacing:-.5px;text-transform:uppercase}
+/* topo */
+.promo{background:var(--nv);color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:8px 10px}
+.promo b{color:var(--or)}
+header{background:#fff;border-bottom:3px solid var(--or);position:sticky;top:0;z-index:20}
+.hd{display:flex;align-items:center;gap:18px;height:74px}
+.hd .lg img{height:44px;display:block}
+.sch{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;height:44px;padding:0 14px;color:var(--mut);font-size:14px}
+.sch input{flex:1;border:0;background:none;font:inherit;outline:none;color:var(--ink)}
+.hb{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.cart{background:var(--nv);color:#fff;padding:11px 16px;border-radius:12px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+.cart i{font-style:normal;background:var(--or);color:var(--nv);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:800}
+nav.cats{display:flex;gap:26px;height:44px;align-items:center;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--nv);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+nav.cats a:last-child{color:var(--rd)}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* hero */
+.hero{background:var(--nv);color:#fff;overflow:hidden;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;min-height:330px;padding-top:34px;padding-bottom:34px}
+.tag{display:inline-block;background:var(--rd);color:#fff;font-size:11.5px;font-weight:800;text-transform:uppercase;padding:6px 11px;border-radius:7px;letter-spacing:.3px}
+.hero h1{font-size:64px;line-height:.95;margin:18px 0 14px}.hero h1 em{color:var(--or);font-style:inherit}
+.hero p{color:#c9d6e6;font-size:15.5px;line-height:1.55;max-width:440px}
+.bts{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.b1{background:var(--or);color:var(--nv);font-weight:800;padding:14px 22px;border-radius:12px;font-size:14.5px}
+.b2{border:2px solid #fff;color:#fff;font-weight:800;padding:12px 20px;border-radius:12px;font-size:14.5px}
+.hv{position:relative;height:280px}
+.hv .ring{position:absolute;right:-40px;top:-20px;width:330px;height:330px;border-radius:50%;border:26px solid var(--rd)}
+.hv .card{position:absolute;right:50px;top:10px;width:240px;height:250px;border-radius:22px;background:linear-gradient(160deg,#ffb53b,var(--or));display:grid;place-items:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+/* produtos */
+.sec{padding:38px 0}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.sh h2{font-size:36px;color:var(--nv)}.sh h2 em{color:var(--rd);font-style:inherit}
+.flt{display:flex;gap:8px;flex-wrap:wrap}.flt button{padding:9px 16px;border-radius:99px;border:1px solid var(--ln);background:#fff;font-size:13px;font-weight:600}
+.flt button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.pc{background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,36,58,.05)}
+.pc .ph{aspect-ratio:1;border-radius:12px;background:#eef2f7;position:relative;display:grid;place-items:center;overflow:hidden}
+.bdg{position:absolute;left:10px;top:10px;font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px;color:#fff;background:var(--rd)}.bdg.n{background:var(--or);color:var(--nv)}
+.ct{font-size:11px;font-weight:800;color:#c58300;text-transform:uppercase;margin:12px 0 4px;letter-spacing:.3px}
+.pc h3{font-size:15px;line-height:1.3;font-weight:700;min-height:39px}
+.pr{display:flex;align-items:baseline;gap:8px;margin-top:8px}.pr s{color:var(--mut);font-size:12.5px}.pr b{font-size:21px;color:var(--nv);font-weight:800}
+.pc small{color:var(--mut);font-size:12px;margin:3px 0 12px;display:block}
+.add{margin-top:auto;background:var(--rd);color:#fff;font-weight:700;font-size:14px;border-radius:10px;padding:12px}
+.ben{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding-bottom:40px}
+.ben div{background:#fff;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:center;font-size:13px}.ben b{display:block;font-size:14px}.ben span{color:var(--mut)}
+.ben svg{color:var(--rd);width:26px;height:26px}
+footer{background:var(--nv);color:#c9d6e6;font-size:13px;padding:26px 0;margin-top:10px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}footer nav{display:flex;gap:18px;flex-wrap:wrap}
+/* produto */
+.bc{font-size:13px;color:var(--mut);padding:20px 0 6px}.bc a{color:var(--nv);font-weight:600}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding:14px 0 40px}
+.gal .main{aspect-ratio:1;background:#fff;border-radius:20px;display:grid;place-items:center}
+.th{display:flex;gap:10px;margin-top:12px}.th div{width:76px;height:76px;border-radius:12px;background:#fff;border:2px solid transparent;display:grid;place-items:center}.th div.on{border-color:var(--or)}
+.pi h1{font-size:30px;line-height:1.15;margin:6px 0 10px}
+.st{color:#c58300;font-size:14px;font-weight:700}.st span{color:var(--mut);font-weight:500}
+.big{font-size:38px;font-weight:800;color:var(--nv);margin-top:14px}.big s{font-size:17px;color:var(--mut);font-weight:500;margin-right:10px}
+.pix{background:#e8f8ee;color:var(--ok);font-weight:700;font-size:13.5px;padding:9px 12px;border-radius:10px;display:inline-block;margin-top:10px}
+.op{margin-top:20px}.op label{font-size:13px;font-weight:700;display:block;margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:10px 14px;border-radius:10px;border:1.5px solid var(--ln);background:#fff;font-size:13.5px;font-weight:600}.chips button.on{border-color:var(--nv);background:#eef4fb;color:var(--nv)}
+.qb{display:flex;gap:12px;margin-top:22px;align-items:stretch}
+.qty{display:flex;align-items:center;border:1.5px solid var(--ln);border-radius:12px;background:#fff}.qty button{width:44px;height:52px;font-size:20px;font-weight:700}.qty span{width:30px;text-align:center;font-weight:800}
+.qb .add{flex:1;margin:0;font-size:16px;padding:16px}
+.inf{margin-top:22px;background:#fff;border-radius:14px;padding:16px;font-size:14px;line-height:1.6;color:#3b4b5e}
+.frete{display:flex;gap:8px;margin-top:14px}.frete input{flex:1;height:46px;border:1.5px solid var(--ln);border-radius:10px;padding:0 12px;font:inherit}.frete button{background:var(--nv);color:#fff;border-radius:10px;padding:0 18px;font-weight:700}
+/* carrinho/checkout */
+.steps{display:flex;gap:10px;justify-content:center;padding:24px 0 8px;font-size:13.5px;font-weight:700;color:var(--mut)}
+.steps span{display:flex;align-items:center;gap:8px}.steps i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ln);font-size:12px}
+.steps .on{color:var(--nv)}.steps .on i{background:var(--nv);color:#fff}.steps .ok i{background:var(--ok);color:#fff}
+.steps b{width:40px;height:2px;background:var(--ln);align-self:center}
+.cg{display:grid;grid-template-columns:1fr 360px;gap:22px;padding:18px 0 40px;align-items:start}
+.box{background:#fff;border-radius:16px;padding:20px}
+.box h2{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px}.box h2 .n{width:28px;height:28px;border-radius:50%;background:var(--nv);color:#fff;display:grid;place-items:center;font-size:13px}
+.it{display:grid;grid-template-columns:78px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.it .ph{width:78px;height:78px;border-radius:12px;background:#eef2f7;display:grid;place-items:center}
+.it b{font-size:15px}.it small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}.it a{color:var(--rd);font-size:12.5px;font-weight:600}
+.it .qty button{width:34px;height:38px;font-size:16px}
+.it .v{font-weight:800;font-size:16px;color:var(--nv);text-align:right;margin-top:8px}
+.sm div.l{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;color:#3b4b5e}.sm .tot{border-top:1px solid var(--ln);margin-top:8px;padding-top:12px;font-size:20px;font-weight:800;color:var(--nv)}
+.sm .gr{color:var(--ok);font-weight:700}
+.go{display:block;width:100%;background:var(--ok);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:16px;margin-top:16px;text-align:center}
+.fl{display:grid;gap:10px}.fl.g2{grid-template-columns:1fr 1fr}.fl.g3{grid-template-columns:1fr 1fr 1fr}
+.fl input{height:48px;border:1.5px solid var(--ln);border-radius:10px;padding:0 13px;font:inherit;font-size:14.5px;width:100%;background:#fff}
+.opt{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--ln);border-radius:12px;padding:14px;margin-top:10px;font-size:14px}.opt.on{border-color:var(--nv);background:#f2f7fd}.opt b{display:block}.opt small{color:var(--mut)}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pay div{border:1.5px solid var(--ln);border-radius:12px;padding:14px;text-align:center;font-size:13px}.pay div b{display:block;font-size:15px;margin-bottom:3px}.pay div.on{border-color:var(--ok);background:#effaf3}.pay small{color:var(--ok);font-weight:700}
+.qr{display:flex;gap:16px;align-items:center;margin-top:14px;background:var(--bg);border-radius:12px;padding:14px;font-size:13.5px;color:#3b4b5e;line-height:1.5}
+.qr .q{width:96px;height:96px;border-radius:10px;background:repeating-conic-gradient(#10243a 0 25%,#fff 0 50%) 0 0/16px 16px;flex:none;border:6px solid #fff}
+.okp{max-width:560px;margin:40px auto;text-align:center}.okp .c{width:76px;height:76px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:36px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.ben{grid-template-columns:1fr 1fr}.hero .wrap{grid-template-columns:1fr}.hv{display:none}.hero h1{font-size:46px}
+ .pp,.cg{grid-template-columns:1fr}.sch{display:none}.hd{gap:10px}.hb .tx{display:none}.sh h2{font-size:28px}.pc h3{font-size:13.5px}.pr b{font-size:18px}.fl.g3{grid-template-columns:1fr 1fr}.pay{grid-template-columns:1fr}}
+.demo{position:fixed;left:12px;bottom:12px;max-width:calc(100% - 24px);overflow-x:auto;z-index:50;background:#10243a;color:#fff;border-radius:12px;padding:8px;display:flex;gap:6px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.demo a{padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.08)}.demo a.on{background:var(--or);color:var(--nv);font-weight:800}
+</style></head><body>
+<div class="promo"><b>FRETE GRÁTIS</b> acima de R$ 199 · Parcele em até 6x sem juros</div>
+<header><div class="wrap hd">
+ <a class="lg" href="#/"><img src="/romanno-logo.png" alt="Romanno Fitness"></a>
+ <label class="sch"><svg class="i"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input placeholder="Buscar whey, creatina, pré-treino…"></label>
+ <a class="hb" href="#/"><svg class="i"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span class="tx">Entrar</span></a>
+ <a class="cart" href="#/carrinho"><svg class="i"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg><span class="tx">Carrinho</span><i id="cq">3</i></a>
+</div><div class="wrap"><nav class="cats"><a href="#/">Proteínas</a><a href="#/">Creatina</a><a href="#/">Pré-treino</a><a href="#/">Aminoácidos</a><a href="#/">Vitaminas</a><a href="#/">Termogênicos</a><a href="#/">Ofertas</a></nav></div></header>
+<main id="app"></main>
+<footer><div class="wrap"><nav><a>Sobre nós</a><a>Contato</a><a>Trocas e devoluções</a><a>Política de privacidade</a><a>Instagram</a><a>WhatsApp</a></nav><span>© 2026 Romanno Fitness · Suplementos Alimentares</span></div></footer>
+<div class="demo" id="demo"></div>
+<script>
+const P=[
+ {id:1,c:'Proteína',n:'Whey Protein Concentrado 900g',de:149.9,p:119.9,x:3,b:'-20%',cor:'#0b3558',sab:['Chocolate','Baunilha','Morango','Cookies']},
+ {id:2,c:'Creatina',n:'Creatina Monohidratada 300g',p:89.9,x:2,cor:'#e0283f',sab:['Sem sabor']},
+ {id:3,c:'Pré-treino',n:'Pré-treino Spartan Rush 300g',p:109.9,x:3,b:'LANÇAMENTO',nv:1,cor:'#f5a524',sab:['Frutas vermelhas','Limão','Uva']},
+ {id:4,c:'Aminoácidos',n:'BCAA 2:1:1 — 120 cápsulas',p:59.9,x:2,cor:'#16a34a',sab:['Cápsulas']},
+ {id:5,c:'Proteína',n:'Whey Isolado Zero Lactose 900g',de:229.9,p:195.4,x:6,b:'-15%',cor:'#0f4470',sab:['Chocolate','Baunilha']},
+ {id:6,c:'Termogênico',n:'Termogênico Cafeína 60 caps',p:64.9,x:2,cor:'#c2410c',sab:['Cápsulas']},
+ {id:7,c:'Vitaminas',n:'Multivitamínico A–Z 90 caps',p:49.9,x:2,cor:'#7c3aed',sab:['Cápsulas']},
+ {id:8,c:'Kit',n:'Kit Legionário: Whey + Creatina',de:239.8,p:199.9,x:6,b:'KIT',cor:'#10243a',sab:['Chocolate','Baunilha']}];
+const R=v=>'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const parc=p=>`ou ${p.x}x de ${R(p.p/p.x)}`;
+// pote ilustrativo (substituído pela foto real do produto)
+const pote=(p,w=130)=>`<svg viewBox="0 0 120 140" width="${w}" height="${w*140/120}"><rect x="22" y="10" width="76" height="20" rx="6" fill="#1b2a3c"/><rect x="14" y="26" width="92" height="106" rx="14" fill="${p.cor}"/><rect x="14" y="58" width="92" height="44" fill="#fff" opacity=".93"/><text x="60" y="76" text-anchor="middle" font-family="Saira,Inter" font-style="italic" font-weight="900" font-size="11" fill="#0b3558">ROMANNO</text><text x="60" y="92" text-anchor="middle" font-family="Inter" font-weight="800" font-size="9" fill="${p.cor}">${p.c.toUpperCase()}</text><rect x="14" y="26" width="18" height="106" rx="9" fill="#fff" opacity=".12"/></svg>`;
+const CART=[{id:1,s:'Chocolate',q:1},{id:2,s:'Sem sabor',q:1},{id:3,s:'Frutas vermelhas',q:1}];
+const card=p=>`<div class="pc"><a href="#/produto/${p.id}" class="ph">${p.b?`<span class="bdg ${p.nv?'n':''}">${p.b}</span>`:''}${pote(p)}</a><div class="ct">${p.c}</div><a href="#/produto/${p.id}"><h3>${p.n}</h3></a><div class="pr">${p.de?`<s>${R(p.de)}</s>`:''}<b>${R(p.p)}</b></div><small>${parc(p)}</small><button class="add">Adicionar ao carrinho</button></div>`;
+const home=()=>`<section class="hero"><div class="wrap"><div><span class="tag">Semana do Guerreiro</span><h1 class="ttl">Forje sua<br><em>força.</em></h1><p>Suplementos selecionados para quem treina pesado. Proteínas, creatina e pré-treinos com até 30% OFF.</p><div class="bts"><a class="b1" href="#/">Ver ofertas</a><a class="b2" href="#/">Mais vendidos</a></div></div>
+ <div class="hv"><div class="ring"></div><div class="card">${pote(P[0],150)}</div></div></div></section>
+ <section class="sec wrap"><div class="sh"><h2 class="ttl">Mais <em>vendidos</em></h2><div class="flt"><button class="on">Todos</button><button>Proteínas</button><button>Creatina</button><button>Pré-treino</button></div></div><div class="grid">${P.map(card).join('')}</div></section>
+ <section class="wrap ben">${[['Frete grátis','Acima de R$ 199','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'],['Até 6x sem juros','Cartão, Pix ou boleto','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],['Compra segura','Dados protegidos','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],['Troca fácil','Em até 7 dias','<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>']].map(([a,b,i])=>`<div><svg class="i">${i}</svg><span><b>${a}</b><span>${b}</span></span></div>`).join('')}</section>`;
+const prod=id=>{const p=P.find(x=>x.id==id)||P[0];return `<div class="wrap"><div class="bc"><a href="#/">Início</a> › ${p.c} › ${p.n}</div><div class="pp">
+ <div class="gal"><div class="main">${pote(p,260)}</div><div class="th"><div class="on">${pote(p,48)}</div><div>${pote(p,48)}</div><div>${pote(p,48)}</div></div></div>
+ <div class="pi"><div class="ct" style="margin:0">${p.c}</div><h1>${p.n}</h1><div class="st">★★★★★ <span>4,9 · 128 avaliações</span></div>
+ <div class="big">${p.de?`<s>${R(p.de)}</s>`:''}${R(p.p)}</div><div style="color:var(--mut);font-size:14px;margin-top:4px">${parc(p)} sem juros</div><span class="pix">${R(p.p*.95)} no Pix (5% de desconto)</span>
+ <div class="op"><label>Sabor</label><div class="chips">${p.sab.map((s,i)=>`<button class="${i?'':'on'}">${s}</button>`).join('')}</div></div>
+ <div class="qb"><div class="qty"><button>−</button><span>1</span><button>+</button></div><a class="add" href="#/carrinho" style="text-align:center">Adicionar ao carrinho</a></div>
+ <div class="frete"><input placeholder="Calcule o frete: digite seu CEP"><button>OK</button></div>
+ <div class="inf"><b>Sobre o produto</b><br>Proteína de alta qualidade para recuperação e ganho de massa muscular. 24 g de proteína por dose, fácil de misturar e com ótimo sabor. Em estoque · envio em até 24 h.</div></div></div>
+ <div class="sec" style="padding-top:0"><div class="sh"><h2 class="ttl" style="font-size:28px">Compre <em>junto</em></h2></div><div class="grid">${P.filter(x=>x.id!=p.id).slice(0,4).map(card).join('')}</div></div></div>`};
+const steps=n=>`<div class="steps">${['Carrinho','Entrega','Pagamento'].map((t,i)=>`<span class="${i<n?'ok':i==n?'on':''}"><i>${i<n?'✓':i+1}</i>${t}</span>`).join('<b></b>')}</div>`;
+const sub=()=>CART.reduce((a,c)=>a+P.find(p=>p.id==c.id).p*c.q,0);
+const resumo=(pix)=>{const s=sub(),d=pix?s*.05:0;return `<div class="box sm"><h2>${pix?'Seu pedido':'Resumo do pedido'}</h2>${pix?CART.map(c=>{const p=P.find(x=>x.id==c.id);return `<div class="l"><span>${p.n}<br><small style="color:var(--mut)">Qtd: ${c.q}</small></span><span>${R(p.p)}</span></div>`}).join(''):`<div class="frete" style="margin:0 0 8px"><input placeholder="Calcular frete (CEP)"><button>OK</button></div><div class="frete" style="margin:0 0 10px"><input placeholder="Cupom de desconto"><button>Aplicar</button></div>`}
+ <div class="l"><span>Subtotal</span><span>${R(s)}</span></div><div class="l"><span>Frete</span><span class="gr">Grátis</span></div><div class="l"><span>${pix?'Desconto Pix (5%)':'Desconto'}</span><span>− ${R(d)}</span></div>
+ <div class="l tot"><span>Total</span><span>${R(s-d)}</span></div><div style="text-align:right;color:var(--mut);font-size:12.5px">ou 6x de ${R(s/6)} sem juros</div>
+ <a class="go" href="${pix?'#/pedido':'#/checkout'}">${pix?'Confirmar pedido':'Finalizar compra'}</a><p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">🔒 ${pix?'Ambiente seguro · dados criptografados':'Compra 100% segura'}</p></div>`};
+const carrinho=()=>`<div class="wrap">${steps(0)}<div class="cg"><div class="box"><h2>Seu carrinho <span style="color:var(--mut);font-size:14px;font-weight:600">${CART.length} itens</span></h2>
+ ${CART.map(c=>{const p=P.find(x=>x.id==c.id);return `<div class="it"><div class="ph">${pote(p,52)}</div><div><b>${p.n}</b><small>${c.s.startsWith('Sem')||c.s=='Cápsulas'?c.s:'Sabor: '+c.s}</small><a>Remover</a></div><div><div class="qty"><button>−</button><span>${c.q}</span><button>+</button></div><div class="v">${R(p.p*c.q)}</div></div></div>`}).join('')}
+ <a href="#/" style="display:inline-block;margin-top:14px;font-weight:700;color:var(--nv)">← Continuar comprando</a></div>${resumo(0)}</div></div>`;
+const checkout=()=>`<div class="wrap">${steps(1)}<div class="cg"><div style="display:grid;gap:16px">
+ <div class="box"><h2><span class="n">1</span>Seus dados</h2><div class="fl"><input placeholder="Nome completo"><div class="fl g2"><input placeholder="E-mail"><input placeholder="Celular / WhatsApp"></div><input placeholder="CPF"></div></div>
+ <div class="box"><h2><span class="n">2</span>Endereço de entrega</h2><div class="fl"><div class="fl g2"><input placeholder="CEP"><input placeholder="Rua"></div><div class="fl g3"><input placeholder="Número"><input placeholder="Complemento"><input placeholder="Bairro"></div><input placeholder="Cidade / UF"></div>
+  <div class="opt on"><span><b>Padrão</b><small>5 a 8 dias úteis</small></span><b style="color:var(--ok)">Grátis</b></div><div class="opt"><span><b>Expressa</b><small>1 a 3 dias úteis</small></span><b>R$ 24,90</b></div></div>
+ <div class="box"><h2><span class="n">3</span>Pagamento</h2><div class="pay"><div class="on"><b>Pix</b><small>5% de desconto</small></div><div><b>Cartão de crédito</b>até 6x sem juros</div><div><b>Boleto</b>vence em 3 dias</div></div>
+  <div class="qr"><div class="q"></div><div><b>Pague com Pix e receba mais rápido</b><br>O QR Code e o código copia-e-cola aparecem após confirmar o pedido. Aprovação em poucos segundos.</div></div></div>
+ </div>${resumo(1)}</div></div>`;
+const pedido=()=>`<div class="wrap">${steps(3)}<div class="okp box"><div class="c">✓</div><h1 class="ttl" style="color:var(--nv);font-size:34px">Pedido recebido!</h1><p style="color:var(--mut);margin:8px 0 18px">Pedido <b>#1042</b> · pague o Pix abaixo para confirmar.</p>
+ <div class="qr" style="justify-content:center;text-align:left"><div class="q" style="width:140px;height:140px"></div><div><b>Total: ${R(sub()*.95)}</b><br>Válido por 30 minutos.<br><button class="b1" style="margin-top:10px;padding:10px 16px">Copiar código Pix</button></div></div>
+ <p style="font-size:13.5px;color:var(--mut);margin-top:16px">Você vai receber a confirmação e o código de rastreio no WhatsApp.</p><a class="go" href="#/" style="background:var(--nv)">Voltar para a loja</a></div></div>`;
+function go(){const h=location.hash.replace('#','')||'/',a=document.getElementById('app');
+ if(h.startsWith('/produto/'))a.innerHTML=prod(h.split('/')[2]);else if(h=='/carrinho')a.innerHTML=carrinho();else if(h=='/checkout')a.innerHTML=checkout();else if(h=='/pedido')a.innerHTML=pedido();else a.innerHTML=home();
+ document.getElementById('demo').innerHTML=[['/','Loja'],['/produto/1','Produto'],['/carrinho','Carrinho'],['/checkout','Checkout'],['/pedido','Pedido'],['admin','Painel ↗']].map(([u,t])=>`<a href="${u=='admin'?'/romanno-admin':'#'+u}" class="${u==h?'on':''}">${t}</a>`).join('');scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+</script></body></html>
