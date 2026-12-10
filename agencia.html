@@ -102,6 +102,7 @@ header .who{font-size:13px;color:var(--mut)}
 .cred{background:var(--bg2);border:1px solid rgba(20,195,180,.4);border-radius:16px;padding:16px;margin-top:14px;font-size:14px;line-height:1.7}
 .cred b{color:var(--gold2)}
 .cred code{font-family:ui-monospace,monospace;background:var(--card2);padding:2px 7px;border-radius:6px;font-size:14px}
+.dts{font-size:12.5px;opacity:.75;margin:8px 0 2px}.dts b{opacity:1}.dts .vq{color:#f5b642}.dts .vx{color:#ef5a5a}
 .rc{margin-top:16px;border:1px solid var(--line2);border-radius:14px;overflow:hidden}
 .rc h4{margin:0;padding:10px 14px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--bg2);display:flex;justify-content:space-between;align-items:center}
 .rc h4 span{font-weight:600;text-transform:none;letter-spacing:0;opacity:.7}
@@ -161,7 +162,11 @@ const thumb=t=>t&&t.seg?`/mdl-${t.seg}-${t.cor||1}.webp?v=3`:'/mdl-estetica-1.we
 const mdl=k=>MODELOS.find(m=>m.k===k)||MODELOS[0];
 function toast(t,err){const e=$('#toast');e.textContent=t;e.className='toast on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='toast',2800)}
 async function api(p,o={}){const r=await fetch(p,{method:o.method||'GET',headers:{'content-type':'application/json','x-cd':'1'},body:o.body?JSON.stringify(o.body):undefined,credentials:'same-origin'});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Erro');e.status=r.status;throw e}return d}
-let D=null,Q='',FP='';
+let D=null,Q='',FP='',FV='';
+const HOJE=()=>{const d=new Date(Date.now()-3*36e5);return d.toISOString().slice(0,10)};
+const dBR=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const diasAte=d=>d?Math.round((new Date(d+'T12:00')-new Date(HOJE()+'T12:00'))/864e5):null;
+const maisMes=d=>{const x=new Date((d&&d>=HOJE()?d:HOJE())+'T12:00');x.setMonth(x.getMonth()+1);return x.toISOString().slice(0,10)};
 function login(msg){
   $('#app').innerHTML=`<div class="login"><form class="lbox" id="lf"><img src="/clubedigital-logo-branco.webp" alt="Clube Digital"><h1>Painel da agência</h1>
   <label>E-mail</label><input name="email" type="email" autocomplete="username" required value="agencia@seuapp.net">
@@ -180,20 +185,21 @@ function render(){
     <div class="kpi"><small>${IC('cal')} Agendamentos (30 dias)</small><b>${R.ag30}</b><i>em todos os apps</i></div>
     <div class="kpi"><small>${IC('star')} Novos no mês</small><b>${R.novos}</b><i>clientes criados</i></div>
   </section>
-  <div class="bar"><h2>Clientes</h2><input id="q" placeholder="Buscar cliente…" value="${esc(Q)}"><select id="fp"><option value="">Todos os planos</option>${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${FP===k?'selected':''}>${v[0]}</option>`).join('')}</select><button class="btn btn-gold" id="novo">${IC('plus')} Novo cliente</button></div>
+  <div class="bar"><h2>Clientes</h2><input id="q" placeholder="Buscar cliente…" value="${esc(Q)}"><select id="fp"><option value="">Todos os planos</option>${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${FP===k?'selected':''}>${v[0]}</option>`).join('')}</select><select id="fv"><option value="">Todas as situações</option><option value="vence" ${FV==='vence'?'selected':''}>Vencem em 5 dias</option><option value="vencido" ${FV==='vencido'?'selected':''}>Vencidos (desligados)</option><option value="susp" ${FV==='susp'?'selected':''}>Suspensos</option></select><button class="btn btn-gold" id="novo">${IC('plus')} Novo cliente</button></div>
   <div class="list" id="list"></div></main>`;
   $('#sair').onclick=async()=>{await api('/api/agencia/logout',{method:'POST'}).catch(()=>{});login()};
   $('#novo').onclick=()=>novo();
   $('#ts').onclick=()=>{modal(`<div class="mh"><h3>Trocar minha senha</h3><button class="x" id="fx">${IC('x')}</button></div><form id="fs"><label>Senha atual</label><input type="password" name="atual" autocomplete="current-password" required><label>Nova senha (mínimo 8)</label><input type="password" name="nova" autocomplete="new-password" minlength="8" required><div class="mf"><button class="btn btn-gold">Salvar nova senha</button></div></form>`);$('#fx').onclick=fechar;$('#fs').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/agencia/senha',{method:'POST',body:{atual:f.get('atual'),nova:f.get('nova')}});fechar();toast('Senha alterada')}catch(er){toast(er.message,1)}}};
-  $('#q').oninput=e=>{Q=e.target.value;lista()};$('#fp').onchange=e=>{FP=e.target.value;lista()};
+  $('#q').oninput=e=>{Q=e.target.value;lista()};$('#fp').onchange=e=>{FP=e.target.value;lista()};$('#fv').onchange=e=>{FV=e.target.value;lista()};
   lista();
 }
 function lista(){
   const q=Q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-  const l=D.negocios.filter(n=>(!FP||n.plano===FP)&&(!q||(n.nome+' '+n.slug+' '+(n.cidade||'')+' '+(n.email||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
-  $('#list').innerHTML=l.length?l.map(n=>{const m=n.tema?mdl(n.tema.seg):null,p=PLANOS[n.plano]||[n.plano,0];return `<div class="cl ${n.suspenso?'off':''}"><div class="th"><img src="${n.propria?'/abarbearia-512.png':thumb(n.tema)}" alt="" loading="lazy"></div><div class="bd">
+  const l=D.negocios.filter(n=>{const dd=diasAte(n.pagoAte);return !FV||(FV==='vence'&&dd!==null&&dd>=0&&dd<=5)||(FV==='vencido'&&n.vencido)||(FV==='susp'&&n.suspenso)}).filter(n=>(!FP||n.plano===FP)&&(!q||(n.nome+' '+n.slug+' '+(n.cidade||'')+' '+(n.email||'')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q)));
+  $('#list').innerHTML=l.length?l.map(n=>{const m=n.tema?mdl(n.tema.seg):null,p=PLANOS[n.plano]||[n.plano,0];return `<div class="cl ${n.suspenso||n.vencido?'off':''}"><div class="th"><img src="${n.propria?'/abarbearia-512.png':thumb(n.tema)}" alt="" loading="lazy"></div><div class="bd">
     <h3>${esc(n.nome)}</h3><a class="sl" href="${appUrl(n.slug)}" target="_blank" rel="noopener">${esc(n.slug)}.seuapp.net</a>
-    <div class="pills"><span class="pill p-${n.plano}">${esc(p[0])} · ${brl(n.preco)}</span>${(n.recursos||[]).length?`<span class="pill">+${n.recursos.length} recurso${n.recursos.length>1?'s':''} avulso${n.recursos.length>1?'s':''}</span>`:''}${(n.semRecursos||[]).length?`<span class="pill">−${n.semRecursos.length} desligado${n.semRecursos.length>1?'s':''}</span>`:''}${m?`<span class="pill">${esc(m.g)} · ${esc(m.n)}</span>`:n.propria?'<span class="pill">App exclusivo</span>':''}<span class="pill ${n.suspenso?'st-off':'st-on'}">${n.suspenso?'Suspenso':'Ativo'}</span></div>
+    <div class="pills"><span class="pill p-${n.plano}">${esc(p[0])} · ${brl(n.preco)}</span>${(n.recursos||[]).length?`<span class="pill">+${n.recursos.length} recurso${n.recursos.length>1?'s':''} avulso${n.recursos.length>1?'s':''}</span>`:''}${(n.semRecursos||[]).length?`<span class="pill">−${n.semRecursos.length} desligado${n.semRecursos.length>1?'s':''}</span>`:''}${m?`<span class="pill">${esc(m.g)} · ${esc(m.n)}</span>`:n.propria?'<span class="pill">App exclusivo</span>':''}<span class="pill ${n.suspenso||n.vencido?'st-off':'st-on'}">${n.suspenso?'Suspenso':n.vencido?'Vencido · desligado':'Ativo'}</span></div>
+    <div class="dts">Desde <b>${dBR(n.inicio)}</b>${n.pagoAte?` · ${n.vencido?'venceu':'ativo até'} <b class="${n.vencido?'vx':diasAte(n.pagoAte)<=5?'vq':''}">${dBR(n.pagoAte)}</b>${!n.vencido&&diasAte(n.pagoAte)<=5?` (${diasAte(n.pagoAte)===0?'hoje':diasAte(n.pagoAte)+' dia'+(diasAte(n.pagoAte)>1?'s':'')})`:''}`:' · sem data de vencimento'}</div>
     <div class="stats"><div><b>${n.ag_30}</b><span>agend. 30d</span></div><div><b>${n.ag_futuros}</b><span>agendados</span></div><div><b>${n.clientes}</b><span>clientes</span></div></div>
     <div class="acts"><a class="btn btn-ghost btn-sm" href="${appUrl(n.slug)}" target="_blank" rel="noopener">${IC('app')} App</a><a class="btn btn-ghost btn-sm" href="${admUrl(n.slug)}" target="_blank" rel="noopener">${IC('panel')} Painel</a><button class="btn btn-gold btn-sm" data-g="${n.id}">${IC('gear')} Gerenciar</button></div>
   </div></div>`}).join(''):`<div class="empty">${D.negocios.length?'Nenhum cliente encontrado nessa busca.':'Nenhum cliente ainda. Clique em <b>Novo cliente</b> para criar o primeiro app.'}</div>`;
@@ -241,6 +247,9 @@ function gerenciar(id){
    <div class="g2"><div><label>Nome</label><input id="gn" value="${esc(n.nome)}"></div><div><label>Plano</label><select id="gp">${Object.entries(PLANOS).map(([k,v])=>`<option value="${k}" ${n.plano===k?'selected':''}>${v[0]} · ${brl(v[1])}/mês</option>`).join('')}</select></div>
    <div><label>WhatsApp</label><input id="gw" value="${esc(n.whatsapp||'')}"></div><div><label>Cidade</label><input id="gc" value="${esc(n.cidade||'')}"></div></div>
    ${n.propria?'':`<label>Modelo e cor</label><div id="mbox">${modelosHTML(sel)}</div>`}
+   <div class="g2" style="margin-top:16px"><div><label>Início</label><input id="gi" type="date" value="${n.inicio||''}"></div><div><label>Ativo até (pago até)</label><input id="gv" type="date" value="${n.pagoAte||''}"></div></div>
+   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost btn-sm" id="gm1">+1 mês (pagou)</button><button type="button" class="btn btn-ghost btn-sm" id="gm0">Sem vencimento</button></div>
+   <p class="hint" style="margin:6px 0 0">Depois dessa data, o app e o painel da loja saem do ar sozinhos até você renovar.</p>
    <label style="margin-top:16px">Recursos desta loja</label><p class="hint" style="margin:2px 0 0">O que o plano inclui vem marcado. Marque outros para liberar só para esta loja (ex.: pagou a mais por um recurso) ou desmarque para desligar.</p>
    <div id="rbox">${recursosHTML(n.plano,n.recursos||[],n.semRecursos||[])}</div>
    <div class="g2" style="margin-top:12px"><div><label>Valor adicional por mês (R$)</label><input id="ga" inputmode="decimal" placeholder="0,00" value="${n.adicional?(n.adicional/100).toFixed(2).replace('.',','):''}"></div><div><label>Limite de profissionais</label><input id="gl" type="number" min="0" placeholder="padrão do plano" value="${n.limitePros||''}"></div></div>
@@ -252,12 +261,13 @@ function gerenciar(id){
   if(!n.propria){const rd=()=>{$('#mbox').innerHTML=modelosHTML(sel);ligaModelos($('#mbox'),sel,rd)};ligaModelos($('#mbox'),sel,rd)}
   $('#tg').onclick=e=>{susp=!susp;e.target.classList.toggle('on',susp)};
   let rec=[...(n.recursos||[])],sem=[...(n.semRecursos||[])];
+  $('#gm1').onclick=()=>{$('#gv').value=maisMes($('#gv').value)};$('#gm0').onclick=()=>{$('#gv').value=''};
   const hl=()=>{$('#glh').textContent='Padrão do '+(PLANOS[$('#gp').value]||[''])[0]+': '+(LIMP[NV[$('#gp').value]]>=999?'ilimitado':LIMP[NV[$('#gp').value]]+' profissional(is)')+'. Deixe vazio para usar o padrão.'};hl();
   const rr=()=>{$('#rbox').innerHTML=recursosHTML($('#gp').value,rec,sem)};
   const noPlano=k=>RECS.some(([l,,it])=>l<=NV[$('#gp').value]&&it.some(x=>x[0]===k));
   $('#gp').onchange=()=>{rec=rec.filter(k=>!noPlano(k));sem=sem.filter(k=>noPlano(k));rr();hl()};
   $('#rbox').onchange=e=>{const k=e.target.dataset.rec;if(!k)return;const on=e.target.checked;if(noPlano(k))sem=on?sem.filter(x=>x!==k):[...new Set([...sem,k])];else rec=on?[...new Set([...rec,k])]:rec.filter(x=>x!==k);rr()};
-  $('#sv').onclick=async()=>{try{const b={nome:$('#gn').value,plano:$('#gp').value,whatsapp:$('#gw').value,cidade:$('#gc').value,suspenso:susp,recursos:rec.filter(k=>!noPlano(k)),semRecursos:sem.filter(k=>noPlano(k)),adicional:$('#ga').value||0,limitePros:+$('#gl').value||0};if(!n.propria&&sel.seg){b.seg=sel.seg;b.cor=sel.cor}const r=await api('/api/agencia/negocios/'+id,{method:'PUT',body:b});Object.assign(n,r.negocio);fechar();toast('Salvo');carregar()}catch(e){toast(e.message,1)}};
+  $('#sv').onclick=async()=>{try{const b={nome:$('#gn').value,plano:$('#gp').value,whatsapp:$('#gw').value,cidade:$('#gc').value,suspenso:susp,pagoAte:$('#gv').value||'',inicio:$('#gi').value||'',recursos:rec.filter(k=>!noPlano(k)),semRecursos:sem.filter(k=>noPlano(k)),adicional:$('#ga').value||0,limitePros:+$('#gl').value||0};if(!n.propria&&sel.seg){b.seg=sel.seg;b.cor=sel.cor}const r=await api('/api/agencia/negocios/'+id,{method:'PUT',body:b});Object.assign(n,r.negocio);fechar();toast('Salvo');carregar()}catch(e){toast(e.message,1)}};
   $('#rs').onclick=async e=>{if(!confirmarSenha(e.target))return;try{const r=await api('/api/agencia/negocios/'+id+'/senha',{method:'POST'});$('#res').innerHTML=credHTML(n,r.acesso,'','· nova senha gerada');ligaCred(n,r.acesso,'')}catch(er){toast(er.message,1)}};
 }
 function confirmarSenha(b){if(b.dataset.ok)return true;b.dataset.ok=1;b.innerHTML=IC('key')+' Confirmar: gerar nova senha?';setTimeout(()=>{delete b.dataset.ok;b.innerHTML=IC('key')+' Nova senha'},4000);return false}

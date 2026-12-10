@@ -283,6 +283,7 @@ function extrasDe(n) {
   let e = {}; try { e = JSON.parse(n.extras || '{}') || {}; } catch { }
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
   o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
+  o.pagoAte = diaValido(e.pagoAte) ? e.pagoAte : ''; o.inicio = diaValido(e.inicio) ? e.inicio : ''; o.vencido = !!(o.pagoAte && o.pagoAte < agoraBR().dia);
   o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.semRecursos = Array.isArray(e.semRecursos) ? e.semRecursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0;
   return o;
 }
@@ -582,7 +583,7 @@ async function apiAgencia(req, env, url) {
   const saida = async n => {
     const ex = extrasDe(n);
     const st = await one(env, `SELECT (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado') ag_total, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>=?2 AND dia<=?3) ag_30, (SELECT COUNT(*) FROM agendamentos WHERE negocio_id=?1 AND status!='cancelado' AND dia>?3) ag_futuros, (SELECT MAX(dia) FROM agendamentos WHERE negocio_id=?1) ultimo, (SELECT COUNT(*) FROM clientes WHERE negocio_id=?1) clientes, (SELECT COUNT(*) FROM profissionais WHERE negocio_id=?1 AND ativo=1) pros, (SELECT email FROM usuarios WHERE negocio_id=?1 AND papel='dono' ORDER BY id LIMIT 1) email`, n.id, d30, hoje);
-    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: (PLANO_PRECO[n.plano] || 0) + ex.adicional, adicional: ex.adicional, recursos: ex.recursos, semRecursos: ex.semRecursos, limitePros: ex.limitePros, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, propria: n.slug === 'abarbearia', ...st };
+    return { id: n.id, slug: n.slug, nome: n.nome, tipo: n.tipo, cidade: n.cidade, whatsapp: n.whatsapp, plano: n.plano, preco: (PLANO_PRECO[n.plano] || 0) + ex.adicional, adicional: ex.adicional, recursos: ex.recursos, semRecursos: ex.semRecursos, limitePros: ex.limitePros, criado_em: n.criado_em, tema: ex.tema || null, suspenso: !!ex.suspenso, pagoAte: ex.pagoAte, vencido: ex.vencido, inicio: ex.inicio || String(n.criado_em || '').slice(0, 10), propria: n.slug === 'abarbearia', ...st };
   };
   if (p === '/api/agencia/negocios' && m === 'GET') {
     const ns = await all(env, "SELECT * FROM negocios WHERE slug NOT LIKE 'demo-%' ORDER BY id DESC");
@@ -630,6 +631,8 @@ async function apiAgencia(req, env, url) {
       const b = await corpo(req), ex = extrasDe(n);
       if (b.seg !== undefined || b.cor !== undefined) { const seg = b.seg !== undefined ? str(b.seg, 20) : (ex.tema && ex.tema.seg); if (!temaOk(seg)) return erro('Modelo inválido'); ex.tema = { seg, cor: int(b.cor !== undefined ? b.cor : (ex.tema && ex.tema.cor) || 1, 1, 8) }; }
       if (b.suspenso !== undefined) ex.suspenso = !!b.suspenso;
+      if (b.pagoAte !== undefined) ex.pagoAte = diaValido(b.pagoAte) ? b.pagoAte : '';
+      if (b.inicio !== undefined) ex.inicio = diaValido(b.inicio) ? b.inicio : '';
       if (Array.isArray(b.recursos)) ex.recursos = [...new Set(b.recursos.filter(k => REC[k]))];
       if (Array.isArray(b.semRecursos)) ex.semRecursos = [...new Set(b.semRecursos.filter(k => REC[k]))];
       if (b.limitePros !== undefined) ex.limitePros = int(b.limitePros || 0, 0, 999);
@@ -1237,7 +1240,7 @@ export default {
     const pa = url.pathname.match(/^\/a\/([a-z0-9-]+)(\/admin)?\/?$/);
     if (pa) {
       if (pa[2]) return env.ASSETS.fetch(new Request(new URL('/admin', url), request));
-      if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', pa[1]); if (n) { const ex = extrasDe(n); if (ex.suspenso) return new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body style="font-family:system-ui;display:grid;place-items:center;height:90vh;color:#555;text-align:center"><div><h2>App temporariamente indisponível</h2><p>Fale direto com o estabelecimento.</p></div>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } }); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor || 1, slug: n.slug, demo: false, base: '/a/' + n.slug }); } } catch (e) { } }
+      if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', pa[1]); if (n) { const ex = extrasDe(n); if (ex.suspenso || ex.vencido) return new Response('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body style="font-family:system-ui;display:grid;place-items:center;height:90vh;color:#555;text-align:center"><div><h2>App temporariamente indisponível</h2><p>Fale direto com o estabelecimento.</p></div>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } }); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor || 1, slug: n.slug, demo: false, base: '/a/' + n.slug }); } } catch (e) { } }
       return new Response('Página não encontrada', { status: 404 });
     }
     if (host.endsWith('.' + ROOT)) {
@@ -1246,7 +1249,7 @@ export default {
         if (url.pathname === '/admin' || url.pathname === '/admin/') return env.ASSETS.fetch(new Request(new URL('/admin', url), request));
         if (url.pathname === '/' || url.pathname === '') {
           if (APPS_PROPRIOS.includes(sub)) { const res = await env.ASSETS.fetch(new Request(new URL('/' + sub, url), request)); if (res.ok) return res; }
-          if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', sub); if (n) { const ex = extrasDe(n); if (ex.suspenso) return paginaAviso('App temporariamente indisponível', 'Fale direto com o estabelecimento.', 503); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor, slug: sub, demo: sub.startsWith('demo-') }); } } catch (e) { } }
+          if (env.DB) { try { await init(env); const n = await one(env, 'SELECT * FROM negocios WHERE slug=?', sub); if (n) { const ex = extrasDe(n); if (ex.suspenso || ex.vencido) return paginaAviso('App temporariamente indisponível', 'Fale direto com o estabelecimento.', 503); const tm = ex.tema || { seg: 'estetica', cor: 1 }; return appGenerico(env, request, { seg: tm.seg, cor: tm.cor, slug: sub, demo: sub.startsWith('demo-') }); } } catch (e) { } }
           return paginaAviso('Endereço não encontrado', 'Confira se o nome do app está certo.', 404);
         }
       }
