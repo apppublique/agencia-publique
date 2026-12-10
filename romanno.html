@@ -112,6 +112,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
  .pp,.cg{grid-template-columns:1fr}.sch{display:none}.hd{gap:10px}.hb .tx{display:none}.sh h2{font-size:28px}.pc h3{font-size:13.5px}.pr b{font-size:18px}.fl.g3{grid-template-columns:1fr 1fr}.pay{grid-template-columns:1fr}}
 .demo{position:fixed;left:12px;bottom:12px;max-width:calc(100% - 24px);overflow-x:auto;z-index:50;background:#10243a;color:#fff;border-radius:12px;padding:8px;display:flex;gap:6px;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .demo a{padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.08)}.demo a.on{background:var(--or);color:var(--nv);font-weight:800}
+.pc .ph .fp,.gal .main .fp{width:86%!important;height:86%!important}.th .fp,.it .ph .fp{width:88%!important;height:88%!important}.fp{object-fit:contain;mix-blend-mode:multiply;max-width:100%}.hv .card .fp{mix-blend-mode:normal;background:#fff;border-radius:16px;padding:8px;width:206px!important;height:206px!important}
 </style></head><body>
 <div class="promo"><b>FRETE GRÁTIS</b> acima de R$ 199 · Parcele em até 6x sem juros</div>
 <header><div class="wrap hd">
@@ -136,7 +137,7 @@ const P=[
 const R=v=>'R$ '+v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const parc=p=>`ou ${p.x}x de ${R(p.p/p.x)}`;
 // pote ilustrativo (substituído pela foto real do produto)
-const pote=(p,w=130)=>`<svg viewBox="0 0 120 140" width="${w}" height="${w*140/120}"><rect x="22" y="10" width="76" height="20" rx="6" fill="#1b2a3c"/><rect x="14" y="26" width="92" height="106" rx="14" fill="${p.cor}"/><rect x="14" y="58" width="92" height="44" fill="#fff" opacity=".93"/><text x="60" y="76" text-anchor="middle" font-family="Saira,Inter" font-style="italic" font-weight="900" font-size="11" fill="#0b3558">ROMANNO</text><text x="60" y="92" text-anchor="middle" font-family="Inter" font-weight="800" font-size="9" fill="${p.cor}">${p.c.toUpperCase()}</text><rect x="14" y="26" width="18" height="106" rx="9" fill="#fff" opacity=".12"/></svg>`;
+const pote=(p,w=130,k=0)=>`<img class="fp" src="/romanno-p${(p.id+k)%3+1}.jpg" alt="" loading="lazy" style="width:${w}px;height:${w}px">`;
 const CART=[{id:1,s:'Chocolate',q:1},{id:2,s:'Sem sabor',q:1},{id:3,s:'Frutas vermelhas',q:1}];
 const card=p=>`<div class="pc"><a href="#/produto/${p.id}" class="ph">${p.b?`<span class="bdg ${p.nv?'n':''}">${p.b}</span>`:''}${pote(p)}</a><div class="ct">${p.c}</div><a href="#/produto/${p.id}"><h3>${p.n}</h3></a><div class="pr">${p.de?`<s>${R(p.de)}</s>`:''}<b>${R(p.p)}</b></div><small>${parc(p)}</small><button class="add">Adicionar ao carrinho</button></div>`;
 const BN=[['Semana do Guerreiro','Forje sua','força.','Suplementos selecionados para quem treina pesado. Proteínas, creatina e pré-treinos com até 30% OFF.',0],['Compre 2, ganhe 15% OFF','Whey em','dobro.','Leve dois potes de whey de qualquer sabor e ganhe 15% de desconto no carrinho.',4],['Kit Legionário','Treino','completo.','Whey + creatina com R$ 40 de desconto. Tudo o que você precisa para evoluir.',7]];let bi=0;
@@ -145,7 +146,7 @@ const home=()=>`<section class="hero"><div class="slides" id="sl">${BN.map(slide
  <section class="sec wrap"><div class="sh"><h2 class="ttl">Mais <em>vendidos</em></h2><div class="flt"><button class="on">Todos</button><button>Proteínas</button><button>Creatina</button><button>Pré-treino</button></div></div><div class="grid">${P.map(card).join('')}</div></section>
  <section class="wrap ben">${[['Frete grátis','Acima de R$ 199','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>'],['Até 6x sem juros','Cartão, Pix ou boleto','<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],['Compra segura','Dados protegidos','<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'],['Troca fácil','Em até 7 dias','<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>']].map(([a,b,i])=>`<div><svg class="i">${i}</svg><span><b>${a}</b><span>${b}</span></span></div>`).join('')}</section>`;
 const prod=id=>{const p=P.find(x=>x.id==id)||P[0];return `<div class="wrap"><div class="bc"><a href="#/">Início</a> › ${p.c} › ${p.n}</div><div class="pp">
- <div class="gal"><div class="main">${pote(p,260)}</div><div class="th"><div class="on">${pote(p,48)}</div><div>${pote(p,48)}</div><div>${pote(p,48)}</div></div></div>
+ <div class="gal"><div class="main">${pote(p,260)}</div><div class="th"><div class="on">${pote(p,48)}</div><div>${pote(p,48,1)}</div><div>${pote(p,48,2)}</div></div></div>
  <div class="pi"><div class="ct" style="margin:0">${p.c}</div><h1>${p.n}</h1><div class="st">★★★★★ <span>4,9 · 128 avaliações</span></div>
  <div class="big">${p.de?`<s>${R(p.de)}</s>`:''}${R(p.p)}</div><div style="color:var(--mut);font-size:14px;margin-top:4px">${parc(p)} sem juros</div><span class="pix">${R(p.p*.95)} no Pix (5% de desconto)</span>
  <div class="op"><label>Sabor</label><div class="chips">${p.sab.map((s,i)=>`<button class="${i?'':'on'}">${s}</button>`).join('')}</div></div>
