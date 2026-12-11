@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ord{display:grid;grid-template-columns:1fr 330px;gap:16px}
 .tl{border-left:2px solid var(--ln);margin-left:8px;padding-left:16px}.tl div{position:relative;padding:0 0 14px;font-size:13.5px}.tl div:before{content:"";position:absolute;left:-23px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--ok)}.tl div.f:before{background:#334155}.tl small{display:block;color:var(--mut)}
-.mob{display:none}
+.ov{display:none}.mob{display:none}
 .bprev{background:#0b3558;border-radius:14px;padding:22px;display:grid;grid-template-columns:1.2fr .8fr;gap:16px;align-items:center;color:#fff;font-family:Inter}
 .bprev .t{display:inline-block;background:#e0283f;font-size:10px;font-weight:800;padding:4px 8px;border-radius:5px;text-transform:uppercase}
 .bprev h2{font-style:italic;font-weight:900;font-size:34px;line-height:.95;text-transform:uppercase;margin:10px 0 8px}.bprev h2 em{color:#f5a524;font-style:inherit}
@@ -46,11 +46,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 .up{border:1.5px dashed #33405f;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center;color:var(--mut);font-size:13.5px}.up b{color:var(--ink)}
 .big{font-size:30px;font-weight:800}.tip{background:#0d1426;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;font-size:13.5px;color:#c8d2e8;line-height:1.55;margin-top:6px}
 @media(max-width:900px){.bprev{grid-template-columns:1fr}}
-@media(max-width:900px){.app{grid-template-columns:1fr}aside{display:none}.mob{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg2);position:sticky;top:0;z-index:5}.mob img{height:30px;background:#fff;border-radius:7px;padding:2px 5px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{display:block!important;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:84vw;z-index:30;overflow-y:auto;transform:translateX(-102%);transition:transform .25s ease;box-shadow:10px 0 40px rgba(0,0,0,.5)}body.mo aside{transform:none}.ov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:29;opacity:0;pointer-events:none;transition:opacity .25s}body.mo .ov{opacity:1;pointer-events:auto}body.mo{overflow:hidden}.hbg{width:42px;height:42px;border-radius:10px;background:#16213b;border:1px solid var(--ln);display:grid;place-items:center;flex:none}.hbg i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;box-shadow:0 -6px #fff,0 6px #fff}.mob{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg2);position:sticky;top:0;z-index:5}.mob img{height:30px;background:#fff;border-radius:7px;padding:2px 5px}
  main{padding:18px 14px 60px}.kp{grid-template-columns:1fr 1fr}.g2,.ord{grid-template-columns:1fr}.hide-m{display:none}.f2{grid-template-columns:1fr}}
 .demo{position:fixed;right:12px;bottom:12px;background:var(--or);color:#0a1020;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:10px;z-index:9}
 </style></head><body>
-<div class="mob"><img src="/romanno-logo.png" alt=""><b style="flex:1">Painel</b><select id="ms" style="background:#16213b;color:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px"></select></div>
+<div class="mob"><button class="hbg" id="hb" aria-label="Abrir menu"><i></i></button><img src="/romanno-logo.png" alt=""><b id="mt" style="flex:1;font-size:15px">Painel</b></div><div class="ov" id="ov"></div>
 <div class="app"><aside><div class="br"><img src="/romanno-logo.png" alt=""><div><b style="font-size:13px">Romanno Fitness</b><small>Painel · Clube Digital</small></div></div><div id="nav"></div>
 <div class="me"><div class="av">R</div><div><b>Romanno</b><br><span class="pill">LOJA VIRTUAL</span></div></div></aside><main id="pg"></main></div>
 <a class="demo" href="index.html">↗ Ver loja</a>
@@ -124,7 +124,7 @@ V.banners=()=>`<div class="hd"><div><h1>Banners principais</h1><p>Passam um depo
  <div class="card"><h3>Agendar troca <span style="font-weight:500;color:var(--mut);font-size:13px">opcional</span></h3><div class="f2"><label class="fld"><span>Mostrar a partir de</span><input value="10/12/2026"></label><label class="fld"><span>Até</span><input value="20/12/2026"></label></div><p class="tip">Ex.: deixe pronto o banner de Natal e ele entra sozinho no dia certo. Depois volta o banner normal.</p></div>`;
 V.cashback=()=>`<div class="hd"><div><h1>Cashback</h1><p>Parte da compra volta como saldo para a próxima. Faz o cliente voltar.</p></div><span class="sw"></span></div>
  <div class="kp"><div class="k"><small>Saldo dado este mês</small><b>R$ 486,20</b></div><div class="k"><small>Saldo usado</small><b>R$ 212,40</b></div><div class="k"><small>Vendas com cashback</small><b>R$ 4.248</b><span>compraram de novo</span></div><div class="k"><small>Clientes com saldo</small><b>57</b></div></div>
- <div class="card"><h3>Regra</h3><div class="f2"><label class="fld"><span>Cliente ganha</span><select><option>5% do valor da compra</option><option>3%</option><option>10%</option></select></label><label class="fld"><span>Saldo vale por</span><select><option>60 dias</option><option>30 dias</option><option>90 dias</option></select></label></div>
+ <div class="card"><h3>Regra</h3><div class="f2"><label class="fld"><span>Cliente ganha</span><select><option>5% do valor da compra</option><option>3%</option><option>10%</option></select></label><label class="fld"><span>Saldo vale por</span><select><option>7 dias</option><option>15 dias</option><option>20 dias</option><option>30 dias</option><option selected>60 dias</option><option>90 dias</option></select></label></div>
  <div class="f2"><label class="fld"><span>Compra mínima para usar</span><input value="100,00"></label><label class="fld"><span>Usar no máximo</span><select><option>30% do pedido</option><option>50% do pedido</option><option>100%</option></select></label></div>
  <p class="tip">💬 Exemplo que o cliente vê: <b>"Você ganhou R$ 15,19 de cashback! Use até 08/02 na sua próxima compra."</b> A mensagem vai pelo WhatsApp e aparece no carrinho.</p></div>
  <div class="card"><h3>Clientes com mais saldo</h3>${[['Mariana Costa','R$ 32,40','vence 02/02'],['Lucas Andrade','R$ 15,19','vence 08/02'],['Ana Clara','R$ 19,48','vence 25/01']].map(c=>`<div class="row"><div class="g"><b>${c[0]}</b><small>${c[2]}</small></div><b class="v" style="color:var(--ok)">${c[1]}</b><a class="btn sec" style="padding:8px 12px;font-size:13px">💬 Lembrar</a></div>`).join('')}</div>`;
@@ -136,6 +136,7 @@ V.fidelidade=()=>`<div class="hd"><div><h1>Fidelidade</h1><p>Cliente junta ponto
 function go(){const h=location.hash.slice(1)||'painel';document.getElementById('pg').innerHTML=(V[h]||V.painel)();
  const cur=h=='pedido'?'pedidos':h;
  document.getElementById('nav').innerHTML=NAV.map(([g,its])=>`<div class="gt">${g}</div>`+its.map(([k,i,t,n])=>`<a class="it ${k==cur?'on':''}" href="#${k}"><i>${i}</i>${t}${n?`<em>${n}</em>`:''}</a>`).join('')).join('');
- const ms=document.getElementById('ms');ms.innerHTML=NAV.flatMap(g=>g[1]).map(([k,i,t])=>`<option value="${k}" ${k==cur?'selected':''}>${i} ${t}</option>`).join('');ms.onchange=()=>location.hash=ms.value;scrollTo(0,0)}
+ const it=NAV.flatMap(g=>g[1]).find(x=>x[0]==cur);document.getElementById('mt').textContent=it?it[2]:'Painel';document.body.classList.remove('mo');scrollTo(0,0)}
+document.getElementById('hb').onclick=()=>document.body.classList.add('mo');document.getElementById('ov').onclick=()=>document.body.classList.remove('mo');
 addEventListener('hashchange',go);go();
 </script></body></html>
