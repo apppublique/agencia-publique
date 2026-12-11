@@ -49,6 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;colo
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{display:block!important;position:fixed;left:0;top:0;bottom:0;width:280px;max-width:84vw;z-index:30;overflow-y:auto;transform:translateX(-102%);transition:transform .25s ease;box-shadow:10px 0 40px rgba(0,0,0,.5)}body.mo aside{transform:none}.ov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:29;opacity:0;pointer-events:none;transition:opacity .25s}body.mo .ov{opacity:1;pointer-events:auto}body.mo{overflow:hidden}.hbg{width:42px;height:42px;border-radius:10px;background:#16213b;border:1px solid var(--ln);display:grid;place-items:center;flex:none}.hbg i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;box-shadow:0 -6px #fff,0 6px #fff}.mob{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg2);position:sticky;top:0;z-index:5}.mob img{height:30px;background:#fff;border-radius:7px;padding:2px 5px}
  main{padding:18px 14px 60px}.kp{grid-template-columns:1fr 1fr}.g2,.ord{grid-template-columns:1fr}.hide-m{display:none}.f2{grid-template-columns:1fr}}
 .demo{position:fixed;right:12px;bottom:12px;background:var(--or);color:#0a1020;font-weight:800;font-size:12.5px;padding:9px 13px;border-radius:10px;z-index:9}
+.un{display:flex;align-items:center;background:#0d1426;border:1px solid var(--ln);border-radius:10px;height:46px;padding:0 12px;gap:8px}.un:focus-within{border-color:var(--ac)}.fld .un input{border:0;background:none;height:44px;padding:0;flex:1;min-width:0;font-size:16px}.un em{font-style:normal;color:var(--mut);font-weight:700;font-size:14px}.fld input.cal{cursor:pointer;color-scheme:dark;font-size:16px}
 </style></head><body>
 <div class="mob"><button class="hbg" id="hb" aria-label="Abrir menu"><i></i></button><img src="/romanno-logo.png" alt=""><b id="mt" style="flex:1;font-size:15px">Painel</b></div><div class="ov" id="ov"></div>
 <div class="app"><aside><div class="br"><img src="/romanno-logo.png" alt=""><div><b style="font-size:13px">Romanno Fitness</b><small>Painel · Clube Digital</small></div></div><div id="nav"></div>
@@ -124,19 +125,35 @@ V.banners=()=>`<div class="hd"><div><h1>Banners principais</h1><p>Passam um depo
  <div class="card"><h3>Agendar troca <span style="font-weight:500;color:var(--mut);font-size:13px">opcional</span></h3><div class="f2"><label class="fld"><span>Mostrar a partir de</span><input value="10/12/2026"></label><label class="fld"><span>Até</span><input value="20/12/2026"></label></div><p class="tip">Ex.: deixe pronto o banner de Natal e ele entra sozinho no dia certo. Depois volta o banner normal.</p></div>`;
 V.cashback=()=>`<div class="hd"><div><h1>Cashback</h1><p>Parte da compra volta como saldo para a próxima. Faz o cliente voltar.</p></div><span class="sw"></span></div>
  <div class="kp"><div class="k"><small>Saldo dado este mês</small><b>R$ 486,20</b></div><div class="k"><small>Saldo usado</small><b>R$ 212,40</b></div><div class="k"><small>Vendas com cashback</small><b>R$ 4.248</b><span>compraram de novo</span></div><div class="k"><small>Clientes com saldo</small><b>57</b></div></div>
- <div class="card"><h3>Regra</h3><div class="f2"><label class="fld"><span>Cliente ganha</span><select><option>5% do valor da compra</option><option>3%</option><option>10%</option></select></label><label class="fld"><span>Saldo vale por</span><select><option>7 dias</option><option>15 dias</option><option>20 dias</option><option>30 dias</option><option selected>60 dias</option><option>90 dias</option></select></label></div>
- <div class="f2"><label class="fld"><span>Compra mínima para usar</span><input value="100,00"></label><label class="fld"><span>Usar no máximo</span><select><option>30% do pedido</option><option>50% do pedido</option><option>100%</option></select></label></div>
- <p class="tip">💬 Exemplo que o cliente vê: <b>"Você ganhou R$ 15,19 de cashback! Use até 08/02 na sua próxima compra."</b> A mensagem vai pelo WhatsApp e aparece no carrinho.</p></div>
+ <div class="card"><h3>Regra</h3>
+ <div class="f2"><label class="fld"><span>Cliente ganha (% da compra)</span><div class="un"><input id="cb_p" type="number" inputmode="decimal" min="0" max="100" step="0.5"><em>%</em></div></label>
+ <label class="fld"><span>Compra mínima para ganhar</span><div class="un"><em class="l">R$</em><input id="cb_g" type="text" inputmode="decimal"></div></label></div>
+ <div class="f2"><label class="fld"><span>Saldo vale por (dias)</span><div class="un"><input id="cb_d" type="number" inputmode="numeric" min="1" max="365"><em>dias</em></div></label>
+ <label class="fld"><span>📅 Ou escolha no calendário</span><input id="cb_dt" type="date" class="cal"></label></div>
+ <div class="f2"><label class="fld"><span>Compra mínima para usar o saldo</span><div class="un"><em class="l">R$</em><input id="cb_m" type="text" inputmode="decimal"></div></label>
+ <label class="fld"><span>Usar no máximo (% do pedido)</span><div class="un"><input id="cb_x" type="number" inputmode="numeric" min="1" max="100"><em>%</em></div></label></div>
+ <p class="tip" id="cb_ex"></p>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ok" id="cb_s">💾 Salvar alterações</button><button class="btn sec" id="cb_r">Desfazer</button><span id="cb_msg" style="font-size:13.5px;font-weight:700"></span></div></div>
  <div class="card"><h3>Clientes com mais saldo</h3>${[['Mariana Costa','R$ 32,40','vence 02/02'],['Lucas Andrade','R$ 15,19','vence 08/02'],['Ana Clara','R$ 19,48','vence 25/01']].map(c=>`<div class="row"><div class="g"><b>${c[0]}</b><small>${c[2]}</small></div><b class="v" style="color:var(--ok)">${c[1]}</b><a class="btn sec" style="padding:8px 12px;font-size:13px">💬 Lembrar</a></div>`).join('')}</div>`;
 V.fidelidade=()=>`<div class="hd"><div><h1>Fidelidade</h1><p>Cliente junta pontos a cada compra e troca por prêmios.</p></div><span class="sw"></span></div>
  <div class="card"><h3>Como ganha pontos</h3><div class="f2"><label class="fld"><span>A cada R$ 1,00 gasto</span><input value="1 ponto"></label><label class="fld"><span>Bônus</span><select><option>Dobro de pontos no aniversário</option><option>Nenhum</option></select></label></div></div>
  <div class="card"><h3>Prêmios <a>+ Novo prêmio</a></h3>${[['300 pontos','R$ 15 de desconto'],['600 pontos','Coqueteleira Romanno'],['1.000 pontos','Creatina 300g grátis']].map(c=>`<div class="row"><div class="g"><b>${c[1]}</b><small>${c[0]}</small></div><span class="sw"></span></div>`).join('')}</div>
  <div class="card"><h3>Níveis</h3>${[['🥉 Recruta','até 499 pontos','—'],['🥈 Legionário','500 a 1.499','frete grátis sempre'],['🥇 Centurião','1.500+','frete grátis + 5% extra']].map(c=>`<div class="row"><div class="g"><b>${c[0]}</b><small>${c[1]}</small></div><span style="font-size:13px;color:var(--mut)">${c[2]}</span></div>`).join('')}<p class="tip">Os nomes dos níveis combinam com o tema espartano da marca. Dá para trocar.</p></div>`;
 
-function go(){const h=location.hash.slice(1)||'painel';document.getElementById('pg').innerHTML=(V[h]||V.painel)();
+function go(){const h=location.hash.slice(1)||'painel';document.getElementById('pg').innerHTML=(V[h]||V.painel)();if(window['ini_'+h])window['ini_'+h]();
  const cur=h=='pedido'?'pedidos':h;
  document.getElementById('nav').innerHTML=NAV.map(([g,its])=>`<div class="gt">${g}</div>`+its.map(([k,i,t,n])=>`<a class="it ${k==cur?'on':''}" href="#${k}"><i>${i}</i>${t}${n?`<em>${n}</em>`:''}</a>`).join('')).join('');
  const it=NAV.flatMap(g=>g[1]).find(x=>x[0]==cur);document.getElementById('mt').textContent=it?it[2]:'Painel';document.body.classList.remove('mo');scrollTo(0,0)}
 document.getElementById('hb').onclick=()=>document.body.classList.add('mo');document.getElementById('ov').onclick=()=>document.body.classList.remove('mo');
+const CBD={p:5,g:'0,00',d:60,m:'100,00',x:30};let CB;try{CB=Object.assign({},CBD,JSON.parse(localStorage.getItem('rm_cb')||'{}'))}catch(e){CB=Object.assign({},CBD)}
+const dd=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()+n);return t},iso=d=>d.toISOString().slice(0,10),br=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+function ini_cashback(){const $=i=>document.getElementById(i),f={p:$('cb_p'),g:$('cb_g'),d:$('cb_d'),m:$('cb_m'),x:$('cb_x')},dt=$('cb_dt');
+ const fill=()=>{for(const k in f)f[k].value=CB[k];sync()};
+ const sync=()=>{let n=Math.max(1,Math.min(365,parseInt(f.d.value)||1));dt.value=iso(dd(n));dt.min=iso(dd(1));dt.max=iso(dd(365));const p=parseFloat(String(f.p.value).replace(',','.'))||0,v=(303.80*p/100).toFixed(2).replace('.',',');$('cb_ex').innerHTML=`💬 Exemplo que o cliente vê: <b>"Você ganhou R$ ${v} de cashback! Use até ${br(dd(n))} na sua próxima compra."</b> A mensagem vai pelo WhatsApp e aparece no carrinho.`;$('cb_msg').textContent=''};
+ f.d.oninput=sync;f.p.oninput=sync;
+ dt.onclick=()=>{try{dt.showPicker()}catch(e){}};
+ dt.onchange=()=>{if(!dt.value)return;const a=dd(0),b=new Date(dt.value+'T12:00:00');f.d.value=Math.max(1,Math.round((b-a)/864e5));sync()};
+ $('cb_s').onclick=()=>{for(const k in f)CB[k]=f[k].value;try{localStorage.setItem('rm_cb',JSON.stringify(CB))}catch(e){}const m=$('cb_msg');m.style.color='var(--ok)';m.textContent='✓ Alterações salvas'};
+ $('cb_r').onclick=fill;fill()}
 addEventListener('hashchange',go);go();
 </script></body></html>
