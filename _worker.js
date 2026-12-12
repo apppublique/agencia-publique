@@ -588,7 +588,7 @@ async function apiAgencia(req, env, url) {
   if (p === '/api/agencia/negocios' && m === 'GET') {
     const ns = await all(env, "SELECT * FROM negocios WHERE slug NOT LIKE 'demo-%' ORDER BY id DESC");
     const lista = []; for (const n of ns) lista.push(await saida(n));
-    const ativos = lista.filter(x => !x.suspenso);
+    const ativos = lista.filter(x => !x.suspenso && !x.vencido);
     return json({ usuario: { nome: s.nome, email: s.email }, negocios: lista, resumo: { clientes: ativos.length, mrr: ativos.reduce((a, x) => a + x.preco, 0), ag30: lista.reduce((a, x) => a + x.ag_30, 0), novos: lista.filter(x => (x.criado_em || '') >= mes).length } });
   }
   if (p === '/api/agencia/negocios' && m === 'POST') {
@@ -846,8 +846,8 @@ async function api(req, env, url, ctx) {
     const sets = [], vals = [];
     for (const [k, mx] of Object.entries(campos)) if (k in b) { sets.push(k + '=?'); vals.push(k === 'whatsapp' ? soDig(b[k]) : str(b[k], mx)); }
     if ('horario' in b) { const h = {}; for (let d = 0; d < 7; d++) h[d] = (b.horario[d] || []).filter(x => Array.isArray(x) && x[0] >= 0 && x[1] <= 1440 && x[0] < x[1]).map(x => [x[0] | 0, x[1] | 0]).slice(0, 4); sets.push('horario=?'); vals.push(JSON.stringify(h)); }
-    if ('passo' in b && [10, 15, 20, 30, 45, 60].includes(+b.passo)) { sets.push('passo=?'); vals.push(+b.passo); }
-    if ('diasAntecedencia' in b) { sets.push('dias_antecedencia=?'); vals.push(int(b.diasAntecedencia, 1, 180)); }
+    if ('passo' in b && +b.passo >= 5 && +b.passo <= 720) { sets.push('passo=?'); vals.push(Math.round(+b.passo)); }
+    if ('diasAntecedencia' in b) { sets.push('dias_antecedencia=?'); vals.push(int(b.diasAntecedencia, 1, 365)); }
     if ('extras' in b && b.extras && typeof b.extras === 'object') {
       const atual = extrasDe(neg), e = b.extras;
       if (e.auto) Object.assign(atual.auto, { confirmacao: !!e.auto.confirmacao, lembrete: !!e.auto.lembrete, lembreteMin: int(e.auto.lembreteMin, 15, 1440), aniversario: !!e.auto.aniversario, aniversarioMsg: str(e.auto.aniversarioMsg, 300), avaliacao: !!e.auto.avaliacao });
