@@ -929,20 +929,22 @@ async function api(req, env, url, ctx) {
       return json({ agendamentos: r.map(a => ({ ...a, total: a.total_centavos / 100 })), bloqueios: bl });
     }
     if (m === 'POST') {
-      const b = await corpo(req), dia = b.dia, ini = +b.ini, nome = str(b.nome, 80), tel = soDig(b.tel).slice(0, 13);
+      const b = await corpo(req), dia = b.dia, ini = +b.ini;
+      let nome = str(b.nome, 80), tel = soDig(b.tel).slice(0, 13), assV = null;
+      if (+b.assinatura) { assV = await one(env, `SELECT a.id, c.nome, c.telefone FROM assinaturas a JOIN clientes c ON c.id=a.cliente_id WHERE a.id=? AND a.negocio_id=? AND a.status!='cancelada'`, +b.assinatura, neg.id); if (!assV) return erro('Assinatura não encontrada'); nome = assV.nome; tel = assV.telefone; }
       if (!diaValido(dia) || !Number.isInteger(ini)) return erro('Data ou horário inválido');
       if (nome.length < 2) return erro('Informe o nome do cliente');
       const ids = (b.servicos || []).map(Number).filter(Boolean);
       const lista = ids.length ? await all(env, `SELECT * FROM servicos WHERE negocio_id=? AND id IN (${ids.map(() => '?').join(',')})`, neg.id, ...ids) : [];
       if (!lista.length) return erro('Escolha pelo menos um serviço');
-      const min = lista.reduce((a, x) => a + x.minutos, 0), total = lista.reduce((a, x) => a + x.preco_centavos, 0);
+      const min = lista.reduce((a, x) => a + x.minutos, 0), total = assV ? 0 : lista.reduce((a, x) => a + x.preco_centavos, 0);
       let proId = +b.profissional || 0;
       if (proId) { if (conflita(await ocupados(env, neg.id, dia, proId), ini, min) && !b.forcar) return erro('Esse profissional já tem agendamento nesse horário', 409); }
       else { proId = await proLivre(env, neg, dia, ini, min, 0); if (!proId) { if (!b.forcar) return erro('Já existe um agendamento nesse horário', 409); proId = (await one(env, 'SELECT id FROM profissionais WHERE negocio_id=? AND ativo=1 ORDER BY ordem,id LIMIT 1', neg.id))?.id || null; } }
       const telOk = tel.length >= 10 ? tel : 'sem-' + Date.now();
       await run(env, 'INSERT INTO clientes(negocio_id,nome,telefone) VALUES(?,?,?) ON CONFLICT(negocio_id,telefone) DO UPDATE SET nome=excluded.nome', neg.id, nome, telOk);
       const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, telOk);
-      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,?,?,'painel')`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300));
+      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel');
       return json({ id: r.meta.last_row_id });
     }
     if (m === 'PUT' && ag[1]) {
@@ -1111,7 +1113,7 @@ async function api(req, env, url, ctx) {
     if (m === 'GET') {
       const ini = agoraBR().dia.slice(0, 8) + '01';
       const r = await all(env, `SELECT a.*, c.nome cliente, c.telefone, p.nome plano, p.preco_c, p.usos_mes,
-        (SELECT COUNT(*) FROM agendamentos g WHERE g.cliente_id=a.cliente_id AND g.status='atendido' AND g.dia>=?) usos,
+        (SELECT COUNT(*) FROM agendamentos g WHERE g.cliente_id=a.cliente_id AND g.status='atendido' AND g.origem='assinatura' AND g.dia>=?) usos,
         (SELECT MAX(dia) FROM ass_pagamentos x WHERE x.assinatura_id=a.id) ultimo_pag
         FROM assinaturas a JOIN clientes c ON c.id=a.cliente_id JOIN planos_ass p ON p.id=a.plano_id WHERE a.negocio_id=? ORDER BY a.status, a.proximo_venc`, ini, neg.id);
       return json({ assinaturas: r.map(x => ({ ...x, preco: reais(x.preco_c) })) });
