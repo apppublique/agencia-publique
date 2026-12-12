@@ -1684,7 +1684,7 @@ after(){bxAfter()}
 {
 const T=window.TEMA||{};
 const SEG=window.SEGS[T.seg]||window.SEGS.estetica;
-const CFG={nome:'',slogan:'',cidade:'',endereco:'',capa:'',logo:'',whatsapp:'',instagram:'',avaliarGoogle:'',horario:{},passo:30,diasAntecedencia:60,pros:[],servicos:[],fidelidade:null,espera:false,ia:null,perfil:{},pro:{}};
+const CFG={nome:'',slogan:'',cidade:'',endereco:'',capa:'',logo:'',whatsapp:'',instagram:'',avaliarGoogle:'',horario:{},passo:30,diasAntecedencia:60,minAntec:30,pros:[],servicos:[],fidelidade:null,espera:false,ia:null,perfil:{},pro:{}};
 window.CFG=CFG;
 const DIAS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],DS=['dom','seg','ter','qua','qui','sex','sáb'],DW=['D','S','T','Q','Q','S','S'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -1740,10 +1740,10 @@ let OCC={};
 function slots(d){
   if(d<today0()||d>lastDay())return[];
   const per=CFG.horario[d.getDay()]||[],need=Math.max(totMin(),CFG.passo),b=OCC[dk(d)]||[],res=[];
-  const now=new Date(),isT=dk(d)===dk(today0()),nowM=now.getHours()*60+now.getMinutes()+30;
+  const now=new Date(),off=Math.round((d-today0())/6e4),nowM=now.getHours()*60+now.getMinutes()+(CFG.minAntec??30);
   const ids=S.pro?[S.pro]:(CFG.pros.length?CFG.pros.map(p=>p.id):[0]);
   const livre=(pid,m)=>!b.some(o=>(!pid||!o.pro||o.pro===pid)&&m<o.ini+o.min&&o.ini<m+need);
-  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=ids.some(pid=>livre(pid,m));if(isT&&m<nowM)free=false;res.push({m,free})}
+  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=ids.some(pid=>livre(pid,m));if(off+m<nowM)free=false;res.push({m,free})}
   return res;
 }
 const hasFree=d=>slots(d).some(s=>s.free);
@@ -1757,6 +1757,7 @@ async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&d
 async function loadCfg(){
   const d=await apiJ('/api/negocio'),n=d.negocio;
   Object.assign(CFG,{nome:n.nome,slogan:n.slogan,tipo:n.tipo,cidade:n.cidade,endereco:n.endereco,capa:n.capa,logo:n.logo,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pros:d.pros||[],pro:d.pro||{},servicos:d.servicos,fidelidade:n.fidelidade,espera:n.espera,ia:n.ia,perfil:n.perfil||{}});
+  CFG.minAntec=n.minAntec??30;
   if(!T.demo&&n.tema&&n.tema.cor)document.documentElement.dataset.cor=n.tema.cor;
   document.title=n.nome+' · Agendar';document.getElementById('askai').hidden=!CFG.ia;loadFid();
 }
@@ -1841,7 +1842,8 @@ function calInit(){const c=document.getElementById('months');if(!c)return;const 
 function slotsHTML(cur){
   const sl=slots(cur);
   const grp=[['Manhã',0,720],['Tarde',720,1080],['Noite',1080,1440]].map(([n,a,z])=>{const g=sl.filter(s=>s.m>=a&&s.m<z);if(!g.length)return'';const c=g.filter(s=>s.free).length;return `<div class="grp"><h3><span>${n}</span><span>${c} ${c===1?'livre':'livres'}</span></h3><div class="slots">${g.map(s=>`<button class="s ${S.time===s.m?'sel':''}" data-act="time" data-m="${s.m}" ${s.free?'':'disabled'}>${hm(s.m)}</button>`).join('')}</div></div>`}).join('');
-  return (grp||'<div class="empty">Sem atendimento neste dia. Escolha outra data.</div>')+(CFG.espera&&grp?`<button class="espbtn" data-act="espera">Não achou um horário bom? Entre na lista de espera</button>`:'');
+  const at=CFG.minAntec>=60?`<p style="margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid currentColor;font-size:13.5px;font-weight:600;opacity:.8">⏱ Agendamentos com no mínimo ${CFG.minAntec%60?CFG.minAntec+' min':(CFG.minAntec/60)+(CFG.minAntec>=120?' horas':' hora')} de antecedência</p>`:'';
+  return at+(grp||'<div class="empty">Sem atendimento neste dia. Escolha outra data.</div>')+(CFG.espera&&grp?`<button class="espbtn" data-act="espera">Não achou um horário bom? Entre na lista de espera</button>`:'');
 }
 function barWhen(){const cur=pd(S.day);setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`)}
 function updDay(){

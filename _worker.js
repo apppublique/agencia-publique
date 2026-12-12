@@ -257,6 +257,7 @@ async function pbkdf2(senha, saltHex) {
 }
 async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
 function igual(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
+const hTxt = m => { const h = Math.floor(m / 60), r = m % 60; return (h ? h + (h > 1 ? ' horas' : ' hora') : '') + (h && r ? ' e ' : '') + (r ? r + ' min' : ''); };
 function agoraBR() { const d = new Date(Date.now() - 3 * 3600e3); return { dia: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes(), ano: d.getUTCFullYear() }; }
 const diaValido = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
 function diaSemana(dia) { const [y, m, d] = dia.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
@@ -284,7 +285,7 @@ function extrasDe(n) {
   const o = {}; for (const k of Object.keys(EXTRAS_PADRAO)) o[k] = { ...EXTRAS_PADRAO[k], ...(e[k] || {}) };
   o.tema = e.tema || null; o.perfil = e.perfil || {}; o.suspenso = !!e.suspenso;
   o.pagoAte = diaValido(e.pagoAte) ? e.pagoAte : ''; o.inicio = diaValido(e.inicio) ? e.inicio : ''; o.vencido = !!(o.pagoAte && o.pagoAte < agoraBR().dia);
-  o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.semRecursos = Array.isArray(e.semRecursos) ? e.semRecursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0;
+  o.recursos = Array.isArray(e.recursos) ? e.recursos.filter(k => REC[k]) : []; o.semRecursos = Array.isArray(e.semRecursos) ? e.semRecursos.filter(k => REC[k]) : []; o.limitePros = +e.limitePros || 0; o.adicional = +e.adicional || 0; o.minAntec = 'minAntec' in e ? int(e.minAntec, 0, 2880) : 30;
   return o;
 }
 const visitasPlano = pl => Math.min(Math.max(pl.usos_mes || 4, 1), 8);
@@ -297,7 +298,7 @@ function negocioPublico(n) {
     id, slug, nome, slogan, tipo, cidade, endereco, whatsapp, instagram, avaliarGoogle: avaliar_google, capa, logo, plano, nivel: PLANO_NIVEL[plano] || 1, passo, diasAntecedencia: dias_antecedencia, horario: JSON.parse(n.horario || '{}'),
     fidelidade: ex.fidelidade.ativo ? { meta: ex.fidelidade.meta, premio: ex.fidelidade.premio } : null,
     espera: !!ex.espera.ativo, ia: ex.ia.ativo ? { nome: ex.ia.nome } : null,
-    tema: ex.tema || null, perfil: ex.perfil || {}
+    tema: ex.tema || null, perfil: ex.perfil || {}, minAntec: ex.minAntec
   };
 }
 const svOut = s => ({ id: s.id, nome: s.nome, min: s.minutos, preco: s.preco_centavos / 100, ic: s.icone, tag: s.tag, ativo: !!s.ativo, ordem: s.ordem });
@@ -699,7 +700,9 @@ async function api(req, env, url, ctx) {
     if (sv.length !== ids.length) return erro('Serviço indisponível');
     const min = sv.reduce((a, s) => a + s.minutos, 0), total = sv.reduce((a, s) => a + s.preco_centavos, 0);
     const now = agoraBR(), lim = addDias(now.dia, neg.dias_antecedencia || 60);
-    if (dia < now.dia || dia > lim || (dia === now.dia && ini < now.min + 30)) return erro('Esse horário não está mais disponível');
+    if (dia < now.dia || dia > lim) return erro('Esse horário não está mais disponível');
+    const antec = extrasDe(neg).minAntec, falta = Math.round((Date.parse(dia + 'T00:00:00Z') - Date.parse(now.dia + 'T00:00:00Z')) / 6e4) + ini - now.min;
+    if (falta < antec) return erro(antec >= 60 ? `Agendamentos só com ${hTxt(antec)} de antecedência. Escolha um horário mais tarde.` : 'Esse horário não está mais disponível');
     if (!cabeNoHorario(neg, dia, ini, min)) return erro('Fora do horário de atendimento');
     const proId = await proLivre(env, neg, dia, ini, min, +b.profissional || 0);
     if (!proId) return erro('Ops! Alguém acabou de pegar esse horário. Escolha outro.', 409);
@@ -855,6 +858,7 @@ async function api(req, env, url, ctx) {
       if (e.espera) Object.assign(atual.espera, { ativo: !!e.espera.ativo, avisarAuto: !!e.espera.avisarAuto });
       if (e.ia) Object.assign(atual.ia, { ativo: !!e.ia.ativo, nome: str(e.ia.nome, 30) || 'Assistente', instrucoes: str(e.ia.instrucoes, 600), info: str(e.ia.info, 2500) });
       if (e.metas) { const pp = {}; for (const [k, v] of Object.entries(e.metas.porPro || {})) if (/^\d+$/.test(k)) pp[k] = Math.max(0, +v || 0); atual.metas = { mensal: Math.max(0, +e.metas.mensal || 0), porPro: pp }; }
+      if ('minAntec' in e) atual.minAntec = int(e.minAntec, 0, 2880);
       if (e.tema && temaOk(e.tema.seg)) atual.tema = { seg: e.tema.seg, cor: int(e.tema.cor, 1, 8) };
       if (e.perfil && typeof e.perfil === 'object') { const pf = e.perfil; atual.perfil = { titulo: str(pf.titulo, 120), historia: str(pf.historia, 900), sobre: str(pf.sobre, 600), registro: str(pf.registro, 120), convenios: (Array.isArray(pf.convenios) ? pf.convenios : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), abordagens: (Array.isArray(pf.abordagens) ? pf.abordagens : []).map(x => str(x, 40)).filter(Boolean).slice(0, 20), depoimentos: (Array.isArray(pf.depoimentos) ? pf.depoimentos : []).slice(0, 6).map(x => [str(x[0], 40), str(x[1], 300)]), galeria: (Array.isArray(pf.galeria) ? pf.galeria : []).map(x => str(x, 200)).filter(x => /^\/f\/\d+$/.test(x)).slice(0, 24) }; }
       sets.push('extras=?'); vals.push(JSON.stringify(atual));

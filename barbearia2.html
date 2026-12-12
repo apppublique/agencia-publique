@@ -371,17 +371,17 @@ function busy(d){return OCC[dk(d)]||[]}
 function slots(d){
   if(d<today0()||d>lastDay())return[];
   const per=CFG.horario[d.getDay()]||[],need=Math.max(totMin(),CFG.passo),b=busy(d),res=[];
-  const now=new Date(),isT=dk(d)===dk(today0()),nowM=now.getHours()*60+now.getMinutes()+30;
+  const now=new Date(),off=Math.round((d-today0())/6e4),nowM=now.getHours()*60+now.getMinutes()+(CFG.minAntec??30);
   const ids=S.pro?[S.pro]:(CFG.pros.length?CFG.pros.map(p=>p.id):[0]);
   const livre=(pid,m)=>!b.some(o=>(!pid||!o.pro||o.pro===pid)&&m<o.ini+o.min&&o.ini<m+need);
-  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=ids.some(pid=>livre(pid,m));if(isT&&m<nowM)free=false;res.push({m,free})}
+  for(const[a,z]of per)for(let m=a;m+need<=z;m+=CFG.passo){let free=ids.some(pid=>livre(pid,m));if(off+m<nowM)free=false;res.push({m,free})}
   return res
 }
 const T=window.TEMA||{};const SUBH=/\.seuapp\.net$/.test(location.hostname)&&!/^(www|agenciapublique|clubedigital)\./.test(location.hostname)&&!T.demo;const SLUG=SUBH?'':(T.slug||new URLSearchParams(location.search).get('n')||'demo-barbearia');
 const apiUrl=p=>SLUG?p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG):p;
 async function apiJ(p,body){const r=await fetch(apiUrl(p),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.erro||'Não foi possível conectar. Tente de novo.');e.status=r.status;throw e}return d}
 async function loadOcc(){const d=await apiJ('/api/ocupados?de='+dk(today0())+'&dias='+(CFG.diasAntecedencia+1));OCC={};d.ocupados.forEach(o=>(OCC[o.dia]=OCC[o.dia]||[]).push({ini:o.ini,min:o.min,pro:o.pro||0}))}
-async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{logo:n.logo||CFG.logo,nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},pros:d.pros||[],fidelidade:n.fidelidade,espera:n.espera,ia:n.ia,servicos:d.servicos});if(S.pro&&!CFG.pros.some(p=>p.id===S.pro))S.pro=0;document.getElementById('askai').hidden=!CFG.ia;loadFid();document.title=n.nome+' · Agendar horário'}
+async function loadCfg(){const d=await apiJ('/api/negocio');const n=d.negocio;Object.assign(CFG,{logo:n.logo||CFG.logo,nome:n.nome,slogan:n.slogan,cidade:n.cidade,endereco:n.endereco,capa:n.capa||CFG.capa,whatsapp:n.whatsapp,instagram:n.instagram,avaliarGoogle:n.avaliarGoogle,horario:n.horario,passo:n.passo,diasAntecedencia:n.diasAntecedencia,minAntec:n.minAntec??30,pro:d.pro?{nome:d.pro.nome,cargo:d.pro.cargo,bio:d.pro.bio,foto:d.pro.foto}:{},pros:d.pros||[],fidelidade:n.fidelidade,espera:n.espera,ia:n.ia,servicos:d.servicos});if(S.pro&&!CFG.pros.some(p=>p.id===S.pro))S.pro=0;document.getElementById('askai').hidden=!CFG.ia;loadFid();document.title=n.nome+' · Agendar horário'}
 const hasFree=d=>slots(d).some(s=>s.free);
 function openNow(){const d=new Date(),m=d.getHours()*60+d.getMinutes();return(CFG.horario[d.getDay()]||[]).some(([a,z])=>m>=a&&m<z)}
 function hoursTxt(i){const p=CFG.horario[i]||[];return p.length?p.map(([a,z])=>hm(a)+' às '+hm(z)).join(' · '):'Fechado'}
@@ -494,7 +494,8 @@ function calInit(){const c=document.getElementById('months');if(!c)return;const 
 function slotsHTML(cur){
   const sl=slots(cur);
   const grp=[['☀️ Manhã',0,720],['🌤️ Tarde',720,1080],['🌙 Noite',1080,1440]].map(([n,a,z])=>{const g=sl.filter(s=>s.m>=a&&s.m<z);if(!g.length)return'';const c=g.filter(s=>s.free).length;return `<div class="grp"><h3><span>${n}</span><span>${c} ${c===1?'livre':'livres'}</span></h3><div class="slots">${g.map(s=>`<button class="s ${S.time===s.m?'sel':''}" data-act="time" data-m="${s.m}" ${s.free?'':'disabled aria-label="'+hm(s.m)+' ocupado"'}>${hm(s.m)}</button>`).join('')}</div></div>`}).join('');
-  return (grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>')+(CFG.espera&&grp?`<button class="espbtn" data-act="espera">⏳ Não achou um horário bom? Entre na lista de espera de ${fmtDay(cur).split(',')[0].toLowerCase()}</button>`:'');
+  const at=CFG.minAntec>=60?`<p style="margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid currentColor;font-size:13.5px;font-weight:600;opacity:.8">⏱ Agendamentos com no mínimo ${CFG.minAntec%60?CFG.minAntec+' min':(CFG.minAntec/60)+(CFG.minAntec>=120?' horas':' hora')} de antecedência</p>`:'';
+  return at+(grp||'<div class="empty">Não atendemos neste dia. Escolha outra data. 🙂</div>')+(CFG.espera&&grp?`<button class="espbtn" data-act="espera">⏳ Não achou um horário bom? Entre na lista de espera de ${fmtDay(cur).split(',')[0].toLowerCase()}</button>`:'');
 }
 function barWhen(){const cur=pd(S.day);setBar(`<div class="tot"><small>${S.time!=null?fmtDay(cur).split(',')[0]+' · '+hm(S.time):'Escolha um horário'}</small><b>${brl(total())}</b></div><button class="cta" data-act="next" ${S.time!=null?'':'disabled'}>Continuar →</button>`)}
 /* troca de dia/horário sem redesenhar a tela */
