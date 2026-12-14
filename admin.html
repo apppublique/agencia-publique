@@ -525,7 +525,7 @@ function bloquear(){
   modal('Bloquear horário',`<form id="bf"><label class="fld"><span>Dia</span><input type="date" id="bd" value="${S.day}" required></label><div class="g2"><label class="fld"><span>De</span><input type="time" id="bi" value="12:00" required></label><label class="fld"><span>Até</span><input type="time" id="bfim" value="13:00" required></label></div>
   ${multi?`<label class="fld"><span>Para quem</span><select id="bp">${optPros(S.proF,'Todos (fecha o negócio)')}</select></label>`:''}
   <label class="fld"><span>Motivo</span><input id="bm" placeholder="Almoço, folga, compromisso…"></label><button class="btn" style="width:100%;min-height:52px">Bloquear</button><p class="mut" style="font-size:13px;margin-top:10px">Para fechar o dia todo, use de 00:00 até 23:59.</p></form>`);
-  $('#bf').onsubmit=async e=>{e.preventDefault();try{await api('/api/admin/bloqueios',{method:'POST',body:{dia:$('#bd').value,ini:toMin($('#bi').value),fim:toMin($('#bfim').value),motivo:$('#bm').value,profissional:+($('#bp')?.value||0)}});closeModal();S.day=$('#bd').value;toast('Horário bloqueado');page()}catch(err){toast(err.message,1)}};
+  $('#bf').onsubmit=async e=>{e.preventDefault();const dia=$('#bd').value;try{await api('/api/admin/bloqueios',{method:'POST',body:{dia,ini:toMin($('#bi').value),fim:toMin($('#bfim').value),motivo:$('#bm').value,profissional:+($('#bp')?.value||0)}});closeModal();S.day=dia;toast('Horário bloqueado');page()}catch(err){toast(err.message,1)}};
 }
 async function fecharAtendimento(id){
   const a=S.ag.find(x=>x.id==id);if(!a)return;
