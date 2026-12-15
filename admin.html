@@ -508,14 +508,15 @@ async function novoAg(pre={}){
     $('#nf').onchange=async e=>{if(e.target.dataset.sv){const id=+e.target.dataset.sv;sel=e.target.checked?[...sel,id]:sel.filter(x=>x!==id);draw()}else if(e.target.id==='nd'){dia=e.target.value;ini=null;if(!inRange(dia)){S.day=dia;await loadAg()}draw()}else if(e.target.id==='np'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='nh'){ini=toMin(e.target.value);draw()}};
     $('#nf').onclick=e=>{const tb=e.target.closest('[data-tipo]');if(tb){tipo=tb.dataset.tipo;if(tipo==='n')assId=0;draw();return}const b=e.target.closest('[data-ini]');if(b){ini=+b.dataset.ini;draw()}};
     const nas=$('#nas');if(nas)nas.onchange=()=>{assId=+nas.value||0;const x=ASS.find(y=>y.id===assId),p=x&&PL.find(q=>q.id===x.plano_id);if(p){const l=(p.servico_ids?String(p.servico_ids).split(',').map(Number):[p.servico_id]).filter(id=>sv.some(s=>s.id===id));if(l.length)sel=l}ini=null;draw()};
-    $('#nf').onsubmit=async e=>{e.preventDefault();if(!sel.length)return toast('Escolha um serviço',1);if(ini==null)return toast('Escolha o horário',1);
+    $('#nf').onsubmit=async e=>{e.preventDefault();const sb=$('#nf button.btn:last-of-type')||$('#nf .btn');if(S._salvando)return;if(!sel.length)return toast('Escolha um serviço',1);if(ini==null)return toast('Escolha o horário',1);
       if(tipo==='a'&&!assId)return toast('Escolha o assinante',1);
       const body={nome:tipo==='a'?(aObj||{}).cliente:$('#nn').value,tel:tipo==='a'?'':$('#nt').value,servicos:sel,dia,ini,obs:$('#no').value,profissional:+pro||0,assinatura:tipo==='a'?assId:0};
-      try{await api('/api/admin/agenda',{method:'POST',body})}catch(err){
+      S._salvando=1;if(sb){sb.disabled=true;sb.dataset.t=sb.textContent;sb.textContent='Salvando…'}
+      try{await api('/api/admin/agenda',{method:'POST',body})}catch(err){S._salvando=0;if(sb){sb.disabled=false;sb.textContent=sb.dataset.t}
         if(!/já (tem|existe)/.test(err.message))return toast(err.message,1);
         if(!confirm(err.message+'. Agendar mesmo assim (encaixe)?'))return;
         try{await api('/api/admin/agenda',{method:'POST',body:{...body,forcar:1}})}catch(e2){return toast(e2.message,1)}}
-      closeModal();S.day=dia;S.cli=null;toast('Agendado!');page()};
+      S._salvando=0;closeModal();S.day=dia;S.cli=null;toast('Agendado!');page()};
   };
   if(!S.cli)getCli().then(()=>{const dl=$('#dlcli');if(dl)dl.innerHTML=S.cli.slice(0,300).map(c=>`<option value="${esc(c.nome)}">${telFmt(c.telefone)}</option>`).join('')}).catch(()=>{});
   draw();

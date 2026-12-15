@@ -944,6 +944,8 @@ async function api(req, env, url, ctx) {
       const telOk = tel.length >= 10 ? tel : 'sem-' + Date.now();
       await run(env, 'INSERT INTO clientes(negocio_id,nome,telefone) VALUES(?,?,?) ON CONFLICT(negocio_id,telefone) DO UPDATE SET nome=excluded.nome', neg.id, nome, telOk);
       const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, telOk);
+      const dup = await one(env, `SELECT id FROM agendamentos WHERE negocio_id=? AND cliente_id=? AND dia=? AND inicio=? AND status NOT IN ('cancelado','faltou') AND criado_em >= datetime('now','-10 minutes')`, neg.id, cli.id, dia, ini);
+      if (dup) return json({ id: dup.id, repetido: true });
       const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel');
       return json({ id: r.meta.last_row_id });
     }
