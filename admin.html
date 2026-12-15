@@ -162,7 +162,8 @@ h2{font-size:18px;font-weight:700}
 .imgup .pv{width:96px;height:96px;border-radius:16px;background:#0d1426 center/cover no-repeat;border:1px solid var(--line);flex:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs .chip{flex:none;white-space:nowrap;line-height:1}.seg2{display:flex;gap:8px}.seg2 button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:inherit}.seg2 button.on{background:var(--blue);border-color:transparent;color:#fff}
+.tabs .chip{flex:none;white-space:nowrap;line-height:1}.bell{position:relative;width:42px;height:42px;border-radius:12px;background:#16213b;border:1px solid var(--line);font-size:19px;display:grid;place-items:center;flex:none}.bell i{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0b1020}.ntfbtn{display:flex;align-items:center;gap:8px;margin:4px 12px 10px;padding:12px 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14.5px;border:0;width:calc(100% - 24px)}
+.seg2{display:flex;gap:8px}.seg2 button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:inherit}.seg2 button.on{background:var(--blue);border-color:transparent;color:#fff}
 .tabs.cfgt{flex-wrap:wrap;overflow:visible;gap:8px}.tabs.cfgt .chip{flex:1 1 auto;padding:0 12px}
 .dur{display:flex;gap:10px}.dur label{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}.dur input{border:0!important;background:none!important;padding:0!important;min-height:0!important;height:46px;width:100%;min-width:0;font-size:17px;font-weight:700}.dur em{flex:none;font-style:normal;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1b2745;border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
@@ -384,11 +385,11 @@ function shell(){
     return `<div class="grp ${S.closed[gi]?'closed':''}"><button data-grp="${gi}">${g.g}<i>⌄</i></button><div class="items">${items}</div></div>`;
   }).join('');
   $('#root').innerHTML=`<aside class="side" aria-label="Menu"><div class="brand"><div><b>${esc(S.neg.nome)}</b><small>Painel · Clube Digital</small></div><button class="x" data-menu="0" aria-label="Fechar menu">✕</button></div>
-    <nav class="nav">${nav}</nav>
+    ${ntfOn()?'':'<button class="ntfbtn" data-act="ntf">🔔 <span>Ativar notificações</span></button>'}<nav class="nav">${nav}</nav>
     <div class="me"><div class="who"><div class="av">${esc((S.user.nome||'?')[0])}</div><div><b>${esc(S.user.nome)}</b><span class="badge">${PNOME[nv]}</span></div></div>
     <div class="row">${nv<4?`<button class="up" data-go="plano">Upgrade</button>`:`<a href="${esc(appLink())}" target="_blank" rel="noopener">Ver app ↗</a>`}<button data-act="logout">Sair</button></div></div></aside>
     <div class="scrim" data-menu="0"></div>
-    <div class="main"><header class="topbar"><button class="burger" data-menu="1" aria-label="Abrir menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b>${esc(S.neg.nome)}</b></header><div class="page" id="page"></div></div>
+    <div class="main"><header class="topbar"><button class="burger" data-menu="1" aria-label="Abrir menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b style="flex:1">${esc(S.neg.nome)}</b>${ntfOn()?'':'<button class="bell" data-act="ntf" aria-label="Ativar notificações">🔔<i></i></button>'}</header><div class="page" id="page"></div></div>
     <div id="modal"></div>`;
   page();
 }
@@ -1166,23 +1167,25 @@ VIEWS.plano=el=>{
 };
 
 /* ------------------ NOTIFICAÇÕES DO DONO ------------------ */
+const ntfOn=()=>{try{return 'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('cd_ntfok')==='1'}catch(e){return false}};
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(sb=>{try{const ok=!!sb&&Notification.permission==='granted',was=localStorage.getItem('cd_ntfok')==='1';localStorage.setItem('cd_ntfok',ok?'1':'0');if(ok!==was&&S.user&&typeof shell==='function')shell()}catch(e){}}).catch(()=>{})}
 async function getVapid(){const r=await fetch(apiUrl('/api/push/chave'));return (await r.json()).chave}
 function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
 function ntfCard(){
-  if(!pushOk()||Notification.permission!=='default')return'';
-  try{if(localStorage.getItem('cd_nontf'))return''}catch(e){}
+  if(ntfOn())return'';
+  try{const x=+localStorage.getItem('cd_nontf')||0;if(Date.now()-x<3*864e5)return''}catch(e){}
   return `<div class="ntf"><div style="font-size:24px">🔔</div><div class="tx"><b>Ative as notificações</b><span>Saiba na hora quando alguém agendar ou cancelar.</span></div><button class="btn sm" data-act="ntf">Ativar</button><button class="btn sm sec" data-act="nontf" aria-label="Fechar">✕</button></div>`;
 }
 async function ativarNtf(){
   if(!pushOk())return toast('Este navegador não aceita notificações. No iPhone, instale o painel na tela inicial.',1);
   try{const reg=await navigator.serviceWorker.ready;const perm=await Notification.requestPermission();
-    if(perm!=='granted'){toast('Notificações bloqueadas no navegador',1);return page()}
+    if(perm!=='granted'){toast('O celular está bloqueando. Toque no cadeado ao lado do endereço → Notificações → Permitir, e tente de novo.',1);return page()}
     const sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await getVapid())});
-    await api('/api/admin/push',{method:'POST',body:{sub:sb.toJSON()}});toast('Notificações ativadas neste aparelho 🔔')}
+    await api('/api/admin/push',{method:'POST',body:{sub:sb.toJSON()}});try{localStorage.setItem('cd_ntfok','1')}catch(e){}toast('Notificações ativadas neste aparelho 🔔')}
   catch(e){toast('Não foi possível ativar. No iPhone, instale o painel na tela inicial primeiro.',1)}
-  page();
+  if(typeof shell==='function')shell();else page();
 }
 
 /* ------------------ EVENTOS ------------------ */
@@ -1237,7 +1240,7 @@ document.addEventListener('click',async e=>{
   else if(act==='reload')page();
   else if(act==='ntf'||act==='ntfon')ativarNtf();
   else if(act==='ntftest'){const r=await api('/api/admin/push/teste',{method:'POST'});toast(r.aparelhos?`Teste enviado para ${r.aparelhos} ${r.aparelhos>1?'aparelhos':'aparelho'}`:'Nenhum aparelho com notificação ativada. Toque em Ativar primeiro.',!r.aparelhos)}
-  else if(act==='nontf'){try{localStorage.setItem('cd_nontf','1')}catch(e){}page()}
+  else if(act==='nontf'){try{localStorage.setItem('cd_nontf',String(Date.now()))}catch(e){}page()}
   else if(act==='novo')await novoAg();
   else if(act==='bloq')bloquear();
   else if(act==='novosv')editSv();
