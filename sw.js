@@ -12,7 +12,7 @@ self.addEventListener('push', event => {
       const r = await fetch('/api/push/ultimo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub && sub.endpoint }) });
       if (r.ok) d = await r.json();
     } catch (e) { }
-    return self.registration.showNotification(d.titulo, { body: d.corpo, icon: d.icone || undefined, badge: d.icone || undefined, data: { url: d.url || '/' }, tag: 'cd-' + Date.now() });
+    return self.registration.showNotification(d.titulo, { body: d.corpo, icon: d.icone || undefined, badge: d.badge || d.icone || undefined, vibrate: [200, 100, 200], data: { url: d.url || '/' }, tag: 'cd-' + Date.now() });
   })());
 });
 

@@ -807,7 +807,8 @@ async function api(req, env, url, ctx) {
   if (p === '/api/push/ultimo' && m === 'POST') {
     const b = await corpo(req);
     const s = b.endpoint ? await one(env, 'SELECT titulo, corpo, url FROM push_subs WHERE endpoint=?', String(b.endpoint)) : null;
-    return json(s && s.titulo ? { titulo: s.titulo, corpo: s.corpo, url: s.url, icone: `/${neg.slug}-192.png` } : { titulo: neg.nome, corpo: 'Você tem uma nova notificação.', url: '/', icone: `/${neg.slug}-192.png` });
+    const L = (String(neg.nome || 'A').normalize('NFD').replace(/[^A-Za-z]/g, '')[0] || 'A').toUpperCase(), ic = { icone: `/ntf-${L}.png`, badge: `/ntf-b-${L}.png` };
+    return json(s && s.titulo ? { titulo: s.titulo, corpo: s.corpo, url: s.url, ...ic } : { titulo: neg.nome, corpo: 'Você tem uma nova notificação.', url: '/', ...ic });
   }
 
   /* ------------------------- painel ------------------------- */
