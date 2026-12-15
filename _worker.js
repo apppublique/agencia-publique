@@ -56,7 +56,8 @@ const MIGRACOES = [
   `ALTER TABLE agendamentos ADD COLUMN avaliacao_auto INTEGER DEFAULT 0`,
   `ALTER TABLE bloqueios ADD COLUMN profissional_id INTEGER`,
   `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`,
-  `ALTER TABLE planos_ass ADD COLUMN servico_ids TEXT DEFAULT ''`
+  `ALTER TABLE planos_ass ADD COLUMN servico_ids TEXT DEFAULT ''`,
+  `ALTER TABLE agendamentos ADD COLUMN nome_cliente TEXT DEFAULT ''`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
 const EXTRAS_PADRAO = {
@@ -66,7 +67,7 @@ const EXTRAS_PADRAO = {
   ia: { ativo: false, nome: 'Assistente', instrucoes: 'Seja simpático, direto e use no máximo 3 frases.', info: '' },
   metas: { mensal: 0, porPro: {} }
 };
-const VERSAO_SCHEMA = 4;
+const VERSAO_SCHEMA = 5;
 const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
 
 /* ================================================================== */
@@ -440,7 +441,8 @@ Dados oficiais (use só estes, nunca invente preços, horários ou serviços):
 - Profissionais: ${pros.map(p => p.nome + (p.cargo ? ' (' + p.cargo + ')' : '')).join(', ')}
 - WhatsApp: ${neg.whatsapp}
 ${ex.info ? 'Informações extras do dono: ' + ex.info : ''}
-Para agendar, diga para tocar no botão "Agendar horário" no app. Se não souber algo, sugira chamar no WhatsApp. Nunca peça dados de pagamento.`;
+REGRA MAIS IMPORTANTE: você NÃO consegue agendar, anotar, reservar, confirmar, remarcar nem cancelar horários. Nunca diga "anotei", "agendei", "marquei", "reservei" ou "está confirmado". Para agendar, diga sempre que a própria pessoa deve tocar no botão "Agendar horário" no app e escolher o horário livre — só vale o que aparecer lá. Nunca diga que um horário está livre ou ocupado. Use somente o horário de funcionamento acima.
+Se não souber algo, sugira chamar no WhatsApp. Nunca peça dados de pagamento.`;
   const hist = (Array.isArray(msgs) ? msgs : []).slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: str(m.content, 600) })).filter(m => m.content);
   for (const modelo of IA_MODELOS) {
     try {
@@ -448,6 +450,7 @@ Para agendar, diga para tocar no botão "Agendar horário" no app. Se não soube
       let txt = typeof r === 'string' ? r : (r && (r.response || (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || r.output_text || r.result && r.result.response)) || '';
       if (typeof txt !== 'string') txt = JSON.stringify(txt);
       txt = txt.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      if (txt && /\b(anotei|agendei|marquei|reservei|reservado|agendado para você|está confirmad[oa]|confirmei|ficou marcado)\b/i.test(txt)) txt = 'Eu não consigo marcar horários por aqui. 🙂 Para agendar, toque em "Agendar horário" aqui no app e escolha um horário livre — só vale o que você confirmar lá. Posso te ajudar com preços, serviços ou horário de funcionamento?';
       if (txt) return str(txt, 1500);
     } catch (e) { console.log('ia', modelo, e && e.message); }
   }
@@ -709,7 +712,7 @@ async function api(req, env, url, ctx) {
     await run(env, 'INSERT INTO clientes(negocio_id,nome,telefone) VALUES(?,?,?) ON CONFLICT(negocio_id,telefone) DO UPDATE SET nome=excluded.nome', neg.id, nome, tel);
     const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, tel);
     const nomes = sv.map(s => s.nome).join(' + ');
-    const r = await run(env, 'INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs) VALUES(?,?,?,?,?,?,?,?,?,?)', neg.id, cli.id, proId, dia, ini, min, nomes, ids.join(','), total, obs);
+    const r = await run(env, 'INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,nome_cliente) VALUES(?,?,?,?,?,?,?,?,?,?,?)', neg.id, cli.id, proId, dia, ini, min, nomes, ids.join(','), total, obs, nome);
     await run(env, `UPDATE espera SET status='agendado' WHERE negocio_id=? AND telefone=? AND status IN ('aguardando','avisado')`, neg.id, tel);
     if (b.push) await salvarSub(env, neg.id, 'cliente', b.push, { tel });
     const pro = await one(env, 'SELECT nome FROM profissionais WHERE id=?', proId);
@@ -771,7 +774,7 @@ async function api(req, env, url, ctx) {
     let ass = await one(env, `SELECT * FROM assinaturas WHERE negocio_id=? AND cliente_id=? AND plano_id=? AND status!='cancelada' ORDER BY id DESC`, neg.id, cli.id, plano.id);
     const renova = !!ass;
     if (!ass) { const r = await run(env, `INSERT INTO assinaturas(negocio_id,cliente_id,plano_id,inicio,proximo_venc,status,obs) VALUES(?,?,?,?,?,'pendente',?)`, neg.id, cli.id, plano.id, datas[0].dia, datas[0].dia, 'Assinou pelo app'); ass = { id: r.meta.last_row_id }; }
-    const st = datas.map((x, i) => env.DB.prepare(`INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura')`).bind(neg.id, cli.id, x.pro, x.dia, ini, sv.minutos, sv.nome, sv.id, `Assinatura ${plano.nome} (${i + 1}/${n})`));
+    const st = datas.map((x, i) => env.DB.prepare(`INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem,nome_cliente) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura',?)`).bind(neg.id, cli.id, x.pro, x.dia, ini, sv.minutos, sv.nome, sv.id, `Assinatura ${plano.nome} (${i + 1}/${n})`, nome));
     const res = await env.DB.batch(st);
     if (b.push) await salvarSub(env, neg.id, 'cliente', b.push, { tel });
     const pros = await all(env, 'SELECT id, nome FROM profissionais WHERE negocio_id=?', neg.id), pn = id => (pros.find(x => x.id === id) || {}).nome || '';
@@ -925,7 +928,7 @@ async function api(req, env, url, ctx) {
   if (ag) {
     if (m === 'GET') {
       const per = periodo(url); if (!per) return erro('Período inválido');
-      const r = await all(env, `SELECT a.*, c.nome cliente, c.telefone, p.nome profissional, (SELECT id FROM vendas v WHERE v.agendamento_id=a.id AND v.status='ok' LIMIT 1) venda_id FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id LEFT JOIN profissionais p ON p.id=a.profissional_id WHERE a.negocio_id=? AND a.dia BETWEEN ? AND ? ORDER BY a.dia, a.inicio`, neg.id, per[0], per[1]);
+      const r = await all(env, `SELECT a.*, COALESCE(NULLIF(a.nome_cliente,''), c.nome) cliente, c.telefone, p.nome profissional, (SELECT id FROM vendas v WHERE v.agendamento_id=a.id AND v.status='ok' LIMIT 1) venda_id FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id LEFT JOIN profissionais p ON p.id=a.profissional_id WHERE a.negocio_id=? AND a.dia BETWEEN ? AND ? ORDER BY a.dia, a.inicio`, neg.id, per[0], per[1]);
       const bl = await all(env, 'SELECT * FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ? ORDER BY dia, inicio', neg.id, per[0], per[1]);
       return json({ agendamentos: r.map(a => ({ ...a, total: a.total_centavos / 100 })), bloqueios: bl });
     }
@@ -947,7 +950,7 @@ async function api(req, env, url, ctx) {
       const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, telOk);
       const dup = await one(env, `SELECT id FROM agendamentos WHERE negocio_id=? AND cliente_id=? AND dia=? AND inicio=? AND status NOT IN ('cancelado','faltou') AND criado_em >= datetime('now','-10 minutes')`, neg.id, cli.id, dia, ini);
       if (dup) return json({ id: dup.id, repetido: true });
-      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem) VALUES(?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel');
+      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem,nome_cliente) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel', nome);
       return json({ id: r.meta.last_row_id });
     }
     if (m === 'PUT' && ag[1]) {
