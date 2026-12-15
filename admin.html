@@ -278,7 +278,7 @@ const telFmt=t=>{const d=String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length<10||String(t).startsWith('sem-'))return'';if(!d.startsWith('55'))d='55'+d;return d};
 const num=v=>parseFloat(String(v??'').replace(/\s|R\$/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))||0;
 const vIn=v=>(+v||0).toFixed(2).replace('.',',');
-function toast(t,err){const el=$('#toast');el.textContent=t;el.className='toast on'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(()=>el.className='toast',2800)}
+function toast(t,err){const el=$('#toast');el.textContent=t;el.className='toast on'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(()=>el.className='toast',Math.max(2800,String(t).length*60))}
 
 /* slug do negócio: subdomínio ou ?n= */
 const host=location.hostname,ROOT='seuapp.net';
@@ -378,6 +378,7 @@ async function loginView(){
 
 /* ------------------ SHELL ------------------ */
 function shell(){
+  setTimeout(()=>{try{if('Notification' in window&&Notification.permission==='granted'&&!ntfOn())vigia()}catch(e){}},0);
   const nv=nivel();
   const nav=MENU.map((g,gi)=>{
     const items=g.items.map(([k,t,i,c,mn])=>{const lk=!tem(k);return `<button class="it ${S.view===k?'on':''} ${lk?'locked':''}" data-go="${k}">${ic(i,c)}<span>${t}</span>${lk?'<span class="lk">🔒</span>':''}</button>`}).join('');
@@ -1179,14 +1180,41 @@ function ntfCard(){
   return `<div class="ntf"><div style="font-size:24px">🔔</div><div class="tx"><b>Ative as notificações</b><span>Saiba na hora quando alguém agendar ou cancelar.</span></div><button class="btn sm" data-act="ntf">Ativar</button><button class="btn sm sec" data-act="nontf" aria-label="Fechar">✕</button></div>`;
 }
 async function ativarNtf(){
-  if(!pushOk())return toast('Este navegador não aceita notificações. No iPhone, instale o painel na tela inicial.',1);
-  try{const reg=await navigator.serviceWorker.ready;const perm=await Notification.requestPermission();
-    if(perm!=='granted'){toast('O celular está bloqueando. Toque no cadeado ao lado do endereço → Notificações → Permitir, e tente de novo.',1);return page()}
-    const sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(await getVapid())});
-    await api('/api/admin/push',{method:'POST',body:{sub:sb.toJSON()}});try{localStorage.setItem('cd_ntfok','1')}catch(e){}toast('Notificações ativadas neste aparelho 🔔')}
-  catch(e){toast('Não foi possível ativar. No iPhone, instale o painel na tela inicial primeiro.',1)}
+  const ua=navigator.userAgent||'',inApp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)|MiuiBrowser|XiaoMi\/MiuiBrowser/i.test(ua);
+  if(!pushOk())return toast(inApp?'Abra o painel pelo Google Chrome para ativar (este navegador não aceita notificações).':'Este navegador não aceita notificações. Abra o painel pelo Google Chrome.',1);
+  let etapa='permissão';
+  try{const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('O celular está bloqueando. Toque no cadeado ao lado do endereço → Permissões → Notificações → Permitir, e tente de novo.',1);return shell()}
+    etapa='serviço';let reg=await navigator.serviceWorker.getRegistration('/');if(!reg)reg=await navigator.serviceWorker.register('/sw.js');
+    if(!reg.active)await new Promise(r=>{const w=reg.installing||reg.waiting;if(!w)return r();w.addEventListener('statechange',()=>w.state==='activated'&&r());setTimeout(r,6000)});
+    etapa='chave';const key=u8(await getVapid());
+    etapa='inscrição';let sb=await reg.pushManager.getSubscription();
+    if(sb){const k=sb.options&&sb.options.applicationServerKey;const same=k&&new Uint8Array(k).join()===key.join();if(!same){await sb.unsubscribe();sb=null}}
+    if(!sb){try{sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(e1){await new Promise(r=>setTimeout(r,1500));sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}}
+    etapa='servidor';await api('/api/admin/push',{method:'POST',body:{sub:sb.toJSON()}});
+    try{localStorage.setItem('cd_ntfok','1')}catch(e){}toast('Notificações ativadas neste aparelho 🔔 Vai chegar um aviso de teste.')}
+  catch(e){if(Notification.permission==='granted')vigia();const n=(e&&e.name)||'',msg=(e&&e.message)||'';let txt;
+    if(etapa==='inscrição'&&/Abort|NotAllowed|push service|Registration failed/i.test(n+' '+msg))txt=inApp?'Este navegador do celular não liga notificações. Abra o painel pelo Google Chrome e toque no sino de novo.':'O Chrome não conseguiu falar com o serviço de notificações do celular. Verifique: Chrome atualizado, internet ligada e, no Xiaomi, Configurações → Apps → Chrome → Economia de bateria: "Sem restrições" e Notificações permitidas. Depois toque no sino de novo.';
+    else if(etapa==='servidor')txt='Não consegui salvar no sistema: '+msg;
+    else txt='Não foi possível ativar ('+etapa+'). Abra pelo Google Chrome e tente de novo.';
+    toast(txt+(n?' ['+n+']':''),1)}
   if(typeof shell==='function')shell();else page();
 }
+
+/* aviso com o painel aberto (quando o celular não aceita push) */
+let _vg=null,_vgMax=0;
+async function vigia(){
+  if(_vg||!S.user)return;
+  const tick=async()=>{try{if(!S.user||ntfOn()||!('Notification' in window)||Notification.permission!=='granted')return;
+    const d=await api(`/api/admin/agenda?de=${hoje()}&ate=${addD(hoje(),90)}`);const ls=d.agendamentos||[];const mx=ls.reduce((m,a)=>Math.max(m,a.id),0);
+    if(_vgMax&&mx>_vgMax){const reg=await navigator.serviceWorker.getRegistration('/');const L=(String(S.neg.nome||'A').normalize('NFD').replace(/[^A-Za-z]/g,'')[0]||'A').toUpperCase();
+      for(const a of ls.filter(x=>x.id>_vgMax&&x.origem!=='painel')){const txt=`${a.cliente||a.nome||'Cliente'} · ${a.dia.split('-').reverse().slice(0,2).join('/')} às ${String(Math.floor(a.inicio/60)).padStart(2,'0')}:${String(a.inicio%60).padStart(2,'0')}`;
+        if(reg)reg.showNotification('📅 Novo agendamento',{body:txt,icon:`/ntf-${L}.png`,badge:`/ntf-b-${L}.png`,tag:'ag'+a.id,vibrate:[200,100,200]});else new Notification('📅 Novo agendamento',{body:txt,icon:`/ntf-${L}.png`})}
+      if(S.view==='agenda'){S.agFresh=0;page()}}
+    _vgMax=Math.max(_vgMax,mx)}catch(e){}};
+  await tick();_vg=setInterval(tick,60000)}
+
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.user&&S.view==='agenda'&&!$('#modal').innerHTML.trim()){S.agFresh=0;page()}});
 
 /* ------------------ EVENTOS ------------------ */
 document.addEventListener('click',async e=>{
