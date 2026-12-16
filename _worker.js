@@ -57,7 +57,8 @@ const MIGRACOES = [
   `ALTER TABLE bloqueios ADD COLUMN profissional_id INTEGER`,
   `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`,
   `ALTER TABLE planos_ass ADD COLUMN servico_ids TEXT DEFAULT ''`,
-  `ALTER TABLE agendamentos ADD COLUMN nome_cliente TEXT DEFAULT ''`
+  `ALTER TABLE agendamentos ADD COLUMN nome_cliente TEXT DEFAULT ''`,
+  `ALTER TABLE assinaturas ADD COLUMN fixo TEXT DEFAULT ''`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
 const EXTRAS_PADRAO = {
@@ -67,7 +68,7 @@ const EXTRAS_PADRAO = {
   ia: { ativo: false, nome: 'Assistente', instrucoes: 'Seja simpático, direto e use no máximo 3 frases.', info: '' },
   metas: { mensal: 0, porPro: {} }
 };
-const VERSAO_SCHEMA = 5;
+const VERSAO_SCHEMA = 6;
 const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
 
 /* ================================================================== */
@@ -320,6 +321,43 @@ async function proLivre(env, neg, dia, ini, min, pedido) {
   const cands = pedido ? pros.filter(p => p.id === pedido) : pros;
   for (const p of cands) if (!conflita(await ocupados(env, neg.id, dia, p.id), ini, min)) return p.id;
   return null;
+}
+
+
+/* ---- horário fixo das assinaturas: mantém as próximas semanas sempre agendadas ---- */
+const SEMANAS_FIXO = 8;
+async function gerarFixo(env, neg, a) {
+  let fx; try { fx = JSON.parse(a.fixo || ''); } catch (e) { return { criados: 0, conflitos: [] }; }
+  if (!fx || !(fx.wd >= 0 && fx.wd <= 6) || !Number.isInteger(fx.ini) || !['ativa', 'pendente'].includes(a.status)) return { criados: 0, conflitos: [] };
+  const plano = await one(env, 'SELECT * FROM planos_ass WHERE id=? AND negocio_id=?', a.plano_id, neg.id); if (!plano) return { criados: 0, conflitos: [] };
+  const ids = idsPlano(plano);
+  const lista = ids.length ? await all(env, `SELECT * FROM servicos WHERE negocio_id=? AND id IN (${ids.map(() => '?').join(',')})`, neg.id, ...ids) : [];
+  if (!lista.length) return { criados: 0, conflitos: [], erro: 'O plano não tem serviço marcado' };
+  const nomes = lista.map(x => x.nome).join(' + '), sids = lista.map(x => x.id).join(','), min = lista.reduce((s, x) => s + x.minutos, 0);
+  const cli = await one(env, 'SELECT nome FROM clientes WHERE id=?', a.cliente_id);
+  const now = agoraBR(); let d = now.dia;
+  while (diaSemana(d) !== fx.wd || (d === now.dia && fx.ini < now.min)) d = addDias(d, 1);
+  const fim = addDias(now.dia, 7 * SEMANAS_FIXO), out = { criados: 0, conflitos: [] };
+  for (; d <= fim; d = addDias(d, 7)) {
+    if (d < (a.inicio || '')) continue;
+    const ja = await one(env, `SELECT id FROM agendamentos WHERE negocio_id=? AND cliente_id=? AND dia=? AND status!='cancelado'`, neg.id, a.cliente_id, d);
+    if (ja) continue;
+    const pulo = await one(env, `SELECT id FROM agendamentos WHERE negocio_id=? AND cliente_id=? AND dia=? AND inicio=? AND status='cancelado' AND obs LIKE 'Horário fixo%'`, neg.id, a.cliente_id, d, fx.ini);
+    if (pulo) continue; // o dono cancelou essa semana de propósito
+    if (!cabeNoHorario(neg, d, fx.ini, min)) { out.conflitos.push({ dia: d, motivo: 'fechado' }); continue; }
+    const pro = await proLivre(env, neg, d, fx.ini, min, +fx.pro || 0);
+    if (!pro) { out.conflitos.push({ dia: d, motivo: 'ocupado' }); continue; }
+    await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem,nome_cliente) VALUES(?,?,?,?,?,?,?,?,0,?,'assinatura',?)`, neg.id, a.cliente_id, pro, d, fx.ini, min, nomes, sids, `Horário fixo · ${plano.nome}`, cli ? cli.nome : '');
+    out.criados++;
+  }
+  return out;
+}
+async function estenderFixos(env, neg) {
+  const k = 'fixos:' + neg.id, hoje = agoraBR().dia;
+  const c = await one(env, 'SELECT v FROM config WHERE k=?', k); if (c && c.v === hoje) return;
+  await run(env, `INSERT INTO config(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v`, k, hoje);
+  const as = await all(env, `SELECT * FROM assinaturas WHERE negocio_id=? AND fixo!='' AND fixo IS NOT NULL AND status IN ('ativa','pendente')`, neg.id);
+  for (const a of as) { try { await gerarFixo(env, neg, a); } catch (e) { console.log('fixo', e && e.message); } }
 }
 
 /* ================================================================== */
@@ -684,6 +722,7 @@ async function api(req, env, url, ctx) {
     return json({ negocio: negocioPublico(neg), pro: lista[0] || null, pros: lista, servicos: sv.map(svOut) });
   }
   if (p === '/api/ocupados' && m === 'GET') {
+    ctx.waitUntil(estenderFixos(env, neg).catch(() => { }));
     const de = url.searchParams.get('de'), dias = Math.min(+url.searchParams.get('dias') || 1, 200);
     if (!diaValido(de)) return erro('Data inválida');
     const ate = addDias(de, dias - 1);
@@ -928,6 +967,7 @@ async function api(req, env, url, ctx) {
   let ag = p.match(/^\/api\/admin\/agenda(?:\/(\d+))?$/);
   if (ag) {
     if (m === 'GET') {
+      try { await estenderFixos(env, neg); } catch (e) { }
       const per = periodo(url); if (!per) return erro('Período inválido');
       const r = await all(env, `SELECT a.*, COALESCE(NULLIF(a.nome_cliente,''), c.nome) cliente, c.telefone, p.nome profissional, (SELECT id FROM vendas v WHERE v.agendamento_id=a.id AND v.status='ok' LIMIT 1) venda_id FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id LEFT JOIN profissionais p ON p.id=a.profissional_id WHERE a.negocio_id=? AND a.dia BETWEEN ? AND ? ORDER BY a.dia, a.inicio`, neg.id, per[0], per[1]);
       const bl = await all(env, 'SELECT * FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ? ORDER BY dia, inicio', neg.id, per[0], per[1]);
@@ -1114,6 +1154,26 @@ async function api(req, env, url, ctx) {
     if (m === 'DELETE' && lc[1]) { await run(env, 'DELETE FROM comissao_lanc WHERE id=? AND negocio_id=?', +lc[1], neg.id); return json({ ok: true }); }
   }
   // ---- assinaturas
+  const asf = p.match(/^\/api\/admin\/assinaturas\/(\d+)\/fixo$/);
+  if (asf && m === 'POST') {
+    const bl = exigeR('assinaturas'); if (bl) return bl;
+    const a = await one(env, 'SELECT * FROM assinaturas WHERE id=? AND negocio_id=?', +asf[1], neg.id); if (!a) return erro('Assinatura não encontrada', 404);
+    const b = await corpo(req), hoje = agoraBR().dia;
+    if (b.remover) {
+      await run(env, `UPDATE assinaturas SET fixo='' WHERE id=?`, a.id);
+      const r = await run(env, `UPDATE agendamentos SET status='cancelado' WHERE negocio_id=? AND cliente_id=? AND origem='assinatura' AND obs LIKE 'Horário fixo%' AND dia>=? AND status NOT IN ('atendido','cancelado','faltou')`, neg.id, a.cliente_id, hoje);
+      return json({ ok: true, removidos: r.meta.changes || 0 });
+    }
+    const wd = +b.wd, ini = +b.ini;
+    if (!(wd >= 0 && wd <= 6) || !Number.isInteger(ini) || ini < 0 || ini > 1439) return erro('Escolha o dia da semana e o horário');
+    const antigo = a.fixo;
+    a.fixo = JSON.stringify({ wd, ini, pro: +b.profissional || 0 });
+    if (antigo && antigo !== a.fixo) await run(env, `UPDATE agendamentos SET status='cancelado' WHERE negocio_id=? AND cliente_id=? AND origem='assinatura' AND obs LIKE 'Horário fixo%' AND dia>=? AND status NOT IN ('atendido','cancelado','faltou')`, neg.id, a.cliente_id, hoje);
+    await run(env, 'UPDATE assinaturas SET fixo=? WHERE id=?', a.fixo, a.id);
+    const r = await gerarFixo(env, neg, a);
+    if (r.erro) return erro(r.erro);
+    return json({ ok: true, ...r });
+  }
   let as = p.match(/^\/api\/admin\/assinaturas(?:\/(\d+))?(\/pagar)?$/);
   if (as) {
     const bl = exigeR('assinaturas'); if (bl) return bl;

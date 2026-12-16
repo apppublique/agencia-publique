@@ -163,6 +163,7 @@ h2{font-size:18px;font-weight:700}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs .chip{flex:none;white-space:nowrap;line-height:1}.bell{position:relative;width:42px;height:42px;border-radius:12px;background:#16213b;border:1px solid var(--line);font-size:19px;display:grid;place-items:center;flex:none}.bell i{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0b1020}.ntfbtn{display:flex;align-items:center;gap:8px;margin:4px 12px 10px;padding:12px 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14.5px;border:0;width:calc(100% - 24px)}
+.list .row.asrow{flex-wrap:wrap;gap:8px}.list .row.asrow .grow{flex:1 1 100%;min-width:0}
 .seg2{display:flex;gap:8px}.seg2 button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:inherit}.seg2 button.on{background:var(--blue);border-color:transparent;color:#fff}
 .tabs.cfgt{flex-wrap:wrap;overflow:visible;gap:8px}.tabs.cfgt .chip{flex:1 1 auto;padding:0 12px}
 .dur{display:flex;gap:10px}.dur label{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}.dur input{border:0!important;background:none!important;padding:0!important;min-height:0!important;height:46px;width:100%;min-width:0;font-size:17px;font-weight:700}.dur em{flex:none;font-style:normal;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
@@ -912,12 +913,30 @@ VIEWS.assinaturas=async el=>{
   const [pl,as]=await Promise.all([api('/api/admin/planos'),api('/api/admin/assinaturas')]);S.planos=pl.itens;S.assin=as.assinaturas;
   const t=hoje(),ativas=as.assinaturas.filter(a=>a.status==='ativa'),mrr=ativas.reduce((s,a)=>s+a.preco,0),venc=as.assinaturas.filter(a=>a.status==='pendente'||(a.status==='ativa'&&a.proximo_venc<=t));
   let body='';
-  if(S.asTab==='clientes')body=as.assinaturas.length?`<div class="card list">${as.assinaturas.map(a=>{const v=a.status==='ativa'&&a.proximo_venc<=t;return `<div class="row ${a.status==='cancelada'?'off':''}"><div class="grow"><b>${esc(a.cliente)} <span class="pill ${a.status==='ativa'?(v?'r':'g'):a.status==='pausada'||a.status==='pendente'?'a':'m'}">${v?'pagar':a.status==='pendente'?'aguardando pagamento':a.status}</span></b><small>${esc(a.plano)} · ${brl(a.preco)}/mês · próximo vencimento ${dBR(a.proximo_venc)}${a.obs?' · 📝 '+esc(a.obs):''}${a.usos_mes?` · usou ${a.usos}/${a.usos_mes} no mês`:` · ${a.usos} atendimentos no mês`}</small></div>${a.status==='ativa'||a.status==='pendente'?`<button class="btn sm ${v||a.status==='pendente'?'ok':'sec'}" data-paga="${a.id}">💰 Receber</button>`:''}<button class="btn sm sec" data-edass="${a.id}">⋯</button></div>`}).join('')}</div>`:`<div class="card empty">Nenhum assinante ainda.${S.planos.length?'':'<br>Crie um plano primeiro na aba Planos.'}</div>`;
+  if(S.asTab==='clientes')body=as.assinaturas.length?`<div class="card list">${as.assinaturas.map(a=>{const v=a.status==='ativa'&&a.proximo_venc<=t;return `<div class="row asrow ${a.status==='cancelada'?'off':''}"><div class="grow"><b>${esc(a.cliente)} <span class="pill ${a.status==='ativa'?(v?'r':'g'):a.status==='pausada'||a.status==='pendente'?'a':'m'}">${v?'pagar':a.status==='pendente'?'aguardando pagamento':a.status}</span></b><small>${esc(a.plano)} · ${brl(a.preco)}/mês · próximo vencimento ${dBR(a.proximo_venc)}${a.obs?' · 📝 '+esc(a.obs):''}${a.usos_mes?` · usou ${a.usos}/${a.usos_mes} no mês`:` · ${a.usos} atendimentos no mês`}</small></div>${a.status==='ativa'||a.status==='pendente'?`<button class="btn sm ${v||a.status==='pendente'?'ok':'sec'}" data-paga="${a.id}">💰 Receber</button>`:''}${a.status!=='cancelada'?`<button class="btn sm sec" data-fixo="${a.id}">🔁 ${fixoTxt(a)||'Horário fixo'}</button>`:''}<button class="btn sm sec" data-edass="${a.id}">⋯</button></div>`}).join('')}</div>`:`<div class="card empty">Nenhum assinante ainda.${S.planos.length?'':'<br>Crie um plano primeiro na aba Planos.'}</div>`;
   else body=`<div class="card list">${S.planos.length?S.planos.map(p=>`<div class="row ${p.ativo?'':'off'}"><div class="grow"><b>${esc(p.nome)}</b><small>${esc(p.descricao||'')}${p.usos_mes?' · até '+p.usos_mes+' por mês':' · ilimitado'}${p.servico_id?' · aparece no app':' · <b style="color:var(--warn,#f5b642)">não aparece no app (marque o que inclui)</b>'}</small></div><span class="price">${brl(p.preco)}/mês</span><button class="btn sm sec" data-edplano="${p.id}">Editar</button></div>`).join(''):'<div class="empty">Crie planos como "Corte ilimitado R$ 99/mês" ou "Barba toda semana".</div>'}</div>`;
   el.innerHTML=head('Assinaturas','Receita fixa todo mês',`<button class="btn" data-act="${S.asTab==='clientes'?'novaass':'novoplano'}">+ ${S.asTab==='clientes'?'Novo assinante':'Novo plano'}</button>`)+
   `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card stat g"><small>Assinantes ativos</small><b>${ativas.length}</b></div><div class="card stat"><small>Receita mensal</small><b>${brl(mrr)}</b></div><div class="card stat r"><small>Para receber</small><b>${venc.length}</b></div></div>
   <div class="tabs"><button class="chip ${S.asTab==='clientes'?'on':''}" data-astab="clientes">Assinantes</button><button class="chip ${S.asTab==='planos'?'on':''}" data-astab="planos">Planos</button></div>${body}`;
 };
+const DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function fixoTxt(a){try{const x=JSON.parse(a.fixo||'');return x&&x.wd!=null?`${DSEM[x.wd].slice(0,3)} ${String(Math.floor(x.ini/60)).padStart(2,'0')}:${String(x.ini%60).padStart(2,'0')}`:''}catch(e){return''}}
+async function editFixo(id){
+  const a=(S.assin||[]).find(x=>x.id===id);if(!a)return;let fx={};try{fx=JSON.parse(a.fixo||'')||{}}catch(e){}
+  let pros=[];try{pros=(await api('/api/admin/profissionais')).profissionais.filter(p=>p.ativo)}catch(e){}
+  const hv=fx.ini!=null?String(Math.floor(fx.ini/60)).padStart(2,'0')+':'+String(fx.ini%60).padStart(2,'0'):'';
+  modal('Horário fixo · '+esc(a.cliente),`<form id="fxf"><p class="mut" style="margin:0 0 14px">O sistema agenda sozinho <b>toda semana, no mesmo dia e horário</b>, sempre ${8} semanas à frente. Conta como visita do plano (${esc(a.plano)}).</p>
+   <div class="g2"><label class="fld"><span>Dia da semana</span><select id="fxd">${DSEM.map((d,i)=>`<option value="${i}" ${fx.wd===i?'selected':''}>${d}</option>`).join('')}</select></label>
+   <label class="fld"><span>Horário</span><input id="fxh" type="time" step="300" value="${hv}" required></label></div>
+   ${pros.length>1?`<label class="fld"><span>Profissional</span><select id="fxp"><option value="0">Qualquer um livre</option>${pros.map(p=>`<option value="${p.id}" ${+fx.pro===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></label>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn" style="flex:1;min-height:50px">Salvar e agendar</button>${a.fixo?'<button type="button" class="btn sec" id="fxr" style="color:var(--red,#ef5a5a)">Remover horário fixo</button>':''}</div></form>`);
+  $('#fxf').onsubmit=async e=>{e.preventDefault();const [h,mi]=($('#fxh').value||'').split(':').map(Number);if(isNaN(h))return toast('Escolha o horário',1);
+    const b=$('#fxf .btn');b.disabled=true;b.textContent='Agendando…';
+    try{const r=await api(`/api/admin/assinaturas/${id}/fixo`,{method:'POST',body:{wd:+$('#fxd').value,ini:h*60+(mi||0),profissional:$('#fxp')?+$('#fxp').value:0}});
+      closeModal();S.agFresh=0;const c=r.conflitos||[];toast(`🔁 ${r.criados} horário(s) agendado(s)`+(c.length?` · não deu em ${c.map(x=>dBR(x.dia)+' ('+x.motivo+')').join(', ')}`:''),c.length>0);page()}
+    catch(err){b.disabled=false;b.textContent='Salvar e agendar';toast(err.message,1)}};
+  const rm=$('#fxr');if(rm)rm.onclick=async()=>{if(!confirm('Remover o horário fixo? Os próximos horários automáticos dele serão cancelados.'))return;try{const r=await api(`/api/admin/assinaturas/${id}/fixo`,{method:'POST',body:{remover:true}});closeModal();S.agFresh=0;toast(`Horário fixo removido · ${r.removidos} horário(s) liberado(s)`);page()}catch(err){toast(err.message,1)}};
+}
 async function editPlano(p){
   p=p||{nome:'',preco:0,descricao:'',usos_mes:4,ativo:true,servico_id:0,servico_ids:''};
   let svs=[];try{svs=(await api('/api/admin/servicos')).servicos.filter(x=>x.ativo)}catch(e){}
@@ -1260,6 +1279,7 @@ document.addEventListener('click',async e=>{
   if(x=D('edplano'))return editPlano(S.planos.find(p=>p.id==x.dataset.edplano));
   if(x=D('paga'))return pagarAss(+x.dataset.paga);
   if(x=D('edass'))return editAss(+x.dataset.edass);
+  if(x=D('fixo'))return editFixo(+x.dataset.fixo);
   if(x=D('resg')){if(!confirm('Confirmar entrega do prêmio? O cartão do cliente zera.'))return;try{await api('/api/admin/fidelidade/resgatar',{method:'POST',body:{cliente:+x.dataset.resg}});toast('Prêmio resgatado 🎁');page()}catch(e2){err(e2)}return}
   if(x=D('espav')){api('/api/admin/espera/'+x.dataset.espav,{method:'PATCH',body:{status:'avisado'}}).then(()=>setTimeout(page,800)).catch(()=>{});return}
   if(x=D('espst')){try{await api('/api/admin/espera/'+x.dataset.id,{method:'PATCH',body:{status:x.dataset.espst}});page()}catch(e2){err(e2)}return}
