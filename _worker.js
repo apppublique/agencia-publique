@@ -1199,6 +1199,14 @@ async function api(req, env, url, ctx) {
       const r = await run(env, 'INSERT INTO assinaturas(negocio_id,cliente_id,plano_id,inicio,proximo_venc,obs) VALUES(?,?,?,?,?,?)', neg.id, cliId, plano.id, inicio, inicio, str(b.obs, 300));
       return json({ id: r.meta.last_row_id });
     }
+    if (m === 'DELETE' && as[1] && !as[2]) {
+      const a = await one(env, 'SELECT * FROM assinaturas WHERE id=? AND negocio_id=?', +as[1], neg.id); if (!a) return erro('Assinatura não encontrada', 404);
+      const outra = await one(env, `SELECT id FROM assinaturas WHERE negocio_id=? AND cliente_id=? AND id!=? AND status IN ('ativa','pendente')`, neg.id, a.cliente_id, a.id);
+      let canc = 0;
+      if (!outra) { const r = await run(env, `UPDATE agendamentos SET status='cancelado' WHERE negocio_id=? AND cliente_id=? AND origem='assinatura' AND dia>=? AND status NOT IN ('atendido','cancelado','faltou')`, neg.id, a.cliente_id, agoraBR().dia); canc = r.meta.changes || 0; }
+      await run(env, 'DELETE FROM assinaturas WHERE id=? AND negocio_id=?', a.id, neg.id); // pagamentos já recebidos continuam no faturamento
+      return json({ ok: true, cancelados: canc });
+    }
     if (m === 'PUT' && as[1]) { const b = await corpo(req); const sets = [], vals = []; if (['ativa', 'pendente', 'pausada', 'cancelada'].includes(b.status)) { sets.push('status=?'); vals.push(b.status); } if (diaValido(b.proximo_venc)) { sets.push('proximo_venc=?'); vals.push(b.proximo_venc); } if ('obs' in b) { sets.push('obs=?'); vals.push(str(b.obs, 300)); } if (!sets.length) return erro('Nada para salvar'); await run(env, `UPDATE assinaturas SET ${sets.join(',')} WHERE id=? AND negocio_id=?`, ...vals, +as[1], neg.id); return json({ ok: true }); }
   }
   // ---- relatório
