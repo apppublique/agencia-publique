@@ -167,6 +167,7 @@ h2{font-size:18px;font-weight:700}
 .vislist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.visb{position:relative;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;font-size:14px;min-height:46px}.visb.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,124,246,.35)}.visb.ok{background:#11203f}.visb i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.6;padding:4px}
 .dsel{display:flex;flex-wrap:wrap;gap:6px}.dsel label{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;cursor:pointer}.dsel input{width:16px;height:16px}
 body.mopen{position:fixed;left:0;right:0;overflow:hidden;width:100%}
+.vzmic{width:88px;height:88px;border-radius:50%;border:0;background:var(--blue);font-size:36px;box-shadow:0 8px 30px rgba(47,124,246,.45)}.vzmic.on{background:#ef4444;animation:vzp 1.2s ease-in-out infinite}@keyframes vzp{50%{box-shadow:0 0 0 14px rgba(239,68,68,.15)}}
 .seg2{display:flex;gap:8px}.seg2 button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:inherit}.seg2 button.on{background:var(--blue);border-color:transparent;color:#fff}
 .tabs.cfgt{flex-wrap:wrap;overflow:visible;gap:8px}.tabs.cfgt .chip{flex:1 1 auto;padding:0 12px}
 .dur{display:flex;gap:10px}.dur label{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}.dur input{border:0!important;background:none!important;padding:0!important;min-height:0!important;height:46px;width:100%;min-width:0;font-size:17px;font-weight:700}.dur em{flex:none;font-style:normal;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
@@ -472,7 +473,7 @@ function agBodyHTML(){
 function centerDay(smooth){const c=$('#agdays');if(!c)return;const el=c.querySelector('.day.on');if(!el)return;c.scrollTo({left:Math.max(0,el.offsetLeft-c.clientWidth/2+el.clientWidth/2),behavior:smooth?'smooth':'auto'})}
 function drawAgenda(el,center){
   el=el||$('#page');const old=$('#agdays'),sx=old?old.scrollLeft:0,pf=S.proF,multi=prosAtivos().length>1;
-  el.innerHTML=head('Agenda',`<span id="agsub">${fmtDia(S.day)}</span>`,`<div class="chips"><button class="chip" data-act="hoje">Hoje</button><button class="btn sec" data-act="bloq">Bloquear horário</button><button class="btn" data-act="novo">+ Agendar</button></div>`)+
+  el.innerHTML=head('Agenda',`<span id="agsub">${fmtDia(S.day)}</span>`,`<div class="chips"><button class="chip" data-act="hoje">Hoje</button><button class="btn sec" data-act="voz">🎤 Agendar por voz</button><button class="btn sec" data-act="bloq">Bloquear horário</button><button class="btn" data-act="novo">+ Agendar</button></div>`)+
   ntfCard()+(multi?`<div class="chips" style="margin-bottom:12px"><button class="chip ${!pf?'on':''}" data-pf="0">Todos</button>${prosAtivos().map(p=>`<button class="chip ${pf==p.id?'on':''}" data-pf="${p.id}">${esc(p.nome.split(' ')[0])}</button>`).join('')}</div>`:'')+
   stripHTML()+`<div id="agbody">${agBodyHTML()}</div><button class="fab" data-act="novo">+ Agendar</button>`;
   const c=$('#agdays');dragScroll(c);if(center||!old)centerDay(false);else c.scrollLeft=sx;
@@ -501,7 +502,7 @@ function freeSlots(dia,min,proId,ign){
   return res;
 }
 async function novoAg(pre={}){
-  const sv=(await getSv()).filter(s=>s.ativo);let sel=[],dia=pre.dia||S.day,ini=null,pro=S.proF||'',tipo='n',assId=0,ASS=[],PL=[],vis=[],act=0,nPl=0;
+  const sv=(await getSv()).filter(s=>s.ativo);let sel=(pre.sel||[]).slice(),dia=pre.dia||S.day,ini=pre.ini!=null?pre.ini:null,pro=S.proF||'',tipo='n',assId=0,ASS=[],PL=[],vis=[],act=0,nPl=0;
   if(tem('assinaturas')){try{const[r1,r2]=await Promise.all([api('/api/admin/assinaturas'),api('/api/admin/planos')]);ASS=r1.assinaturas.filter(x=>x.status!=='cancelada');PL=r2.itens}catch(e){}}
   if(!inRange(dia)){S.day=dia;await loadAg()}
   const multi=prosAtivos().length>1;
@@ -665,6 +666,78 @@ async function editarAg(id){
       toast('Agendamento atualizado');page()};
   };
   draw();
+}
+
+/* ================= AGENDAR POR VOZ ================= */
+const VZ={n:{zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,primeiro:1},
+  mes:{janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12},
+  sem:{domingo:0,segunda:1,terca:2,quarta:3,quinta:4,sexta:5,sabado:6}};
+const vzNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function vzParse(txt,sv,clis){
+  let t=' '+vzNorm(txt).replace(/-/g,' ').replace(/[,;!?]/g,' , ').replace(/\s+/g,' ')+' ';
+  t=t.replace(/\b(vinte|trinta) e (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)\b/g,(m,a,b)=>' '+(VZ.n[a]+VZ.n[b])+' ');
+  t=t.replace(/\b(zero|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta)\b(?= (horas?|h\b|de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)|e meia|da manha|da tarde|da noite))/g,m=>String(VZ.n[m]));
+  t=t.replace(/\b(as|dia) (primeiro|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta)\b/g,(m,p,a)=>p+' '+VZ.n[a]);
+  t=t.replace(/\bmeio dia\b/g,' 12 horas ').replace(/\bmeia noite\b/g,' 0 horas ');
+  const out={nome:'',tel:'',dia:null,ini:null,sel:[],faltou:[]},tira=s=>{t=t.replace(s,' , ')};
+  // telefone
+  const tm=t.match(/(?:numero|telefone|whats(?:app)?|zap|celular|fone)?\s*((?:\d[\s.-]?){8,13}\d)/);
+  if(tm){out.tel=tm[1].replace(/\D/g,'');tira(tm[0])}
+  // data
+  const hj=new Date();hj.setHours(12,0,0,0);let d=null,x;
+  if((x=t.match(/\bdepois de amanha\b/))){d=new Date(hj);d.setDate(d.getDate()+2);tira(x[0])}
+  else if((x=t.match(/\bamanha\b/))){d=new Date(hj);d.setDate(d.getDate()+1);tira(x[0])}
+  else if((x=t.match(/\bhoje\b/))){d=new Date(hj);tira(x[0])}
+  if(!d&&(x=t.match(/\b(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?/))){const y=x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):hj.getFullYear();d=new Date(y,+x[2]-1,+x[1],12);if(!x[3]&&d<hj)d.setFullYear(y+1);tira(x[0])}
+  if(!d&&(x=t.match(/\b(?:dia\s+)?(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?/))){const y=x[3]?+x[3]:hj.getFullYear();d=new Date(y,VZ.mes[x[2]]-1,+x[1],12);if(!x[3]&&d<hj)d.setFullYear(y+1);tira(x[0])}
+  if(!d&&(x=t.match(/\bdia\s+(\d{1,2})\b/))){d=new Date(hj.getFullYear(),hj.getMonth(),+x[1],12);if(d<hj)d.setMonth(d.getMonth()+1);tira(x[0])}
+  if(!d&&(x=t.match(/\b(domingo|segunda|terca|quarta|quinta|sexta|sabado)(?: feira)?\b/))){d=new Date(hj);const w=VZ.sem[x[1]];let k=(w-d.getDay()+7)%7;if(k===0)k=7;d.setDate(d.getDate()+k);tira(x[0])}
+  if(d)out.dia=dk(d);
+  // horário
+  const pm=/(da tarde|da noite)/.test(t),am=/(da manha)/.test(t);
+  const m=t.match(/\b(?:as|a|pras|para as)\s+(\d{1,2})(?:\s*(?:h|:|horas?))?(?:\s*(?:e\s*)?(\d{2}|meia))?\b/)||t.match(/\b(\d{1,2})\s*(?:h|horas?)(?:\s*(?:e\s*)?(\d{2}|meia))?\b/)||t.match(/\b(\d{1,2}):(\d{2})\b/)||t.match(/\b(\d{1,2}) e (meia|\d{2})\b/);
+  if(m){let h=+m[1],mi=m[2]==='meia'?30:(+m[2]||0);if(pm&&h<12)h+=12;else if(!am&&h>=1&&h<=6)h+=12;if(h<24&&mi<60){out.ini=h*60+mi;tira(m[0])}}
+  // serviços
+  const pal=new Set(t.split(/[^a-z0-9]+/).filter(Boolean)),stop=new Set(['e','de','do','da','com','o','a','padrao']);
+  const tem_=w=>pal.has(w)||pal.has(w.replace(/s$/,''))||[...pal].some(p=>p.length>3&&w.length>3&&(p.startsWith(w)||w.startsWith(p)));
+  const cand=sv.map(s=>({s,w:vzNorm(s.nome).split(/[^a-z0-9]+/).filter(x=>x&&!stop.has(x))})).filter(c=>c.w.length&&c.w.every(tem_)).sort((x,y)=>y.w.length-x.w.length);
+  const usadas=new Set();for(const c of cand){if(c.w.every(w=>usadas.has(w)))continue;out.sel.push(c.s.id);c.w.forEach(w=>usadas.add(w))}
+  // nome: palavras logo depois de "agendar", parando em qualquer outro dado
+  const svw=new Set(sv.flatMap(s=>vzNorm(s.nome).split(/[^a-z]+/).filter(w=>w.length>2)));
+  const para=new Set(['numero','telefone','whats','whatsapp','zap','celular','fone','dia','hoje','amanha','as','para','pra','pro','com','no','na','e','de','corte','servico','horario','hora','horas','feira',...Object.keys(VZ.sem),...Object.keys(VZ.mes)]);
+  const nm=t.match(/\bagend\w*\s+(.*)$/);
+  if(nm){const ws=nm[1].split(' ');let i=0;while(i<ws.length&&['o','a','pro','pra','para','cliente',''].includes(ws[i]))i++;const n=[];for(;i<ws.length&&n.length<3;i++){const w=ws[i];if(!w||w===','||/\d/.test(w)||para.has(w)||svw.has(w))break;n.push(w)}out.nome=n.join(' ').replace(/\b\w/g,c=>c.toUpperCase())}
+  if(out.nome&&clis&&clis.length){const nn=vzNorm(out.nome),c=clis.find(c=>vzNorm(c.nome)===nn)||clis.filter(c=>vzNorm(c.nome).startsWith(nn+' ')||vzNorm(c.nome)===nn).sort((a,b)=>a.nome.length-b.nome.length)[0];if(c){out.cliente=c;if(!out.tel||out.tel.length<10){out.tel=c.telefone;out.nome=c.nome}}}
+  if(!out.nome)out.faltou.push('nome');if(!out.sel.length)out.faltou.push('serviço');if(!out.dia)out.faltou.push('dia');if(out.ini==null)out.faltou.push('horário');
+  return out;
+}
+async function agendarVoz(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const sv=(await getSv()).filter(s=>s.ativo);getCli().catch(()=>{});
+  let rec=null,ouvindo=false,res=null;
+  const ex='Agendar Fernando, número 64 9 8428 3032, barba e cabelo, dia 12 de dezembro às 9 horas da manhã';
+  const show=()=>{const r=res,DS=['dom','seg','ter','qua','qui','sex','sáb'];
+    modal('🎤 Agendar por voz',`<p class="mut" style="margin:0 0 12px">Toque no microfone e fale assim:<br><b style="color:var(--txt,#fff)">"${ex}"</b></p>
+    <div style="display:flex;justify-content:center;margin:8px 0 14px"><button type="button" id="vzmic" class="vzmic ${ouvindo?'on':''}">${ouvindo?'⏹️':'🎤'}</button></div>
+    <p class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${ouvindo?'Ouvindo… fale agora':SR?'Toque para falar':'Este navegador não ouve a voz. Digite abaixo.'}</p>
+    <label class="fld"><span>O que entendi (pode corrigir digitando)</span><textarea id="vztx" rows="3" style="width:100%;background:#0d1426;border:1px solid var(--line);border-radius:12px;padding:10px;color:inherit;font:inherit">${esc($('#vztx')?.value||'')}</textarea></label>
+    ${r?`<div class="card" style="padding:12px 14px;margin:6px 0 12px;background:#0d1426"><div style="display:grid;gap:6px;font-size:15px">
+      <div>👤 <b>${r.nome?esc(r.nome):'<span style="color:#f5b642">falta o nome</span>'}</b>${r.cliente?' <span class="pill g" style="font-size:11px">cliente</span>':''}</div>
+      <div>📱 ${r.tel?telFmt(r.tel):'<span class="mut">sem WhatsApp</span>'}</div>
+      <div>✂️ ${r.sel.length?sv.filter(s=>r.sel.includes(s.id)).map(s=>esc(s.nome)).join(' + '):'<span style="color:#f5b642">falta o serviço</span>'}</div>
+      <div>📅 ${r.dia?`${dBR(r.dia)} (${DS[new Date(r.dia+'T12:00').getDay()]})`:'<span style="color:#f5b642">falta o dia</span>'} ${r.ini!=null?'às <b>'+hm(r.ini)+'</b>':'<span style="color:#f5b642">· falta o horário</span>'}</div></div></div>`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sec" id="vzok" style="flex:1">Entender texto</button><button type="button" class="btn" id="vzgo" style="flex:2;min-height:50px" ${r?'':'disabled'}>Continuar → conferir e agendar</button></div>`);
+    $('#vzmic').onclick=()=>{if(!SR)return toast('Use o Google Chrome para falar. Ou digite o texto.',1);if(ouvindo){rec&&rec.stop();return}
+      rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;let fin='';
+      rec.onresult=e=>{let s='';for(const x of e.results)s+=x[0].transcript;fin=s;const ta=$('#vztx');if(ta)ta.value=s};
+      rec.onerror=e=>{ouvindo=false;toast(e.error==='not-allowed'?'Permita o microfone: toque no cadeado ao lado do endereço → Microfone → Permitir.':e.error==='no-speech'?'Não ouvi nada. Toque e fale de novo.':'Não deu para ouvir ('+e.error+').',1);show()};
+      rec.onend=()=>{ouvindo=false;if(fin){res=vzParse(fin,sv,S.cli)}show()};
+      ouvindo=true;show();try{rec.start()}catch(e){ouvindo=false;show()}};
+    $('#vzok').onclick=()=>{const v=$('#vztx').value.trim();if(!v)return toast('Fale ou digite o agendamento',1);res=vzParse(v,sv,S.cli);show()};
+    $('#vzgo').onclick=async()=>{if(!res)return;const r=res;closeModal();if(r.dia&&!inRange(r.dia)){S.day=r.dia;await loadAg()}
+      await novoAg({nn:r.nome,nt:r.tel?telFmt(r.tel):'',dia:r.dia||S.day,sel:r.sel,ini:r.ini});
+      toast(r.faltou.length?'Confira e complete: '+r.faltou.join(', '):'Confira os dados e toque em Agendar ✓',r.faltou.length>0)};
+  };
+  show();
 }
 /* ------------------ CLIENTES ------------------ */
 VIEWS.clientes=async el=>{
@@ -1344,6 +1417,7 @@ document.addEventListener('click',async e=>{
   else if(act==='nontf'){try{localStorage.setItem('cd_nontf',String(Date.now()))}catch(e){}page()}
   else if(act==='novo')await novoAg();
   else if(act==='bloq')bloquear();
+  else if(act==='voz')agendarVoz();
   else if(act==='novosv')editSv();
   else if(act==='precos')mudarPrecos();
   else if(act==='novocli')editCli();
