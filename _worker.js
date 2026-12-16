@@ -672,8 +672,9 @@ async function api(req, env, url, ctx) {
     const adm = p.startsWith('/admin');
     const hs = hostDe(url, req), viaSub = hs.endsWith('.' + ROOT) && !AGENCIA.includes(hs.slice(0, -(ROOT.length + 1)));
     const B = viaSub ? '' : '/a/' + neg.slug;
-    const ico = neg.slug === 'abarbearia' ? neg.slug : 'cd';
-    const icons = [192, 512].map(z => ({ src: `/${ico}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any maskable' }));
+    let ico = 'cd';
+    try { const t = await env.ASSETS.fetch(new Request(new URL(`/${neg.slug}-m-512.png`, url))); if (t.ok && (t.headers.get('content-type') || '').includes('image/png')) ico = neg.slug; } catch (e) { }
+    const icons = [192, 512].flatMap(z => [{ src: `/${ico}-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'any' }, { src: `/${ico}-m-${z}.png`, sizes: `${z}x${z}`, type: 'image/png', purpose: 'maskable' }]);
     return new Response(JSON.stringify({ name: adm ? 'Painel ' + neg.nome : neg.nome, short_name: adm ? 'Painel' : neg.nome.slice(0, 12), start_url: B + (adm ? '/admin' : '/'), scope: B + (adm ? '/admin' : '/'), id: B + (adm ? '/admin' : '/'), display: 'standalone', background_color: '#0b0706', theme_color: '#0b0706', lang: 'pt-BR', icons }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } });
   }
   if (p === '/api/negocio' && m === 'GET') {
