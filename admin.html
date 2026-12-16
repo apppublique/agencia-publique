@@ -292,7 +292,17 @@ const PATHSLUG=(location.pathname.match(/^\/a\/([a-z0-9-]+)/)||[])[1];
 let SLUG=SUBH?host.slice(0,-(ROOT.length+1)):(PATHSLUG||new URLSearchParams(location.search).get('n')||'abarbearia');
 if(!SUBH){const ml=document.querySelector('link[rel=manifest]');if(ml)ml.href='/admin.webmanifest?n='+encodeURIComponent(SLUG)}
 const apiUrl=p=>SUBH?p:p+(p.includes('?')?'&':'?')+'n='+encodeURIComponent(SLUG);
+const APIC=new Map(),APIT=[['/api/admin/servicos',300],['/api/admin/profissionais',300],['/api/admin/planos',300],['/api/admin/bloqfixos',300],['/api/admin/pagamentos',300],['/api/admin/produtos',120],['/api/admin/clientes',60],['/api/admin/assinaturas',30]];
 async function api(path,opt={}){
+  const met=opt.method||'GET';
+  if(met!=='GET')APIC.clear();
+  const ttl=met==='GET'&&!opt.fresh?(APIT.find(([p])=>path===p||path.startsWith(p+'?'))||[])[1]:0;
+  if(ttl){const c=APIC.get(path);if(c&&Date.now()-c.t<ttl*1000)return c.p}
+  const pr=apiNet(path,opt);
+  if(ttl){APIC.set(path,{t:Date.now(),p:pr});pr.catch(()=>APIC.delete(path))}
+  return pr;
+}
+async function apiNet(path,opt={}){
   const r=await fetch(apiUrl(path),{method:opt.method||'GET',headers:{'content-type':'application/json','x-cd':'1'},body:opt.body?JSON.stringify(opt.body):undefined,credentials:'same-origin'});
   let d={};try{d=await r.json()}catch(e){}
   if(r.status===401&&!path.includes('/login')){S.user=null;render();throw new Error('login')}
@@ -383,6 +393,7 @@ async function loginView(){
 
 /* ------------------ SHELL ------------------ */
 function shell(){
+  if(!S._pf){S._pf=1;setTimeout(()=>{['/api/admin/servicos','/api/admin/profissionais','/api/admin/clientes'].concat(tem('assinaturas')?['/api/admin/planos','/api/admin/assinaturas']:[]).forEach(u=>api(u).catch(()=>{}))},800)}
   setTimeout(()=>{try{if('Notification' in window&&Notification.permission==='granted'&&!ntfOn())vigia()}catch(e){}},0);
   const nv=nivel();
   const nav=MENU.map((g,gi)=>{
@@ -454,7 +465,10 @@ function dragScroll(c){if(!c||c._drag)return;c._drag=1;let x0=0,s0=0,down=false,
 }
 const inRange=k=>S.agDe&&k>=S.agDe&&k<=S.agAte;
 async function loadAg(){const de=addD(S.day,-21),ate=addD(S.day,70);const [d]=await Promise.all([api(`/api/admin/agenda?de=${de}&ate=${ate}`),carregaFx()]);S.ag=d.agendamentos;S.bl=d.bloqueios;S.agDe=de;S.agAte=ate}
-VIEWS.agenda=async el=>{el.innerHTML=loading('Agenda',fmtDia(S.day));if(!inRange(S.day)||!S.agFresh)await loadAg();S.agFresh=false;drawAgenda(el,true)};
+VIEWS.agenda=async el=>{const has=S.ag&&inRange(S.day);
+  if(has){drawAgenda(el,true);if(!S.agFresh){const k=S.day;loadAg().then(()=>{if(S.view==='agenda'&&S.day===k&&!$('#modal').innerHTML.trim())drawAgenda($('#page'))}).catch(()=>{})}}
+  else{el.innerHTML=loading('Agenda',fmtDia(S.day));await loadAg();drawAgenda(el,true)}
+  S.agFresh=false};
 const agFilt=a=>!S.proF||a.profissional_id==S.proF;
 function stripHTML(){
   const days=[];for(let k=S.agDe;k<=S.agAte;k=addD(k,1))days.push(k);

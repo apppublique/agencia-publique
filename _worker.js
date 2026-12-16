@@ -516,9 +516,14 @@ Se não souber algo, sugira chamar no WhatsApp. Nunca peça dados de pagamento.`
 /* ================================================================== */
 /* Sessão                                                              */
 /* ================================================================== */
+const NEG_CACHE = new Map(), SESS_CACHE = new Map();
 async function sessao(env, req) {
   const tok = getCookie(req, 'cd_sess'); if (!tok) return null;
-  const r = await one(env, `SELECT u.id uid, u.nome, u.email, u.papel, u.negocio_id, s.expira FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=?`, await sha256(tok));
+  const h = await sha256(tok), c = SESS_CACHE.get(h);
+  if (c && Date.now() - c.t < 60000) return c.r && c.r.expira > Date.now() ? c.r : null;
+  const r = await one(env, `SELECT u.id uid, u.nome, u.email, u.papel, u.negocio_id, s.expira FROM sessoes s JOIN usuarios u ON u.id=s.usuario_id WHERE s.token_hash=?`, h);
+  if (SESS_CACHE.size > 500) SESS_CACHE.clear();
+  SESS_CACHE.set(h, { t: Date.now(), r });
   return r && r.expira > Date.now() ? r : null;
 }
 const cookieSess = (tok, maxAge) => `cd_sess=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
@@ -719,8 +724,11 @@ async function api(req, env, url, ctx) {
   }
 
   if (p.startsWith('/api/agencia/')) return apiAgencia(req, env, url);
-  const neg = await one(env, 'SELECT * FROM negocios WHERE slug=?', slugDe(url, req));
+  const _slug = slugDe(url, req), _nc = NEG_CACHE.get(_slug);
+  let neg = (m === 'GET' && _nc && Date.now() - _nc.t < 10000) ? _nc.n : null;
+  if (!neg) { neg = await one(env, 'SELECT * FROM negocios WHERE slug=?', _slug); if (neg) NEG_CACHE.set(_slug, { t: Date.now(), n: neg }); }
   if (!neg) return erro('Negócio não encontrado', 404);
+  if (m !== 'GET') NEG_CACHE.delete(_slug);
   const nivel = PLANO_NIVEL[neg.plano] || 1;
 
   /* ------------------------- público ------------------------- */
@@ -888,7 +896,7 @@ async function api(req, env, url, ctx) {
   const exige = nv => nivel < nv ? erro('Disponível em um plano superior', 403) : null;
   const exigeR = (...ks) => ks.some(k => temR(neg, k)) ? null : erro('Disponível em um plano superior', 403);
 
-  if (p === '/api/admin/logout' && m === 'POST') { await run(env, 'DELETE FROM sessoes WHERE token_hash=?', await sha256(getCookie(req, 'cd_sess'))); return json({ ok: true }, 200, { 'set-cookie': cookieSess('x', 0) }); }
+  if (p === '/api/admin/logout' && m === 'POST') { SESS_CACHE.delete(await sha256(getCookie(req, 'cd_sess'))); await run(env, 'DELETE FROM sessoes WHERE token_hash=?', await sha256(getCookie(req, 'cd_sess'))); return json({ ok: true }, 200, { 'set-cookie': cookieSess('x', 0) }); }
   if (p === '/api/admin/me' && m === 'GET') {
     const pros = await all(env, 'SELECT * FROM profissionais WHERE negocio_id=? ORDER BY ativo DESC, ordem, id', neg.id);
     const formas = await all(env, 'SELECT * FROM formas_pag WHERE negocio_id=? ORDER BY ativo DESC, ordem, id', neg.id);
