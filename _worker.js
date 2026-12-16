@@ -991,7 +991,7 @@ async function api(req, env, url, ctx) {
       const cli = await one(env, 'SELECT id FROM clientes WHERE negocio_id=? AND telefone=?', neg.id, telOk);
       const dup = await one(env, `SELECT id FROM agendamentos WHERE negocio_id=? AND cliente_id=? AND dia=? AND inicio=? AND status NOT IN ('cancelado','faltou') AND criado_em >= datetime('now','-10 minutes')`, neg.id, cli.id, dia, ini);
       if (dup) return json({ id: dup.id, repetido: true });
-      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem,nome_cliente) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel', nome);
+      const r = await run(env, `INSERT INTO agendamentos(negocio_id,cliente_id,profissional_id,dia,inicio,minutos,servicos,servico_ids,total_centavos,obs,origem,nome_cliente) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, neg.id, cli.id, proId, dia, ini, min, lista.map(x => x.nome).join(' + '), ids.join(','), total, str(b.obs, 300), assV ? 'assinatura' : 'painel', (assV && str(b.nomeAg, 80).length >= 2) ? str(b.nomeAg, 80) : nome);
       return json({ id: r.meta.last_row_id });
     }
     if (m === 'PUT' && ag[1]) {
