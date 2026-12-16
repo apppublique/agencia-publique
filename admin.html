@@ -386,7 +386,7 @@ function shell(){
     return `<div class="grp ${S.closed[gi]?'closed':''}"><button data-grp="${gi}">${g.g}<i>⌄</i></button><div class="items">${items}</div></div>`;
   }).join('');
   $('#root').innerHTML=`<aside class="side" aria-label="Menu"><div class="brand"><div><b>${esc(S.neg.nome)}</b><small>Painel · Clube Digital</small></div><button class="x" data-menu="0" aria-label="Fechar menu">✕</button></div>
-    ${ntfOn()?'':'<button class="ntfbtn" data-act="ntf">🔔 <span>Ativar notificações</span></button>'}<nav class="nav">${nav}</nav>
+    ${ntfOn()?'':'<button class="ntfbtn" data-act="ntf">🔔 <span>Ativar notificações</span></button>'}${admStd()?'':'<button class="ntfbtn" data-act="instadm" style="background:#16213b;border:1px solid var(--line)">📲 <span>Instalar o painel na tela inicial</span></button>'}<nav class="nav">${nav}</nav>
     <div class="me"><div class="who"><div class="av">${esc((S.user.nome||'?')[0])}</div><div><b>${esc(S.user.nome)}</b><span class="badge">${PNOME[nv]}</span></div></div>
     <div class="row">${nv<4?`<button class="up" data-go="plano">Upgrade</button>`:`<a href="${esc(appLink())}" target="_blank" rel="noopener">Ver app ↗</a>`}<button data-act="logout">Sair</button></div></div></aside>
     <div class="scrim" data-menu="0"></div>
@@ -1168,6 +1168,8 @@ VIEWS.plano=el=>{
 };
 
 /* ------------------ NOTIFICAÇÕES DO DONO ------------------ */
+let ADEF=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ADEF=e});window.addEventListener('appinstalled',()=>{ADEF=null;if(S.user&&typeof shell==='function')shell()});
+const admStd=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ntfOn=()=>{try{return 'Notification' in window&&Notification.permission==='granted'&&localStorage.getItem('cd_ntfok')==='1'}catch(e){return false}};
 const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});
@@ -1267,6 +1269,7 @@ document.addEventListener('click',async e=>{
   if(act==='hoje'){if(inRange(hoje())){selDay(hoje());centerDay(true)}else{S.day=hoje();page()}}
   else if(act==='reload')page();
   else if(act==='ntf'||act==='ntfon')ativarNtf();
+  else if(act==='instadm'){if(ADEF){ADEF.prompt();ADEF.userChoice.finally(()=>{ADEF=null;shell()})}else toast(/iphone|ipad|ipod/i.test(navigator.userAgent)?'No Safari: toque em Compartilhar ⬆️ e depois em "Adicionar à Tela de Início".':'No Chrome: toque nos 3 pontinhos ⋮ e depois em "Instalar app" (ou "Adicionar à tela inicial" → Instalar).')}
   else if(act==='ntftest'){const r=await api('/api/admin/push/teste',{method:'POST'});toast(r.aparelhos?`Teste enviado para ${r.aparelhos} ${r.aparelhos>1?'aparelhos':'aparelho'}`:'Nenhum aparelho com notificação ativada. Toque em Ativar primeiro.',!r.aparelhos)}
   else if(act==='nontf'){try{localStorage.setItem('cd_nontf',String(Date.now()))}catch(e){}page()}
   else if(act==='novo')await novoAg();

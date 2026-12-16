@@ -396,11 +396,11 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').then
 async function getVapid(){const r=await fetch((typeof apiUrl==='function'?apiUrl('/api/push/chave'):'/api/push/chave'+(location.hostname.endsWith('.seuapp.net')?'':'?n='+encodeURIComponent(SLUG))));return (await r.json()).chave}
 function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
 function pwaCard(){
-  const showI=!isStd()&&!store.get(KEY+'noinst',false)&&(DEF||isIOS());
+  const _ni=store.get(KEY+'noinst',0),showI=!isStd()&&!(_ni===true?false:_ni&&Date.now()-_ni<3*864e5);
   const perm='Notification' in window?Notification.permission:'x';
   const showN=pushOk()&&perm==='default'&&!store.get(KEY+'nonot',false)&&(!isIOS()||isStd());
   if(!showI&&!showN)return'';
-  return `<div class="pwa">${showI?`<div class="r"><div class="ico"><img src="/abarbearia-192.png?v=2" alt=""></div><div class="tx"><b>Instale o app da ${esc(CFG.nome)}</b><span>${S.iosHelp?'Toque em <b style="display:inline;color:var(--gold2)">Compartilhar ⬆️</b> e depois em <b style="display:inline;color:var(--gold2)">Adicionar à Tela de Início</b>.':'Agende mais rápido, direto da tela inicial.'}</span></div>${S.iosHelp?'':'<button class="go" data-act="inst">Instalar</button>'}<button class="xx" data-act="noinst" aria-label="Fechar">✕</button></div>`:''}
+  return `<div class="pwa">${showI?`<div class="r"><div class="ico"><img src="/abarbearia-192.png?v=2" alt=""></div><div class="tx"><b>Instale o app da ${esc(CFG.nome)}</b><span>${S.iosHelp?(isIOS()?'Toque em <b style="display:inline;color:var(--gold2)">Compartilhar ⬆️</b> e depois em <b style="display:inline;color:var(--gold2)">Adicionar à Tela de Início</b>.':'Toque nos <b style="display:inline">3 pontinhos ⋮</b> do Chrome e depois em <b style="display:inline">Instalar app</b> (ou <b style="display:inline">Adicionar à tela inicial → Instalar</b>).'):'Agende mais rápido, direto da tela inicial.'}</span></div>${S.iosHelp?'':'<button class="go" data-act="inst">Instalar</button>'}<button class="xx" data-act="noinst" aria-label="Fechar">✕</button></div>`:''}
   ${showN?`<div class="r"><div class="ico">🔔</div><div class="tx"><b>Ativar notificações</b><span>Receba a confirmação e os avisos do seu horário.</span></div><button class="go" data-act="notif">Ativar</button><button class="xx" data-act="nonot" aria-label="Fechar">✕</button></div>`:''}</div>`;
 }
 async function ativarNotif(){
@@ -622,7 +622,7 @@ document.addEventListener('click',e=>{
     go(S.step+1)
   }
   else if(a==='inst'){if(DEF){DEF.prompt();DEF.userChoice.finally(()=>{DEF=null;render()})}else{S.iosHelp=true;render()}}
-  else if(a==='noinst'){store.set(KEY+'noinst',true);render()}
+  else if(a==='noinst'){store.set(KEY+'noinst',Date.now());render()}
   else if(a==='notif'){ativarNotif()}
   else if(a==='nonot'){store.set(KEY+'nonot',true);render()}
   else if(a==='book'){if(S.busy)return;S.busy=true;t.disabled=true;t.textContent='Confirmando…';
