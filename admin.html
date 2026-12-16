@@ -424,7 +424,11 @@ function perChips(key){
 S.per={};
 
 /* ------------------ MODAL ------------------ */
-function modal(t,html){$('#modal').innerHTML=`<div class="modal" data-close="1"><div class="box" role="dialog" aria-label="${esc(t)}"><div class="mh"><h2>${esc(t)}</h2><button data-close="1" aria-label="Fechar">✕</button></div>${html}</div></div>`}
+function modal(t,html){const ob=$('#modal .box'),same=ob&&ob.getAttribute('aria-label')===t,sc=same?ob.scrollTop:0,fid=same&&document.activeElement&&document.activeElement.id;
+  $('#modal').innerHTML=`<div class="modal" data-close="1"><div class="box" role="dialog" aria-label="${esc(t)}"><div class="mh"><h2>${esc(t)}</h2><button data-close="1" aria-label="Fechar">✕</button></div>${html}</div></div>`;
+  if(same){const nb=$('#modal .box');if(nb)nb.scrollTop=sc;if(fid&&fid!=='nd'&&fid!=='ed'){const f=document.getElementById(fid);if(f)try{f.focus({preventScroll:true})}catch(e){}}}}
+/* data digitada: só reage quando a data está completa e a pessoa parou de digitar */
+function dataPronta(el,fn){clearTimeout(el._t);const v=el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||+v.slice(0,4)<2020)return;el._t=setTimeout(()=>{if(document.activeElement===el&&el.dataset.k)return;fn(v)},document.activeElement===el?900:0)}
 function closeModal(){$('#modal').innerHTML=''}
 const sw=(id,on,lbl)=>`<span class="sw"><input type="checkbox" id="${id}" ${on?'checked':''} aria-label="${esc(lbl||'')}"><span></span></span>`;
 const optPros=(sel,vazio)=>(vazio?`<option value="">${vazio}</option>`:'')+prosAtivos().map(p=>`<option value="${p.id}" ${p.id==sel?'selected':''}>${esc(p.nome)}</option>`).join('');
@@ -515,7 +519,7 @@ async function novoAg(pre={}){
     <label class="fld"><span>Observação</span><input id="no" value="${keep('no')}"></label>
     <button class="btn" style="width:100%;min-height:52px">${asA?`Agendar ${vis.filter(Boolean).length||''} visita${vis.filter(Boolean).length>1?'s':''} da assinatura ⭐`:'Agendar · '+brl(tot)}</button></form>`);
     $('#nn').onchange=()=>{const c=(S.cli||[]).find(x=>x.nome===$('#nn').value);if(c&&!$('#nt').value&&waNum(c.telefone))$('#nt').value=telFmt(c.telefone)};
-    $('#nf').onchange=async e=>{if(e.target.dataset.sv){const id=+e.target.dataset.sv;sel=e.target.checked?[...sel,id]:sel.filter(x=>x!==id);draw()}else if(e.target.id==='nd'){dia=e.target.value;ini=null;if(!inRange(dia)){S.day=dia;await loadAg()}draw()}else if(e.target.id==='np'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='nh'){ini=toMin(e.target.value);if(tipo==='a'&&assId&&ini!=null){vis[act]={dia,ini};const nx=vis.findIndex(v=>!v);if(nx>=0){act=nx;ini=null}}draw()}else if(e.target.id==='npl'){nPl=+e.target.value||0;const p=PL.find(q=>q.id===nPl);if(p){const l=(p.servico_ids?String(p.servico_ids).split(',').map(Number):[p.servico_id]).filter(id=>sv.some(s=>s.id===id));if(l.length)sel=l}draw()}};
+    $('#nf').onchange=async e=>{if(e.target.dataset.sv){const id=+e.target.dataset.sv;sel=e.target.checked?[...sel,id]:sel.filter(x=>x!==id);draw()}else if(e.target.id==='nd'){dataPronta(e.target,async v=>{dia=v;ini=null;if(!inRange(dia)){S.day=dia;await loadAg()}draw()})}else if(e.target.id==='np'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='nh'){ini=toMin(e.target.value);if(tipo==='a'&&assId&&ini!=null){vis[act]={dia,ini};const nx=vis.findIndex(v=>!v);if(nx>=0){act=nx;ini=null}}draw()}else if(e.target.id==='npl'){nPl=+e.target.value||0;const p=PL.find(q=>q.id===nPl);if(p){const l=(p.servico_ids?String(p.servico_ids).split(',').map(Number):[p.servico_id]).filter(id=>sv.some(s=>s.id===id));if(l.length)sel=l}draw()}};
     $('#nf').onclick=e=>{const tb=e.target.closest('[data-tipo]');if(tb){tipo=tb.dataset.tipo;if(tipo==='n'){assId=0;vis=[]}draw();return}
       const vx=e.target.closest('[data-visx]');if(vx){vis[+vx.dataset.visx]=null;act=+vx.dataset.visx;ini=null;draw();return}
       const vb=e.target.closest('[data-vis]');if(vb){act=+vb.dataset.vis;if(vis[act]){dia=vis[act].dia;ini=vis[act].ini}else ini=null;draw();return}
@@ -615,17 +619,20 @@ async function editarAg(id){
   const a=S.ag.find(x=>x.id==id);if(!a)return;
   const sv=(await getSv()).filter(s=>s.ativo||String(a.servico_ids||'').split(',').includes(String(s.id)));
   let sel=String(a.servico_ids||'').split(',').map(Number).filter(Boolean),dia=a.dia,ini=a.inicio,pro=a.profissional_id||'';
-  const multi=prosAtivos().length>1;
+  const multi=prosAtivos().length>1;let outras=[];
+  if(a.origem==='assinatura'){try{const r=await api(`/api/admin/agenda?de=${addD(hoje(),-7)}&ate=${addD(hoje(),180)}`);outras=r.agendamentos.filter(x=>x.cliente_id===a.cliente_id&&x.origem==='assinatura'&&x.status!=='cancelado').sort((x,y)=>(x.dia+String(x.inicio).padStart(4,'0'))<(y.dia+String(y.inicio).padStart(4,'0'))?-1:1);outras.forEach(x=>{if(!S.ag.find(y=>y.id===x.id))S.ag.push(x)})}catch(e){}}
+  const DS=['dom','seg','ter','qua','qui','sex','sáb'];
   const draw=()=>{const min=sv.filter(s=>sel.includes(s.id)).reduce((x,s)=>x+s.min,0)||a.minutos,fs=freeSlots(dia,min,pro,a.id);
     modal('Editar agendamento',`<form id="ef"><p style="margin:0 0 12px"><b>${esc(a.cliente)}</b> <span class="mut">· agora: ${fmtDia(a.dia)} às ${hm(a.inicio)}</span></p>
+    ${outras.length>1?`<div class="fld"><span>⭐ Visitas desta assinatura — toque para editar outra</span><div class="vislist">${outras.map((x,i)=>`<button type="button" data-outra="${x.id}" class="visb ${x.id===a.id?'on':''} ok"><b>${i+1}ª</b> ${dBR(x.dia).slice(0,5)} ${DS[new Date(x.dia+'T12:00').getDay()]} · ${hm(x.inicio)}${x.status==='atendido'?' ✓':''}</button>`).join('')}</div></div>`:''}
     <div class="${multi?'g2':''}"><label class="fld"><span>Novo dia</span><input type="date" id="ed" value="${dia}"></label>${multi?`<label class="fld"><span>Profissional</span><select id="ep">${optPros(pro,'Sem preferência (primeiro livre)')}</select></label>`:''}</div>
     <div class="fld"><span>Novo horário (${dur(min)})</span>${fs.length?`<div class="pick">${fs.map(m=>`<button type="button" data-ini="${m}" class="${ini===m?'on':''}">${hm(m)}</button>`).join('')}</div>`:'<p class="mut">Sem horários livres neste dia.</p>'}<small>Ou digite outro horário (encaixe): <input type="time" id="eh" value="${ini!=null&&!fs.includes(ini)?hm(ini):''}" style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-left:6px"></small></div>
     <details style="margin:4px 0 12px"><summary class="mut" style="cursor:pointer">Trocar serviços</summary><div class="svpick" style="margin-top:8px">${sv.map(s=>`<label><input type="checkbox" data-sv="${s.id}" ${sel.includes(s.id)?'checked':''}> <span style="flex:1">${esc(s.nome)} <span class="mut">· ${dur(s.min)}</span></span><span class="price">${brl(s.preco)}</span></label>`).join('')}</div></details>
     <label class="fld"><span>Observação</span><input id="eo" value="${esc($('#eo')?.value??a.obs??'')}"></label>
     <button class="btn" style="width:100%;min-height:52px">Salvar alterações</button>
     <button type="button" class="btn dan" id="edel" style="width:100%;min-height:46px;margin-top:10px">🗑️ Apagar agendamento</button></form>`);
-    $('#ef').onchange=async e=>{if(e.target.dataset.sv){const v=+e.target.dataset.sv;sel=e.target.checked?[...sel,v]:sel.filter(x=>x!==v);draw()}else if(e.target.id==='ed'){dia=e.target.value;ini=null;if(!inRange(dia)){const k=S.day;S.day=dia;await loadAg();S.day=k}draw()}else if(e.target.id==='ep'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='eh'){ini=toMin(e.target.value);draw()}};
-    $('#ef').onclick=e=>{const b=e.target.closest('[data-ini]');if(b){ini=+b.dataset.ini;draw()}};
+    $('#ef').onchange=async e=>{if(e.target.dataset.sv){const v=+e.target.dataset.sv;sel=e.target.checked?[...sel,v]:sel.filter(x=>x!==v);draw()}else if(e.target.id==='ed'){dataPronta(e.target,async v=>{dia=v;ini=null;if(!inRange(dia)){const k=S.day;S.day=dia;await loadAg();S.day=k}draw()})}else if(e.target.id==='ep'){pro=e.target.value;ini=null;draw()}else if(e.target.id==='eh'){ini=toMin(e.target.value);draw()}};
+    $('#ef').onclick=e=>{const ot=e.target.closest('[data-outra]');if(ot){if(+ot.dataset.outra!==a.id){closeModal();editarAg(+ot.dataset.outra)}return}const b=e.target.closest('[data-ini]');if(b){ini=+b.dataset.ini;draw()}};
     $('#edel').onclick=async()=>{if(!confirm('Apagar o agendamento de '+a.cliente+' ('+fmtDia(a.dia)+' às '+hm(a.inicio)+')? Isso não tem volta.'))return;
       try{await api('/api/admin/agenda/'+a.id,{method:'DELETE'});S.ag=S.ag.filter(x=>x.id!==a.id);closeModal();toast('Agendamento apagado');S.view==='agenda'?drawAgenda($('#page')):page()}catch(err){toast(err.message,1)}};
     $('#ef').onsubmit=async e=>{e.preventDefault();if(!sel.length)return toast('Escolha um serviço',1);if(ini==null)return toast('Escolha o horário',1);
