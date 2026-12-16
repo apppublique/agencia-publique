@@ -58,7 +58,8 @@ const MIGRACOES = [
   `ALTER TABLE planos_ass ADD COLUMN servico_id INTEGER`,
   `ALTER TABLE planos_ass ADD COLUMN servico_ids TEXT DEFAULT ''`,
   `ALTER TABLE agendamentos ADD COLUMN nome_cliente TEXT DEFAULT ''`,
-  `ALTER TABLE assinaturas ADD COLUMN fixo TEXT DEFAULT ''`
+  `ALTER TABLE assinaturas ADD COLUMN fixo TEXT DEFAULT ''`,
+  `CREATE TABLE IF NOT EXISTS bloq_fixos(id INTEGER PRIMARY KEY, negocio_id INTEGER NOT NULL, dias TEXT NOT NULL, inicio INTEGER NOT NULL, fim INTEGER NOT NULL, motivo TEXT DEFAULT '', profissional_id INTEGER, pulos TEXT DEFAULT '', desde TEXT DEFAULT '')`
 ];
 const HORARIO_PADRAO = { 0: [], 1: [[540, 1020]], 2: [[540, 1020]], 3: [[540, 1020]], 4: [[540, 1020]], 5: [[540, 1020]], 6: [[480, 840]] };
 const EXTRAS_PADRAO = {
@@ -68,7 +69,7 @@ const EXTRAS_PADRAO = {
   ia: { ativo: false, nome: 'Assistente', instrucoes: 'Seja simpático, direto e use no máximo 3 frases.', info: '' },
   metas: { mensal: 0, porPro: {} }
 };
-const VERSAO_SCHEMA = 6;
+const VERSAO_SCHEMA = 7;
 const ICONES = ['tes', 'nav', 'combo', 'pinc', 'scissors', 'razor', 'brush', 'sparkle', 'star', 'face', 'drop', 'needle', 'leaf', 'hand', 'brow', 'tooth', 'shield', 'brace', 'alert', 'bath', 'paw', 'chat', 'heart', 'video', 'people', 'flame'];
 
 /* ================================================================== */
@@ -306,9 +307,26 @@ function negocioPublico(n) {
 const svOut = s => ({ id: s.id, nome: s.nome, min: s.minutos, preco: s.preco_centavos / 100, ic: s.icone, tag: s.tag, ativo: !!s.ativo, ordem: s.ordem });
 const proOut = p => ({ id: p.id, nome: p.nome, cargo: p.cargo, bio: p.bio, foto: p.foto, ativo: !!p.ativo, ordem: p.ordem, comissaoServ: p.comissao_serv, comissaoProd: p.comissao_prod });
 
+
+/* bloqueios que se repetem toda semana (ex.: almoço). "pulos" = dias liberados pelo dono. */
+async function blFixos(env, negId, de, ate) {
+  let fx = []; try { fx = await all(env, 'SELECT * FROM bloq_fixos WHERE negocio_id=?', negId); } catch (e) { return []; }
+  const out = [];
+  if (!fx.length) return out;
+  for (let d = de; d <= ate; d = addDias(d, 1)) {
+    const wd = diaSemana(d);
+    for (const f of fx) {
+      if (f.desde && d < f.desde) continue;
+      if (!String(f.dias).split(',').map(Number).includes(wd)) continue;
+      if ((',' + (f.pulos || '') + ',').includes(',' + d + ',')) continue;
+      out.push({ id: 'f' + f.id, fixo_id: f.id, fixo: 1, dia: d, inicio: f.inicio, fim: f.fim, ini: f.inicio, min: f.fim - f.inicio, motivo: f.motivo, profissional_id: f.profissional_id, pro: f.profissional_id });
+    }
+  }
+  return out;
+}
 async function ocupados(env, negId, dia, proId, ignorar = 0) {
   const ag = await all(env, `SELECT inicio ini, minutos min, profissional_id pro FROM agendamentos WHERE negocio_id=? AND dia=? AND status!='cancelado' AND id!=?`, negId, dia, ignorar);
-  const bl = await all(env, 'SELECT inicio ini, (fim-inicio) min, profissional_id pro FROM bloqueios WHERE negocio_id=? AND dia=?', negId, dia);
+  const bl = [...await all(env, 'SELECT inicio ini, (fim-inicio) min, profissional_id pro FROM bloqueios WHERE negocio_id=? AND dia=?', negId, dia), ...await blFixos(env, negId, dia, dia)];
   return [...ag.filter(a => !proId || !a.pro || a.pro === proId), ...bl.filter(b => !b.pro || !proId || b.pro === proId)];
 }
 function cabeNoHorario(n, dia, ini, min) {
@@ -727,7 +745,7 @@ async function api(req, env, url, ctx) {
     if (!diaValido(de)) return erro('Data inválida');
     const ate = addDias(de, dias - 1);
     const ag = await all(env, `SELECT dia, inicio ini, minutos min, profissional_id pro FROM agendamentos WHERE negocio_id=? AND dia BETWEEN ? AND ? AND status!='cancelado'`, neg.id, de, ate);
-    const bl = await all(env, 'SELECT dia, inicio ini, (fim-inicio) min, profissional_id pro FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ?', neg.id, de, ate);
+    const bl = [...await all(env, 'SELECT dia, inicio ini, (fim-inicio) min, profissional_id pro FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ?', neg.id, de, ate), ...(await blFixos(env, neg.id, de, ate)).map(x => ({ dia: x.dia, ini: x.ini, min: x.min, pro: x.pro }))];
     let fake = [];
     if (neg.slug.startsWith('demo-')) { const pr = (await all(env, 'SELECT id FROM profissionais WHERE negocio_id=? AND ativo=1', neg.id)).map(x => x.id); fake = ocupacaoDemo(neg, de, Math.min(dias, 90), pr); }
     return json({ ocupados: [...ag, ...bl, ...fake] });
@@ -970,7 +988,7 @@ async function api(req, env, url, ctx) {
       try { await estenderFixos(env, neg); } catch (e) { }
       const per = periodo(url); if (!per) return erro('Período inválido');
       const r = await all(env, `SELECT a.*, COALESCE(NULLIF(a.nome_cliente,''), c.nome) cliente, c.telefone, p.nome profissional, (SELECT id FROM vendas v WHERE v.agendamento_id=a.id AND v.status='ok' LIMIT 1) venda_id FROM agendamentos a JOIN clientes c ON c.id=a.cliente_id LEFT JOIN profissionais p ON p.id=a.profissional_id WHERE a.negocio_id=? AND a.dia BETWEEN ? AND ? ORDER BY a.dia, a.inicio`, neg.id, per[0], per[1]);
-      const bl = await all(env, 'SELECT * FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ? ORDER BY dia, inicio', neg.id, per[0], per[1]);
+      const bl = [...await all(env, 'SELECT * FROM bloqueios WHERE negocio_id=? AND dia BETWEEN ? AND ? ORDER BY dia, inicio', neg.id, per[0], per[1]), ...await blFixos(env, neg.id, per[0], per[1])];
       return json({ agendamentos: r.map(a => ({ ...a, total: a.total_centavos / 100 })), bloqueios: bl });
     }
     if (m === 'POST') {
@@ -1042,6 +1060,26 @@ async function api(req, env, url, ctx) {
       }
       return json({ ok: true });
     }
+  }
+  const bfx = p.match(/^\/api\/admin\/bloqfixos(?:\/(\d+))?(\/liberar)?$/);
+  if (bfx) {
+    if (m === 'GET') return json({ itens: await all(env, 'SELECT * FROM bloq_fixos WHERE negocio_id=? ORDER BY inicio', neg.id) });
+    if (m === 'POST' && !bfx[1]) {
+      const b = await corpo(req), dias = (Array.isArray(b.dias) ? b.dias : []).map(Number).filter(x => x >= 0 && x <= 6);
+      if (!dias.length || !(+b.ini < +b.fim)) return erro('Escolha os dias e o período');
+      const r = await run(env, 'INSERT INTO bloq_fixos(negocio_id,dias,inicio,fim,motivo,profissional_id,desde) VALUES(?,?,?,?,?,?,?)', neg.id, [...new Set(dias)].join(','), +b.ini, +b.fim, str(b.motivo, 80), +b.profissional || null, diaValido(b.desde) ? b.desde : agoraBR().dia);
+      return json({ id: r.meta.last_row_id });
+    }
+    const f = bfx[1] && await one(env, 'SELECT * FROM bloq_fixos WHERE id=? AND negocio_id=?', +bfx[1], neg.id);
+    if (!f) return erro('Bloqueio não encontrado', 404);
+    if (m === 'POST' && bfx[2]) {
+      const b = await corpo(req); if (!diaValido(b.dia)) return erro('Dia inválido');
+      const pul = new Set(String(f.pulos || '').split(',').filter(Boolean)); pul.add(b.dia);
+      await run(env, 'UPDATE bloq_fixos SET pulos=? WHERE id=?', [...pul].sort().filter(x => x >= addDias(agoraBR().dia, -60)).join(','), f.id);
+      ctx.waitUntil(avisarEspera(env, neg, b.dia));
+      return json({ ok: true });
+    }
+    if (m === 'DELETE') { await run(env, 'DELETE FROM bloq_fixos WHERE id=? AND negocio_id=?', f.id, neg.id); return json({ ok: true }); }
   }
   let bq = p.match(/^\/api\/admin\/bloqueios(?:\/(\d+))?$/);
   if (bq) {

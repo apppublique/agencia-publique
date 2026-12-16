@@ -137,8 +137,8 @@ h2{font-size:18px;font-weight:700}
 .lock li{padding:8px 0;border-bottom:1px dashed var(--line);color:#cdd6ec}
 .lock li:before{content:"✓";color:var(--cyan);font-weight:800;margin-right:10px}
 /* modal */
-.modal{position:fixed;inset:0;z-index:50;background:rgba(3,6,14,.7);display:flex;align-items:flex-end;justify-content:center}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+.modal{overscroll-behavior:contain;touch-action:none;position:fixed;inset:0;z-index:50;background:rgba(3,6,14,.7);display:flex;align-items:flex-end;justify-content:center}
+.modal .box{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.modal{align-items:center}.modal .box{border-radius:22px}}
 .modal .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .modal .mh button{width:44px;height:44px;border-radius:12px;font-size:22px}
@@ -165,6 +165,8 @@ h2{font-size:18px;font-weight:700}
 .tabs .chip{flex:none;white-space:nowrap;line-height:1}.bell{position:relative;width:42px;height:42px;border-radius:12px;background:#16213b;border:1px solid var(--line);font-size:19px;display:grid;place-items:center;flex:none}.bell i{position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #0b1020}.ntfbtn{display:flex;align-items:center;gap:8px;margin:4px 12px 10px;padding:12px 14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:14.5px;border:0;width:calc(100% - 24px)}
 .list .row.asrow{flex-wrap:wrap;gap:8px}.list .row.asrow .grow{flex:1 1 100%;min-width:0}
 .vislist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.visb{position:relative;text-align:left;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:inherit;font-size:14px;min-height:46px}.visb.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,124,246,.35)}.visb.ok{background:#11203f}.visb i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.6;padding:4px}
+.dsel{display:flex;flex-wrap:wrap;gap:6px}.dsel label{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;cursor:pointer}.dsel input{width:16px;height:16px}
+body.mopen{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 .seg2{display:flex;gap:8px}.seg2 button{flex:1;min-height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:inherit}.seg2 button.on{background:var(--blue);border-color:transparent;color:#fff}
 .tabs.cfgt{flex-wrap:wrap;overflow:visible;gap:8px}.tabs.cfgt .chip{flex:1 1 auto;padding:0 12px}
 .dur{display:flex;gap:10px}.dur label{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-height:50px}.dur input{border:0!important;background:none!important;padding:0!important;min-height:0!important;height:46px;width:100%;min-width:0;font-size:17px;font-weight:700}.dur em{flex:none;font-style:normal;color:var(--mut);font-weight:600;font-size:14px;white-space:nowrap}
@@ -425,11 +427,12 @@ S.per={};
 
 /* ------------------ MODAL ------------------ */
 function modal(t,html){const ob=$('#modal .box'),same=ob&&ob.getAttribute('aria-label')===t,sc=same?ob.scrollTop:0,fid=same&&document.activeElement&&document.activeElement.id;
-  $('#modal').innerHTML=`<div class="modal" data-close="1"><div class="box" role="dialog" aria-label="${esc(t)}"><div class="mh"><h2>${esc(t)}</h2><button data-close="1" aria-label="Fechar">✕</button></div>${html}</div></div>`;
+  travaFundo(true);$('#modal').innerHTML=`<div class="modal" data-close="1"><div class="box" role="dialog" aria-label="${esc(t)}"><div class="mh"><h2>${esc(t)}</h2><button data-close="1" aria-label="Fechar">✕</button></div>${html}</div></div>`;
   if(same){const nb=$('#modal .box');if(nb)nb.scrollTop=sc;if(fid&&fid!=='nd'&&fid!=='ed'){const f=document.getElementById(fid);if(f)try{f.focus({preventScroll:true})}catch(e){}}}}
 /* data digitada: só reage quando a data está completa e a pessoa parou de digitar */
 function dataPronta(el,fn){clearTimeout(el._t);const v=el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||+v.slice(0,4)<2020)return;el._t=setTimeout(()=>{if(document.activeElement===el&&el.dataset.k)return;fn(v)},document.activeElement===el?900:0)}
-function closeModal(){$('#modal').innerHTML=''}
+function closeModal(){$('#modal').innerHTML='';travaFundo(false)}
+function travaFundo(on){const b=document.body;if(on){if(b.classList.contains('mopen'))return;b.dataset.sy=String(scrollY);b.classList.add('mopen');b.style.top=-scrollY+'px'}else if(b.classList.contains('mopen')){const y=+b.dataset.sy||0;b.classList.remove('mopen');b.style.top='';scrollTo(0,y)}}
 const sw=(id,on,lbl)=>`<span class="sw"><input type="checkbox" id="${id}" ${on?'checked':''} aria-label="${esc(lbl||'')}"><span></span></span>`;
 const optPros=(sel,vazio)=>(vazio?`<option value="">${vazio}</option>`:'')+prosAtivos().map(p=>`<option value="${p.id}" ${p.id==sel?'selected':''}>${esc(p.nome)}</option>`).join('');
 const optFormas=sel=>S.formas.filter(f=>f.ativo).map(f=>`<option value="${f.id}" ${f.id==sel?'selected':''}>${esc(f.nome)}${f.taxa?` (taxa ${String(f.taxa).replace('.',',')}%)`:''}</option>`).join('');
@@ -449,7 +452,7 @@ function dragScroll(c){if(!c||c._drag)return;c._drag=1;let x0=0,s0=0,down=false,
   c.style.cursor='grab';
 }
 const inRange=k=>S.agDe&&k>=S.agDe&&k<=S.agAte;
-async function loadAg(){const de=addD(S.day,-21),ate=addD(S.day,70);const d=await api(`/api/admin/agenda?de=${de}&ate=${ate}`);S.ag=d.agendamentos;S.bl=d.bloqueios;S.agDe=de;S.agAte=ate}
+async function loadAg(){const de=addD(S.day,-21),ate=addD(S.day,70);const [d]=await Promise.all([api(`/api/admin/agenda?de=${de}&ate=${ate}`),carregaFx()]);S.ag=d.agendamentos;S.bl=d.bloqueios;S.agDe=de;S.agAte=ate}
 VIEWS.agenda=async el=>{el.innerHTML=loading('Agenda',fmtDia(S.day));if(!inRange(S.day)||!S.agFresh)await loadAg();S.agFresh=false;drawAgenda(el,true)};
 const agFilt=a=>!S.proF||a.profissional_id==S.proF;
 function stripHTML(){
@@ -464,7 +467,7 @@ function agBodyHTML(){
   const items=[...doDia.map(a=>({t:a.inicio,k:'a',a})),...bls.map(b=>({t:b.inicio,k:'b',b}))].sort((x,y)=>x.t-y.t);
   const multi=prosAtivos().length>1;
   return `<div class="stats"><div class="card stat"><small>Agendamentos</small><b>${ativos.length}</b></div><div class="card stat g"><small>Previsto</small><b>${brl(prev)}</b></div><div class="card stat a"><small>Atendido</small><b>${brl(feito)}</b></div><div class="card stat r"><small>Faltas</small><b>${doDia.filter(a=>a.status==='faltou').length}</b></div></div>
-  ${items.length?items.map(x=>x.k==='a'?agCard(x.a,multi):`<div class="blk"><div><b>🚫 ${hm(x.b.inicio)} – ${hm(x.b.fim)}</b><div class="mut" style="font-size:14px">${esc(x.b.motivo||'Horário bloqueado')}${x.b.profissional_id?' · '+esc(proNome(x.b.profissional_id)):''}</div></div><button class="btn sm dan" data-unbl="${x.b.id}">Liberar</button></div>`).join(''):`<div class="card empty">Nenhum agendamento neste dia.<br><br><button class="btn" data-act="novo">+ Agendar cliente</button></div>`}`;
+  ${items.length?items.map(x=>x.k==='a'?agCard(x.a,multi):`<div class="blk"><div><b>🚫 ${hm(x.b.inicio)} – ${hm(x.b.fim)}${x.b.fixo?' <span class="pill m" style="font-size:11px">🔁 todo '+fxDias(x.b.fixo_id)+'</span>':''}</b><div class="mut" style="font-size:14px">${esc(x.b.motivo||'Horário bloqueado')}${x.b.profissional_id?' · '+esc(proNome(x.b.profissional_id)):''}</div></div>${x.b.fixo?`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm sec" data-libdia="${x.b.fixo_id}" data-dia="${x.b.dia}">Liberar só hoje</button><button class="btn sm dan" data-delfx="${x.b.fixo_id}">Parar de repetir</button></div>`:`<button class="btn sm dan" data-unbl="${x.b.id}">Liberar</button>`}</div>`).join(''):`<div class="card empty">Nenhum agendamento neste dia.<br><br><button class="btn" data-act="novo">+ Agendar cliente</button></div>`}`;
 }
 function centerDay(smooth){const c=$('#agdays');if(!c)return;const el=c.querySelector('.day.on');if(!el)return;c.scrollTo({left:Math.max(0,el.offsetLeft-c.clientWidth/2+el.clientWidth/2),behavior:smooth?'smooth':'auto'})}
 function drawAgenda(el,center){
@@ -550,12 +553,24 @@ async function novoAg(pre={}){
   if(!S.cli)getCli().then(()=>{const dl=$('#dlcli');if(dl)dl.innerHTML=S.cli.slice(0,300).map(c=>`<option value="${esc(c.nome)}">${telFmt(c.telefone)}</option>`).join('')}).catch(()=>{});
   draw();
 }
+let FXB=[];const fxDias=id=>{const f=FXB.find(x=>x.id===id);if(!f)return 'semana';const d=String(f.dias).split(',').map(Number);return d.length===7?'dia':d.length===6&&!d.includes(0)?'dia (seg–sáb)':d.map(i=>['dom','seg','ter','qua','qui','sex','sáb'][i]).join(', ')};
+async function carregaFx(){try{FXB=(await api('/api/admin/bloqfixos')).itens}catch(e){FXB=[]}}
 function bloquear(){
-  const multi=prosAtivos().length>1;
-  modal('Bloquear horário',`<form id="bf"><label class="fld"><span>Dia</span><input type="date" id="bd" value="${S.day}" required></label><div class="g2"><label class="fld"><span>De</span><input type="time" id="bi" value="12:00" required></label><label class="fld"><span>Até</span><input type="time" id="bfim" value="13:00" required></label></div>
+  const multi=prosAtivos().length>1,abertos=(()=>{try{let h=S.neg.horario||{};if(typeof h==='string')h=JSON.parse(h);const r=[0,1,2,3,4,5,6].filter(i=>(h[i]||[]).length);return r.length?r:[1,2,3,4,5,6]}catch(e){return [1,2,3,4,5,6]}})();let dws=[...abertos];
+  const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];let rep=false;
+  const draw=()=>{const keep=(id,d)=>esc($('#'+id)?.value??d);
+  modal('Bloquear horário',`<form id="bf"><div class="fld"><span>Repetir?</span><div class="seg2"><button type="button" data-rep="0" class="${rep?'':'on'}">Só um dia</button><button type="button" data-rep="1" class="${rep?'on':''}">🔁 Toda semana</button></div></div>
+  ${rep?`<div class="fld"><span>Nos dias</span><div class="dsel">${DN.map((d,i)=>`<label><input type="checkbox" data-dw="${i}" ${dws.includes(i)?'checked':''}><span>${d}</span></label>`).join('')}</div><small>Fica bloqueado sempre nesses dias. Para abrir um dia específico, toque em "Liberar só hoje" na agenda.</small></div>`:`<label class="fld"><span>Dia</span><input type="date" id="bd" value="${keep('bd',S.day)}" required></label>`}
+  <div class="g2"><label class="fld"><span>De</span><input type="time" id="bi" value="${keep('bi','12:00')}" required></label><label class="fld"><span>Até</span><input type="time" id="bfim" value="${keep('bfim','13:00')}" required></label></div>
   ${multi?`<label class="fld"><span>Para quem</span><select id="bp">${optPros(S.proF,'Todos (fecha o negócio)')}</select></label>`:''}
-  <label class="fld"><span>Motivo</span><input id="bm" placeholder="Almoço, folga, compromisso…"></label><button class="btn" style="width:100%;min-height:52px">Bloquear</button><p class="mut" style="font-size:13px;margin-top:10px">Para fechar o dia todo, use de 00:00 até 23:59.</p></form>`);
-  $('#bf').onsubmit=async e=>{e.preventDefault();const dia=$('#bd').value;try{await api('/api/admin/bloqueios',{method:'POST',body:{dia,ini:toMin($('#bi').value),fim:toMin($('#bfim').value),motivo:$('#bm').value,profissional:+($('#bp')?.value||0)}});closeModal();S.day=dia;toast('Horário bloqueado');page()}catch(err){toast(err.message,1)}};
+  <label class="fld"><span>Motivo</span><input id="bm" placeholder="Almoço, folga, compromisso…" value="${keep('bm','')}"></label><button class="btn" style="width:100%;min-height:52px">${rep?'Bloquear toda semana':'Bloquear'}</button><p class="mut" style="font-size:13px;margin-top:10px">Para fechar o dia todo, use de 00:00 até 23:59.</p></form>`);
+  $('#bf').onclick=e=>{const r=e.target.closest('[data-rep]');if(r){rep=r.dataset.rep==='1';draw()}};
+  $('#bf').onchange=e=>{if(e.target.dataset.dw!=null)dws=[...document.querySelectorAll('[data-dw]:checked')].map(x=>+x.dataset.dw)};
+  $('#bf').onsubmit=async e=>{e.preventDefault();const ini=toMin($('#bi').value),fim=toMin($('#bfim').value),motivo=$('#bm').value,profissional=+($('#bp')?.value||0);
+    try{if(rep){const dias=[...document.querySelectorAll('[data-dw]:checked')].map(x=>+x.dataset.dw);if(!dias.length)return toast('Escolha pelo menos um dia',1);
+        await api('/api/admin/bloqfixos',{method:'POST',body:{dias,ini,fim,motivo,profissional}});closeModal();S.agFresh=0;toast('🔁 Bloqueado toda semana');page()}
+      else{const dia=$('#bd').value;await api('/api/admin/bloqueios',{method:'POST',body:{dia,ini,fim,motivo,profissional}});closeModal();S.day=dia;toast('Horário bloqueado');page()}}catch(err){toast(err.message,1)}};
+  };draw();
 }
 async function fecharAtendimento(id){
   const a=S.ag.find(x=>x.id==id);if(!a)return;
@@ -1284,6 +1299,8 @@ document.addEventListener('click',async e=>{
   if(x=D('pf')){S.proF=+x.dataset.pf;return drawAgenda($('#page'))}
   if(x=D('fechar'))return fecharAtendimento(+x.dataset.fechar).catch(err);
   if(x=D('st')){try{await api('/api/admin/agenda/'+x.dataset.id,{method:'PATCH',body:{status:x.dataset.st}});const a=S.ag.find(y=>y.id==x.dataset.id);if(a)a.status=x.dataset.st;S.view==='agenda'?drawAgenda($('#page')):page();toast(x.dataset.st==='cancelado'?'Agendamento cancelado':'Atualizado')}catch(e2){err(e2)}return}
+  if(x=D('libdia')){try{await api(`/api/admin/bloqfixos/${x.dataset.libdia}/liberar`,{method:'POST',body:{dia:x.dataset.dia}});S.agFresh=0;toast('Liberado só neste dia ✓');page()}catch(e2){err(e2)}return}
+  if(x=D('delfx')){if(!confirm('Parar de bloquear esse horário toda semana? Todos os dias ficam livres de novo.'))return;try{await api('/api/admin/bloqfixos/'+x.dataset.delfx,{method:'DELETE'});S.agFresh=0;toast('Bloqueio fixo removido');page()}catch(e2){err(e2)}return}
   if(x=D('unbl')){try{await api('/api/admin/bloqueios/'+x.dataset.unbl,{method:'DELETE'});toast('Horário liberado');page()}catch(e2){err(e2)}return}
   if(x=D('edag'))return editarAg(+x.dataset.edag);
   if(x=D('edmsg'))return editarMsg(+x.dataset.edmsg);
