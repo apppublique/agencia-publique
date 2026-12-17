@@ -1091,7 +1091,7 @@ async function api(req, env, url, ctx) {
   }
   let bq = p.match(/^\/api\/admin\/bloqueios(?:\/(\d+))?$/);
   if (bq) {
-    if (m === 'POST') { const b = await corpo(req); if (!diaValido(b.dia) || !(+b.ini < +b.fim)) return erro('Período inválido'); const r = await run(env, 'INSERT INTO bloqueios(negocio_id,dia,inicio,fim,motivo,profissional_id) VALUES(?,?,?,?,?,?)', neg.id, b.dia, +b.ini, +b.fim, str(b.motivo, 80), +b.profissional || null); return json({ id: r.meta.last_row_id }); }
+    if (m === 'POST') { const b = await corpo(req); if (!diaValido(b.dia) || !(+b.ini < +b.fim)) return erro('Período inválido'); const dup = await one(env, 'SELECT id FROM bloqueios WHERE negocio_id=? AND dia=? AND inicio=? AND fim=? AND COALESCE(profissional_id,0)=?', neg.id, b.dia, +b.ini, +b.fim, +b.profissional || 0); if (dup) return json({ id: dup.id, dup: 1 }); const r = await run(env, 'INSERT INTO bloqueios(negocio_id,dia,inicio,fim,motivo,profissional_id) VALUES(?,?,?,?,?,?)', neg.id, b.dia, +b.ini, +b.fim, str(b.motivo, 80), +b.profissional || null); return json({ id: r.meta.last_row_id }); }
     if (m === 'DELETE' && bq[1]) { const x = await one(env, 'SELECT dia FROM bloqueios WHERE id=? AND negocio_id=?', +bq[1], neg.id); await run(env, 'DELETE FROM bloqueios WHERE id=? AND negocio_id=?', +bq[1], neg.id); if (x) ctx.waitUntil(avisarEspera(env, neg, x.dia)); return json({ ok: true }); }
   }
   // ---- clientes
