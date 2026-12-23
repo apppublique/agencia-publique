@@ -859,11 +859,11 @@ function editProd(p){
   p=p||{nome:'',preco:0,custo:0,estoque:0,estoque_min:2,ativo:true};
   modal(p.id?'Editar produto':'Novo produto',`<form id="prf"><label class="fld"><span>Nome</span><input id="prn" required value="${esc(p.nome)}" placeholder="Ex.: Pomada modeladora"></label>
    <div class="g2"><label class="fld"><span>Preço de venda (R$)</span><input id="prp" inputmode="decimal" value="${vIn(p.preco)}"></label><label class="fld"><span>Custo (R$)</span><input id="prc" inputmode="decimal" value="${vIn(p.custo)}"><small>Quanto você paga ao fornecedor.</small></label></div>
-   <div class="g2">${p.id?`<label class="fld"><span>Estoque atual</span><input value="${p.estoque}" disabled><small>Ajuste na tela Estoque.</small></label>`:`<label class="fld"><span>Estoque inicial</span><input id="pre" type="number" value="${p.estoque}"></label>`}<label class="fld"><span>Avisar quando chegar a</span><input id="prm2" type="number" min="0" value="${p.estoque_min}"></label></div>
+   <div class="g2">${p.id?`<label class="fld"><span>Estoque atual</span><input id="pre" type="number" min="0" inputmode="numeric" value="${p.estoque}"><small>Quantas unidades você tem agora.</small></label>`:`<label class="fld"><span>Estoque inicial</span><input id="pre" type="number" value="${p.estoque}"></label>`}<label class="fld"><span>Avisar quando chegar a</span><input id="prm2" type="number" min="0" value="${p.estoque_min}"></label></div>
    ${p.id?`<label style="display:flex;align-items:center;gap:10px;margin:6px 0 16px">${sw('pra',p.ativo)} Ativo</label>`:''}
    <button class="btn" style="width:100%;min-height:52px">Salvar</button></form>`);
-  $('#prf').onsubmit=async e=>{e.preventDefault();const b={nome:$('#prn').value,preco:num($('#prp').value),custo:num($('#prc').value),estoque_min:+$('#prm2').value,ativo:p.id?$('#pra').checked:true};if(!p.id)b.estoque=+$('#pre').value||0;
-    try{if(p.id)await api('/api/admin/produtos/'+p.id,{method:'PUT',body:b});else await api('/api/admin/produtos',{method:'POST',body:b});closeModal();S.prod=null;toast('Produto salvo');page()}catch(err){toast(err.message,1)}};
+  $('#prf').onsubmit=async e=>{e.preventDefault();const b={nome:$('#prn').value,preco:num($('#prp').value),custo:num($('#prc').value),estoque_min:+$('#prm2').value,ativo:p.id?$('#pra').checked:true};const ne=Math.max(0,+$('#pre').value||0);if(!p.id)b.estoque=ne;const muda=p.id&&ne!==+p.estoque;if(muda&&!tem('estoque'))b.estoque=ne;
+    try{if(p.id){await api('/api/admin/produtos/'+p.id,{method:'PUT',body:b});if(muda&&tem('estoque'))await api('/api/admin/estoque',{method:'POST',body:{produto:p.id,tipo:'ajuste',qtd:ne,obs:'Ajuste no cadastro do produto'}})}else await api('/api/admin/produtos',{method:'POST',body:b});closeModal();S.prod=null;toast('Produto salvo');page()}catch(err){toast(err.message,1)}};
 }
 
 /* ------------------ FORMAS DE PAGAMENTO ------------------ */
